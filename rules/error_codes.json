@@ -1,0 +1,25 @@
+{
+  "source": "Invented. The SOP's list of status codes and what to do for each. A code that is not in this list is unknown to the SOP, on purpose.",
+  "codes": [
+    {"code": "P-100", "failure": false, "meaning": "In progress", "action": "Not an error. Read the notes and the history."},
+    {"code": "P-110", "failure": false, "meaning": "Queued for a worker", "action": "Not an error. Read the notes and the history."},
+    {"code": "C-200", "failure": false, "meaning": "Delivered", "action": "Not an error. Read the notes."},
+    {"code": "E-1101", "failure": true, "meaning": "Transcode job failed", "action": "Desk ticket with the exact code and message."},
+    {"code": "E-1204", "failure": true, "meaning": "Packaging step failed", "action": "Desk ticket with the exact code and message."},
+    {"code": "E-1310", "failure": true, "meaning": "Worker lost contact with the job", "action": "Desk ticket with the exact code and message."},
+    {"code": "E-2301", "failure": true, "meaning": "Container format not accepted", "action": "Desk ticket with the asset, the error and the start date."},
+    {"code": "E-2310", "failure": true, "meaning": "Audio and picture durations do not match", "action": "Desk ticket with the asset, the error and the start date."},
+    {"code": "E-2320", "failure": true, "meaning": "Subtitle timing runs past the end of the program", "action": "Desk ticket with the asset, the error and the start date."},
+    {"code": "E-3101", "failure": true, "meaning": "Source selection failed", "action": "Check the catalog. Source on record: Desk ticket. No source: Relay to the content team."},
+    {"code": "E-3105", "failure": true, "meaning": "No source found for the asset", "action": "Check the catalog. Source on record: Desk ticket. No source: Relay to the content team."},
+    {"code": "E-4401", "failure": true, "meaning": "Request window has passed", "action": "Check the history. Delivered: the status is behind, refresh it (In review). Not delivered: Desk ticket."},
+    {"code": "E-5102", "failure": true, "meaning": "Required audio track missing for the region", "action": "Relay to the region's content team. The start date sets how loud."},
+    {"code": "E-5108", "failure": true, "meaning": "Required subtitle track missing for the region", "action": "Relay to the region's content team. The start date sets how loud."},
+    {"code": "E-6001", "failure": true, "meaning": "Schedule tags pending", "action": "Confirm in the schedule lookup, then act by region."},
+    {"code": "SW-PKG-01", "failure": true, "meaning": "Side workflow: package step failed", "action": "In-house first: the ops team can rerun this step. Desk ticket once it has failed 3 times."},
+    {"code": "SW-PUB-03", "failure": true, "meaning": "Side workflow: publish step timed out", "action": "In-house first: the ops team can rerun this step. Desk ticket once it has failed 3 times."},
+    {"code": "SW-FET-02", "failure": true, "meaning": "Side workflow: fetch step failed", "action": "Desk ticket. The ops team cannot fix the fetch step."},
+    {"code": "LG-ERR-07", "failure": true, "meaning": "Legacy workflow: job error", "action": "No agreed action while the legacy workflow is phased out. A person decides."},
+    {"code": "LG-ERR-11", "failure": true, "meaning": "Legacy workflow: handoff error", "action": "No agreed action while the legacy workflow is phased out. A person decides."}
+  ]
+}

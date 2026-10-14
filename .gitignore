@@ -1,0 +1,21 @@
+# Secrets. Tokens and keys live in gitignored files or in n8n credentials, never in a workflow.
+.env
+*.env
+*_token
+*_keys
+
+# Spreadsheets and exports. Real trackers are spreadsheets, so none can be committed here by accident.
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+
+# Raw n8n instance exports carry credential and webhook IDs. Commit the scrubbed workflow.json only.
+*instance_export*.json
+
+# The name guard's list lives outside this repo on purpose. This catches a copy dropped in by mistake.
+*blocklist*
+
+# Noise
+__pycache__/
+*.pyc

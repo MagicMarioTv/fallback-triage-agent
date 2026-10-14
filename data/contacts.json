@@ -1,0 +1,9 @@
+{
+  "source": "Invented. Who to contact in each region. Regions are invented codes.",
+  "regions": {
+    "HOME": {"content_team": "Home content team", "playlist_owner": "Home playlist desk", "scheduling_desk": null},
+    "NORTH": {"content_team": "North content team", "playlist_owner": "North playlist owner", "scheduling_desk": null},
+    "EAST": {"content_team": "East content team", "playlist_owner": "East playlist owner", "scheduling_desk": "East scheduling desk"},
+    "SOUTH": {"content_team": "South content team", "playlist_owner": null, "scheduling_desk": null}
+  }
+}
