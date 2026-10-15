@@ -52,6 +52,7 @@ Every row, code, team, partner, region and title in this repo is invented. The r
 | `docs/TOOLS.md` | The agent's six read only tools, and what it never gets. |
 | `eval/labeling_sheet.md` | Each row with its lookups, for labeling by hand before any prompt exists. |
 | `scripts/render.py` | Checks every cross reference in the data, then renders `RULES.md` and the labeling sheet. |
+| `scripts/read_labels.py` | Reads the hand labels out of the sheet, flags anything missing, unknown, unsure or inconsistent with the rule table, and writes `eval/labels.json`. |
 
 ```
 python scripts/render.py
