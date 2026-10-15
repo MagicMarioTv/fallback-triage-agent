@@ -29,9 +29,23 @@ def squash(text):
 
 
 def field(block, name):
-    """The text after **Name:** on its own line, without backticks, or '' if absent."""
-    m = re.search(r"^\*\*" + name + r":\*\*[ \t]*(.*)$", block, re.MULTILINE)
-    return m.group(1).replace("`", "").strip() if m else ""
+    """The answer after **Name:**, without backticks, or '' if there is none.
+
+    The answer is normally on the same line. If that line is empty, the next
+    non-blank line counts instead, unless it is the next label or a heading."""
+    lines = block.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"\*\*" + name + r":\*\*[ \t]*(.*)$", line)
+        if not m:
+            continue
+        value = m.group(1)
+        if not value.strip():
+            for nxt in lines[i + 1:]:
+                if nxt.strip():
+                    value = "" if nxt.lstrip().startswith(("**", "#", "---")) else nxt
+                    break
+        return value.replace("`", "").strip()
+    return ""
 
 
 def main():
@@ -79,6 +93,9 @@ def main():
     for l in labels:
         if l["state"] not in ("ok", "missing"):
             print(f"  {l['row_id']} {l['state']}: {l['note'] or l['route_written'] + ' / ' + l['code_written']}")
+    no_why = [l["row_id"] for l in labels if l["state"] != "missing" and not l["why"]]
+    if no_why:
+        print("  no Why written yet:", ", ".join(no_why))
     print(f"Wrote {out}")
 
     if states["ok"] == len(labels):
