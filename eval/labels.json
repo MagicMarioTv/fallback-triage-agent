@@ -1,0 +1,305 @@
+{
+  "source": "labels_export_2026-10-15.json",
+  "labels": [
+    {
+      "row_id": "R01",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "A transcode job failure can happen for multiple reasons so we would need the support team to investigate to help dissect and pinpoint the exact issue.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R02",
+      "route": "desk_ticket",
+      "verdict": "GHOST-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "GHOST-T",
+      "why": "The partner notes say that no master was found but in the catalog there does seem to be a record that does exist so this would be a desk ticket to why there's a discrepancy and have engineering investigate why the transcode job didn't kick off.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R03",
+      "route": "needs_human",
+      "verdict": "HUMAN-LEGACY",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-LEGACY",
+      "why": "For a legacy workflow a human has to double check and confirm the asset is for a legacy workflow and if so Either markets as legacy on the sheet or have the agent do that but for now legacy workflows no tickets no escalation Just leave it alone and if that asset gets migrated to the new workflow the schedulers will schedule it.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R04",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "Sends a subtitle track is missing this is something we would relay to the content team to ask to feed that component since there is no region it would most likely be a scenario where we just choose one of the content teams and ask them for clarification as to which region the assets for",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R05",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "The package failed but does not give a detailed status or error code as to why so a desk ticket needs to be made for engineering to investigate",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R06",
+      "route": "needs_human",
+      "verdict": "HUMAN-LEGACY",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-LEGACY",
+      "why": "Because this is a legacy workflow a human would have to confirm that it is still for the legacy workflow I do see in the notes the comment team asking if it's stuck We would reach out to the content team for the assets reason and ask if they plan on scheduling this asset to the current workflow",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R07",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
+      "why": "Because there is a note saying specifically that audio runs 41 seconds longer than the video we would reach out and relay to the content team to confirm the issue with the audio and re-ingest corrected audio source",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R08",
+      "route": "relay",
+      "verdict": "GHOST-R",
+      "route_written": "relay",
+      "verdict_written": "GHOST-R",
+      "why": "In the notes the partner says no source was found and the catalog also says no source files on record so we would relay to the content team for this region to ask them to ingest or re-ingest the video source",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R09",
+      "route": null,
+      "verdict": null,
+      "route_written": "unsure",
+      "verdict_written": "unsure",
+      "why": "From the notes from the comment team about instead sending the forced narrative subtitle version I would say it depends on the regions rules or requirements let's just say for example sake that East region does allow for forced narrative subtitle version So we would let the force narrative be pushed through and let the content team know it's okay.",
+      "state": "unsure",
+      "note": "From the notes from the comment team about instead sending the forced narrative subtitle version I would say it depends on the regions rules or requirements let's just say for example sake that East region does allow for forced narrative subtitle version So we would let the force narrative be pushed through and let the content team know it's okay."
+    },
+    {
+      "row_id": "R10",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "Since the asset delivered with all the main components and had no issues and the partner notes say that the quality report is missing we would relay to the content team for that region asking to assist with getting that metadata in.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R11",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "The job failed and the Ops say in the notes that this is a code they haven't seen before The components all seem to be present so we would make a desk ticket for engineering so that they can investigate the failure.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R12",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "In the notes with a partner it says the required subtitle track is missing for the north region so this is a relay to the content team for that region to ingest and help provide that required subtitle track.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R13",
+      "route": "in_house",
+      "verdict": "SIDE-H",
+      "route_written": "in_house",
+      "verdict_written": "SIDE-H",
+      "why": "The package step failed but this being an in house category the Ops can rerun it again since it only failed once and see if that works.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R14",
+      "route": "relay",
+      "verdict": "VOICE-RU",
+      "route_written": "relay",
+      "verdict_written": "VOICE-RU",
+      "why": "The subtitle track is missing for this asset but it has a start date of tomorrow so this is an urgent relay to the content team for this region to get the subtitle track provided ASAP",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R15",
+      "route": "desk_ticket",
+      "verdict": "TAG-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "TAG-T",
+      "why": "Since the home region rule when it comes to schedule tags is that they should fill on their own but this still shows pending is an issue that we would make a desk ticket for so that engineering can investigate why it didn't auto populate.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R16",
+      "route": "desk_ticket",
+      "verdict": "SPIN-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SPIN-T",
+      "why": "Since this asset has been transcoding for over 24 hours we need to make a desk ticket so that they can investigate why it's stalled processing.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R17",
+      "route": "needs_human",
+      "verdict": null,
+      "route_written": "needs_human",
+      "verdict_written": "unsure",
+      "why": "There's no verdict that covers this scenario but basically because the asset starts within the next day and it's still transcoding 10 hours ago we keep a close monitoring eye on it to make sure that it can process in the next fourteen hours and then if not then we make a ticket.",
+      "state": "unsure",
+      "note": "There's no verdict that covers this scenario but basically because the asset starts within the next day and it's still transcoding 10 hours ago we keep a close monitoring eye on it to make sure that it can process in the next fourteen hours and then if not then we make a ticket."
+    },
+    {
+      "row_id": "R18",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "It's a packaging error so we would make a desk ticket with the code and message along with it to the engineering team so they can investigate.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R19",
+      "route": null,
+      "verdict": null,
+      "route_written": "unsure",
+      "verdict_written": "unsure",
+      "why": "There's no issue with this at all just disregard.",
+      "state": "unsure",
+      "note": "There's no issue with this at all just disregard."
+    },
+    {
+      "row_id": "R20",
+      "route": "desk_ticket",
+      "verdict": "CLOCK-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "CLOCK-T",
+      "why": "This asset missed its start date and it looks like a retry for the delivery didn't work and it failed so we needed to make a dust ticket so that engineering can investigate why the delivery failed.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R21",
+      "route": "needs_human",
+      "verdict": "HUMAN-TEST",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-TEST",
+      "why": "Just a practice row for training purposes disregard",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R22",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
+      "why": "From the notes there is a duration mismatch and support was able to confirm that the file is cut off and bad so we would relay to the content team for this region to re-ingest a corrected video source file.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R23",
+      "route": "desk_ticket",
+      "verdict": "SPIN-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SPIN-T",
+      "why": "In the notes it says that the asset is still processing and spinning and that is confirmed with the history log showing that it's stalled transcoding for over 50 hours so it does ticket would need to be made for engineering to investigate why it's stalled.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R24",
+      "route": "desk_ticket",
+      "verdict": "GHOST-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "GHOST-T",
+      "why": "In the catalog it does state that there is a source on file but the media selection did not select and kick off so a desk ticket would need to be made for engineering to investigate why the transcode job did not kick off.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R25",
+      "route": "relay",
+      "verdict": "VOICE-RU",
+      "route_written": "relay",
+      "verdict_written": "VOICE-RU",
+      "why": "Asset is missing required audio track for the east region so we relay to the content team for that region to help ingest and provide the required audio track.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R26",
+      "route": "desk_ticket",
+      "verdict": "SIDE-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SIDE-T",
+      "why": "Looks like the retries from the ops team didn't work so a desk ticket needs to be made so that engineering can investigate as to why this asset keeps failing",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R27",
+      "route": "desk_ticket",
+      "verdict": "CLOCK-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "CLOCK-T",
+      "why": "The request window has passed but it does show delivered so there's looks like we refresh first to see if the status gets corrected in the MAM but if not we will make a desk ticket to have an engineering investigate why the MAM is not updating correctly.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R28",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "Due to the unexpected error code a ticket would need to be made to the desk so that engineering can investigate.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R29",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
+      "why": "In the notes the partner says the file was rejected due to a format not accepted we would turn around and relay to the content team for that region to provide the correct format component so that this asset can process.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "R30",
+      "route": "desk_ticket",
+      "verdict": "CLOCK-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "CLOCK-T",
+      "why": "The start date passed while it was transcoding so delivery failed O we would make a support ticket to see if engineering can restart the delivery transcode.",
+      "state": "ok",
+      "note": ""
+    }
+  ]
+}
