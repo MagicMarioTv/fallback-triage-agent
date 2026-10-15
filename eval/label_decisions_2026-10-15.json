@@ -1,0 +1,17 @@
+{
+  "note": "Six labels Mario changed on 10/15, after his labels were compared with the first draft of the rule table. Each reason is his answer. The labels as first given are in labels_export_2026-10-15.json, unedited.",
+  "decisions": [
+    {"row_id": "R04", "route": "needs_human", "verdict": "HUMAN-UNCLEAR",
+     "reason": "A blank region stays a human call (his answer: keep human unclear). HUMAN-UNCLEAR was redefined the same day to mean a region nobody can name."},
+    {"row_id": "R09", "route": "needs_human", "verdict": "HUMAN-REQUEST",
+     "reason": "A request whose answer depends on the region's rules for subtitle versions, so a person decides."},
+    {"row_id": "R10", "route": "relay", "verdict": "TAG-R",
+     "reason": "On a second look: the asset had not delivered, and the schedule lookup shows tags pending in the north, so it goes to that region's playlist owner."},
+    {"row_id": "R17", "route": "in_house", "verdict": "SPIN-W",
+     "reason": "The ops team watches it closely because the start is near, and tickets if it is not done at the 24 hour mark."},
+    {"row_id": "R19", "route": "in_house", "verdict": "SPIN-W",
+     "reason": "Nothing wrong yet: inside the 24 hour wait, so nothing to do but watch."},
+    {"row_id": "R27", "route": "in_house", "verdict": "CLOCK-H",
+     "reason": "The ops team refreshes the status first and tickets only if it stays wrong."}
+  ]
+}

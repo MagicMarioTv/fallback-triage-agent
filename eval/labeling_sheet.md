@@ -12,26 +12,23 @@ Label each row with the route and verdict **you** would give it, before any prom
 
 | Verdict | Route | When |
 |---|---|---|
-| `SPIN-W` | In-house | Processing with no error for less than 24 hours. The ops team watches it. |
+| `SPIN-W` | In-house | Processing with no error for less than 24 hours, whatever the start date. The ops team watches it, closely when the start date is near, and tickets at 24 hours. |
 | `SPIN-T` | Desk ticket | Processing with no error for 24 hours or more. Ticket describing what is seen; the ops team never restarts it. |
-| `SHOUT-T` | Desk ticket | A failure status code the SOP lists. Ticket with the exact status code and message. |
-| `SHOUT-H` | In-house | A failure status code the SOP has no entry for. The ops team looks into it and decides. |
-| `VOICE-R` | Relay | A required track, subtitle or language is missing and the start date is 5 or more days away. A comment to the region's content team naming what is missing. |
-| `VOICE-RU` | Relay | The same, with the start date 3 or 4 days away. A comment plus a direct message to the region's content team. |
-| `SHAPE-T` | Desk ticket | The file does not fit (format, length or sync). Ticket with the asset, the error and the start date. |
-| `SHAPE-R` | Relay | The support desk has already said the file itself is bad. Relay to the content team for a corrected file from the source. |
-| `GHOST-T` | Desk ticket | The catalog has a source, but the workflow could not pick it. |
-| `GHOST-R` | Relay | The catalog has no source. Relay to the content team: a comment, plus a direct message when 4 days or fewer remain. |
-| `CLOCK-H` | In-house | A date error, but the history shows it delivered, so the status is behind. Refresh it and check again; a person decides whether it is Fixed. |
-| `CLOCK-T` | Desk ticket | A date error and the history shows it never delivered. Ticket so the support desk can run it again with a valid date. |
+| `SHOUT-T` | Desk ticket | A failure status code, listed in the SOP or not. Ticket with the exact status code and message; for a code the SOP has no entry for, support investigates. |
+| `VOICE-R` | Relay | A required track, subtitle or language is missing and the start date is 4 or more days away. A comment to the region's content team naming what is missing. |
+| `VOICE-RU` | Relay | The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the region's content team. |
+| `SHAPE-T` | Desk ticket | A failure that could be the file or the processing, and the row cannot tell which. Ticket with the asset, the error and the start date. |
+| `SHAPE-R` | Relay | The partner's message or the support desk says the file itself is wrong (format, length or sync). Relay to the content team for a corrected file from the source. |
+| `GHOST-T` | Desk ticket | The catalog has a source record, checked or not, but the workflow could not pick it. |
+| `GHOST-R` | Relay | The catalog has no source. Relay to the content team: a comment, plus a direct message when 3 days or fewer remain. |
+| `CLOCK-H` | In-house | A date error, but the history shows a confirmed delivery, so the status is behind. The ops team refreshes it and tickets only if it stays wrong; a person decides whether it is Fixed. |
+| `CLOCK-T` | Desk ticket | A date error and no confirmed delivery in the history (it failed, or it was sent and never confirmed). Ticket so the support desk can run it again with a valid date. |
 | `SIDE-H` | In-house | Side workflow failure at a step the ops team can fix (package or publish), with fewer than 3 failures at that step. |
 | `SIDE-T` | Desk ticket | Side workflow failure at a step the ops team cannot fix, or the same step has failed 3 or more times. |
 | `TAG-T` | Desk ticket | Schedule tags still pending in the home region, where they should fill in on their own. |
 | `TAG-R` | Relay | Schedule tags still pending in another region. Relay to that region's playlist owner; the east region also gets a ticket to its scheduling desk. |
-| `HUMAN-DATE` | Needs a human | The kind's rule cannot be followed because the start date is 2 days away or less (a Long Spin still inside its wait, or a Missing Voice). |
-| `HUMAN-UNCLEAR` | Needs a human | The lookup the kind depends on cannot answer: the catalog cannot say whether a source exists, or the history cannot say whether it delivered. |
-| `HUMAN-LEGACY` | Needs a human | A failure on the legacy workflow being phased out. No action has been agreed for these yet. |
-| `HUMAN-REGION` | Needs a human | The route depends on the region, and the region is blank, wrong, or has no known contact. |
+| `HUMAN-UNCLEAR` | Needs a human | The route depends on the region, and the region is blank, wrong, or has no known contact. |
+| `HUMAN-LEGACY` | Needs a human | A failure on the legacy workflow being phased out. No ticket and no escalation: a person confirms it is legacy and leaves it, and if it moves to the current workflow it gets scheduled there. |
 | `HUMAN-REQUEST` | Needs a human | Not a failure at all: someone is asking for something. It fits none of the three routes; a person sends it to the team that handles requests. |
 | `HUMAN-TEST` | Needs a human | A test or practice row, not a real case. A person takes it out. |
 

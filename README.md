@@ -44,7 +44,8 @@ Every row, status code, verdict, team, partner, region and title in this repo is
 
 | Path | What it is |
 |---|---|
-| `rules/triage_rules.json` | The rule table: routes, statuses, the 22 verdicts, thresholds, the eight kinds of fallback row, the agent's rules. The source of truth. |
+| `rules/triage_rules.json` | The rule table: routes, statuses, the 19 verdicts, thresholds, the eight kinds of fallback row, the agent's rules. The source of truth. Version 2, settled against the hand labels on 10/15. |
+| `eval/labels.json` | The answer key: 30 hand labels, settled. Built from the labels as first given (`eval/labels_export_2026-10-15.json`) and the six later decisions with their reasons (`eval/label_decisions_2026-10-15.json`). |
 | `rules/error_codes.json` | The SOP's list of status codes and what to do for each. Two status codes in the rows are deliberately missing from it. |
 | `rules/RULES.md` | The rule table rendered for reading. Generated; edit the JSON instead. |
 | `data/rows.json` | 30 invented fallback rows, unlabeled, as of Mon 10/19 14:00 UTC. |

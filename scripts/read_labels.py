@@ -5,6 +5,9 @@
     python scripts/read_labels.py <export.json> <out.json>
         # labels exported from the labeling page: a list (or {"labels": [...]})
         # of {"row_id", "route", "verdict", "why"}
+    python scripts/read_labels.py <export.json> <out.json> --decisions <decisions.json>
+        # the same, with the labeler's later decisions applied; each changed row
+        # keeps what was first given, and the reason, in the output
 
 Each row has a route (which team acts), a verdict (the answer from the rule
 table, such as SHAPE-T) and a why (one clause on what decided it). The checker
@@ -101,15 +104,42 @@ def check(raw, rules):
     return labels, route_name
 
 
+def apply_decisions(raw, path):
+    """Change labels the labeler decided to change after review, keeping what was first given.
+
+    The file is a list of {"row_id", "route", "verdict", "reason"}. The labels as
+    first given stay in their own file untouched; this only builds the settled view."""
+    decisions = {d["row_id"]: d for d in json.loads(path.read_text(encoding="utf-8"))["decisions"]}
+    for r in raw:
+        d = decisions.pop(r["row_id"], None)
+        if d:
+            r["as_given"] = {"route": r["route"], "verdict": r["verdict"]}
+            r["route"], r["verdict"], r["decision"] = d["route"], d["verdict"], d["reason"]
+    if decisions:
+        sys.exit(f"Decisions name rows that are not in the labels: {sorted(decisions)}")
+    return raw
+
+
 def main():
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "eval" / "labeling_sheet.md"
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "eval" / "labels.json"
+    args = sys.argv[1:]
+    decisions = None
+    if "--decisions" in args:
+        i = args.index("--decisions")
+        decisions = Path(args[i + 1])
+        del args[i:i + 2]
+    source = Path(args[0]) if len(args) > 0 else ROOT / "eval" / "labeling_sheet.md"
+    out = Path(args[1]) if len(args) > 1 else ROOT / "eval" / "labels.json"
     rules = json.loads((ROOT / "rules" / "triage_rules.json").read_text(encoding="utf-8"))
 
     raw = read_export(source) if source.suffix == ".json" else read_sheet(source)
+    if decisions:
+        raw = apply_decisions(raw, decisions)
     labels, route_name = check(raw, rules)
-    out.write_text(json.dumps({"source": source.name, "labels": labels}, indent=2) + "\n",
-                   encoding="utf-8", newline="\n")
+    for l, r in zip(labels, raw):
+        if "decision" in r:
+            l["as_given"], l["decision"] = r["as_given"], r["decision"]
+    out.write_text(json.dumps({"source": source.name, "decisions": decisions.name if decisions else None,
+                               "labels": labels}, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     states = Counter(l["state"] for l in labels)
     print(f"{len(labels)} rows read: " +

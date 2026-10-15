@@ -1,5 +1,6 @@
 {
   "source": "labels_export_2026-10-15.json",
+  "decisions": "label_decisions_2026-10-15.json",
   "labels": [
     {
       "row_id": "R01",
@@ -33,13 +34,18 @@
     },
     {
       "row_id": "R04",
-      "route": "relay",
-      "verdict": "VOICE-R",
-      "route_written": "relay",
-      "verdict_written": "VOICE-R",
+      "route": "needs_human",
+      "verdict": "HUMAN-UNCLEAR",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-UNCLEAR",
       "why": "Sends a subtitle track is missing this is something we would relay to the content team to ask to feed that component since there is no region it would most likely be a scenario where we just choose one of the content teams and ask them for clarification as to which region the assets for",
       "state": "ok",
-      "note": ""
+      "note": "",
+      "as_given": {
+        "route": "relay",
+        "verdict": "VOICE-R"
+      },
+      "decision": "A blank region stays a human call (his answer: keep human unclear). HUMAN-UNCLEAR was redefined the same day to mean a region nobody can name."
     },
     {
       "row_id": "R05",
@@ -83,23 +89,33 @@
     },
     {
       "row_id": "R09",
-      "route": null,
-      "verdict": null,
-      "route_written": "unsure",
-      "verdict_written": "unsure",
+      "route": "needs_human",
+      "verdict": "HUMAN-REQUEST",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-REQUEST",
       "why": "From the notes from the comment team about instead sending the forced narrative subtitle version I would say it depends on the regions rules or requirements let's just say for example sake that East region does allow for forced narrative subtitle version So we would let the force narrative be pushed through and let the content team know it's okay.",
-      "state": "unsure",
-      "note": "From the notes from the comment team about instead sending the forced narrative subtitle version I would say it depends on the regions rules or requirements let's just say for example sake that East region does allow for forced narrative subtitle version So we would let the force narrative be pushed through and let the content team know it's okay."
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "unsure",
+        "verdict": "unsure"
+      },
+      "decision": "A request whose answer depends on the region's rules for subtitle versions, so a person decides."
     },
     {
       "row_id": "R10",
       "route": "relay",
-      "verdict": "VOICE-R",
+      "verdict": "TAG-R",
       "route_written": "relay",
-      "verdict_written": "VOICE-R",
+      "verdict_written": "TAG-R",
       "why": "Since the asset delivered with all the main components and had no issues and the partner notes say that the quality report is missing we would relay to the content team for that region asking to assist with getting that metadata in.",
       "state": "ok",
-      "note": ""
+      "note": "",
+      "as_given": {
+        "route": "relay",
+        "verdict": "VOICE-R"
+      },
+      "decision": "On a second look: the asset had not delivered, and the schedule lookup shows tags pending in the north, so it goes to that region's playlist owner."
     },
     {
       "row_id": "R11",
@@ -163,13 +179,18 @@
     },
     {
       "row_id": "R17",
-      "route": "needs_human",
-      "verdict": null,
-      "route_written": "needs_human",
-      "verdict_written": "unsure",
+      "route": "in_house",
+      "verdict": "SPIN-W",
+      "route_written": "in_house",
+      "verdict_written": "SPIN-W",
       "why": "There's no verdict that covers this scenario but basically because the asset starts within the next day and it's still transcoding 10 hours ago we keep a close monitoring eye on it to make sure that it can process in the next fourteen hours and then if not then we make a ticket.",
-      "state": "unsure",
-      "note": "There's no verdict that covers this scenario but basically because the asset starts within the next day and it's still transcoding 10 hours ago we keep a close monitoring eye on it to make sure that it can process in the next fourteen hours and then if not then we make a ticket."
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "needs_human",
+        "verdict": "unsure"
+      },
+      "decision": "The ops team watches it closely because the start is near, and tickets if it is not done at the 24 hour mark."
     },
     {
       "row_id": "R18",
@@ -183,13 +204,18 @@
     },
     {
       "row_id": "R19",
-      "route": null,
-      "verdict": null,
-      "route_written": "unsure",
-      "verdict_written": "unsure",
+      "route": "in_house",
+      "verdict": "SPIN-W",
+      "route_written": "in_house",
+      "verdict_written": "SPIN-W",
       "why": "There's no issue with this at all just disregard.",
-      "state": "unsure",
-      "note": "There's no issue with this at all just disregard."
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "unsure",
+        "verdict": "unsure"
+      },
+      "decision": "Nothing wrong yet: inside the 24 hour wait, so nothing to do but watch."
     },
     {
       "row_id": "R20",
@@ -263,13 +289,18 @@
     },
     {
       "row_id": "R27",
-      "route": "desk_ticket",
-      "verdict": "CLOCK-T",
-      "route_written": "desk_ticket",
-      "verdict_written": "CLOCK-T",
+      "route": "in_house",
+      "verdict": "CLOCK-H",
+      "route_written": "in_house",
+      "verdict_written": "CLOCK-H",
       "why": "The request window has passed but it does show delivered so there's looks like we refresh first to see if the status gets corrected in the MAM but if not we will make a desk ticket to have an engineering investigate why the MAM is not updating correctly.",
       "state": "ok",
-      "note": ""
+      "note": "",
+      "as_given": {
+        "route": "desk_ticket",
+        "verdict": "CLOCK-T"
+      },
+      "decision": "The ops team refreshes the status first and tickets only if it stays wrong."
     },
     {
       "row_id": "R28",

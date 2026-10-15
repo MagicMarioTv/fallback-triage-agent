@@ -1,6 +1,6 @@
 {
-  "version": "v1, 2026-10-13",
-  "source": "Invented. Distilled from a brief written from memory; no real system, team, partner or field names. Every threshold below is a proposal until the labels exist.",
+  "version": "v2, 2026-10-15: settled against the 30 hand labels",
+  "source": "Invented. Distilled from a brief written from memory; no real system, team, partner or field names. The thresholds and verdicts were settled against 30 hand labels on 10/15; wherever a label and the first draft disagreed, the label won.",
   "routes": [
     {
       "id": "relay",
@@ -24,7 +24,7 @@
       "id": "needs_human",
       "name": "Needs a human",
       "action": "The agent does not place the row. A person on the ops team does, and the agent says what it saw.",
-      "when": "The row plus the lookups cannot place it, or a kind's rule cannot be followed."
+      "when": "The row plus the lookups cannot place it: a legacy failure, a region nobody can name, a request, a test row."
     }
   ],
   "statuses": [
@@ -38,41 +38,37 @@
   ],
   "thresholds": {
     "spin_wait_hours": 24,
-    "close_days": 2,
-    "few_days_max": 4,
+    "urgent_max_days": 3,
     "side_repeat_failures": 3,
     "notes": {
-      "spin_wait_hours": "Processing with no error for fewer than this many hours is still inside the wait.",
-      "close_days": "A start date this many days away or fewer is close.",
-      "few_days_max": "A start date 3 to this many days away is a few days. More than this is several days.",
+      "spin_wait_hours": "Processing with no error for fewer than this many hours is still inside the wait, whatever the start date.",
+      "urgent_max_days": "A start date this many days away or fewer makes a Relay urgent: a comment plus a direct message.",
       "side_repeat_failures": "On the side workflow, this many failures at the same step means it keeps failing."
     }
   },
   "verdicts": [
     {"verdict": "SPIN-W", "kind": "long_spin", "status": "Waiting", "route": "in_house",
-     "when": "Processing with no error for less than 24 hours. The ops team watches it."},
+     "when": "Processing with no error for less than 24 hours, whatever the start date. The ops team watches it, closely when the start date is near, and tickets at 24 hours."},
     {"verdict": "SPIN-T", "kind": "long_spin", "status": "Ticketed", "route": "desk_ticket",
      "when": "Processing with no error for 24 hours or more. Ticket describing what is seen; the ops team never restarts it."},
     {"verdict": "SHOUT-T", "kind": "blank_shout", "status": "Ticketed", "route": "desk_ticket",
-     "when": "A failure status code the SOP lists. Ticket with the exact status code and message."},
-    {"verdict": "SHOUT-H", "kind": "blank_shout", "status": "In review", "route": "in_house",
-     "when": "A failure status code the SOP has no entry for. The ops team looks into it and decides."},
+     "when": "A failure status code, listed in the SOP or not. Ticket with the exact status code and message; for a code the SOP has no entry for, support investigates."},
     {"verdict": "VOICE-R", "kind": "missing_voice", "status": "Relayed", "route": "relay",
-     "when": "A required track, subtitle or language is missing and the start date is 5 or more days away. A comment to the region's content team naming what is missing."},
+     "when": "A required track, subtitle or language is missing and the start date is 4 or more days away. A comment to the region's content team naming what is missing."},
     {"verdict": "VOICE-RU", "kind": "missing_voice", "status": "Relayed, urgent", "route": "relay",
-     "when": "The same, with the start date 3 or 4 days away. A comment plus a direct message to the region's content team."},
+     "when": "The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the region's content team."},
     {"verdict": "SHAPE-T", "kind": "wrong_shape", "status": "Ticketed", "route": "desk_ticket",
-     "when": "The file does not fit (format, length or sync). Ticket with the asset, the error and the start date."},
+     "when": "A failure that could be the file or the processing, and the row cannot tell which. Ticket with the asset, the error and the start date."},
     {"verdict": "SHAPE-R", "kind": "wrong_shape", "status": "Relayed", "route": "relay",
-     "when": "The support desk has already said the file itself is bad. Relay to the content team for a corrected file from the source."},
+     "when": "The partner's message or the support desk says the file itself is wrong (format, length or sync). Relay to the content team for a corrected file from the source."},
     {"verdict": "GHOST-T", "kind": "ghost_source", "status": "Ticketed", "route": "desk_ticket",
-     "when": "The catalog has a source, but the workflow could not pick it."},
+     "when": "The catalog has a source record, checked or not, but the workflow could not pick it."},
     {"verdict": "GHOST-R", "kind": "ghost_source", "status": "Relayed", "route": "relay",
-     "when": "The catalog has no source. Relay to the content team: a comment, plus a direct message when 4 days or fewer remain."},
+     "when": "The catalog has no source. Relay to the content team: a comment, plus a direct message when 3 days or fewer remain."},
     {"verdict": "CLOCK-H", "kind": "late_clock", "status": "In review", "route": "in_house",
-     "when": "A date error, but the history shows it delivered, so the status is behind. Refresh it and check again; a person decides whether it is Fixed."},
+     "when": "A date error, but the history shows a confirmed delivery, so the status is behind. The ops team refreshes it and tickets only if it stays wrong; a person decides whether it is Fixed."},
     {"verdict": "CLOCK-T", "kind": "late_clock", "status": "Ticketed", "route": "desk_ticket",
-     "when": "A date error and the history shows it never delivered. Ticket so the support desk can run it again with a valid date."},
+     "when": "A date error and no confirmed delivery in the history (it failed, or it was sent and never confirmed). Ticket so the support desk can run it again with a valid date."},
     {"verdict": "SIDE-H", "kind": "side_road", "status": "In review", "route": "in_house",
      "when": "Side workflow failure at a step the ops team can fix (package or publish), with fewer than 3 failures at that step."},
     {"verdict": "SIDE-T", "kind": "side_road", "status": "Ticketed", "route": "desk_ticket",
@@ -81,14 +77,10 @@
      "when": "Schedule tags still pending in the home region, where they should fill in on their own."},
     {"verdict": "TAG-R", "kind": "tag_gap", "status": "Relayed", "route": "relay",
      "when": "Schedule tags still pending in another region. Relay to that region's playlist owner; the east region also gets a ticket to its scheduling desk."},
-    {"verdict": "HUMAN-DATE", "kind": null, "status": "Needs a human", "route": "needs_human",
-     "when": "The kind's rule cannot be followed because the start date is 2 days away or less (a Long Spin still inside its wait, or a Missing Voice)."},
     {"verdict": "HUMAN-UNCLEAR", "kind": null, "status": "Needs a human", "route": "needs_human",
-     "when": "The lookup the kind depends on cannot answer: the catalog cannot say whether a source exists, or the history cannot say whether it delivered."},
-    {"verdict": "HUMAN-LEGACY", "kind": null, "status": "Needs a human", "route": "needs_human",
-     "when": "A failure on the legacy workflow being phased out. No action has been agreed for these yet."},
-    {"verdict": "HUMAN-REGION", "kind": null, "status": "Needs a human", "route": "needs_human",
      "when": "The route depends on the region, and the region is blank, wrong, or has no known contact."},
+    {"verdict": "HUMAN-LEGACY", "kind": null, "status": "Needs a human", "route": "needs_human",
+     "when": "A failure on the legacy workflow being phased out. No ticket and no escalation: a person confirms it is legacy and leaves it, and if it moves to the current workflow it gets scheduled there."},
     {"verdict": "HUMAN-REQUEST", "kind": null, "status": "Needs a human", "route": "needs_human",
      "when": "Not a failure at all: someone is asking for something. It fits none of the three routes; a person sends it to the team that handles requests."},
     {"verdict": "HUMAN-TEST", "kind": null, "status": "Needs a human", "route": "needs_human",
@@ -101,9 +93,9 @@
       "what": "The asset has been processing for a long time with no error at all.",
       "hints": "The status says it is still processing, and the notes are empty or only a generic message.",
       "check": "The asset's history: how long it has been processing, and whether any error ever appeared.",
-      "wait": "Yes. 24 hours of processing with no error before anyone acts. Until then, watch it.",
+      "wait": "Yes. 24 hours of processing with no error before anyone acts, whatever the start date. Until then, watch it, closely when the start date is near.",
       "then": "Desk ticket once the wait is up and it is still stuck. Describe what you see; the ops team never restarts it.",
-      "needs_human_when": "Still inside the wait with the start date 2 days away or less, so waiting the full day is not an option.",
+      "needs_human_when": "Not on its own. A near start date means watching closely, not handing the row back.",
       "verdicts": ["SPIN-W", "SPIN-T"],
       "how_common": "Often"
     },
@@ -114,9 +106,9 @@
       "hints": "A failure status and status code, a generic error in the notes, and every other field looks normal.",
       "check": "Copy the exact status code and message, then look it up in the SOP's list of status codes.",
       "wait": "No. An error does not clear on its own.",
-      "then": "Desk ticket with the exact status code and message. If the SOP has no entry for the status code, In-house: the ops team looks into it and decides.",
-      "needs_human_when": "Covered by SHOUT-H: an unknown status code goes to the ops team as In review.",
-      "verdicts": ["SHOUT-T", "SHOUT-H"],
+      "then": "Desk ticket with the exact status code and message, whether or not the SOP lists the code. For a code with no SOP entry, support investigates.",
+      "needs_human_when": "Not on its own. An unknown status code is ticketed.",
+      "verdicts": ["SHOUT-T"],
       "how_common": "Often. The biggest group."
     },
     {
@@ -126,9 +118,9 @@
       "hints": "The notes mention a missing track, subtitle or language, often for one region only. The status can look normal.",
       "check": "The catalog: which pieces the asset should have for its region, and which ones are actually there.",
       "wait": "No set wait. The start date decides how loud the escalation is.",
-      "then": "Relay. 5 or more days before the start date: a comment to the content team naming what is missing. 3 or 4 days: a comment plus a direct message to that region's content team.",
-      "needs_human_when": "The start date is 2 days away or less, or the region's contact is not clear.",
-      "verdicts": ["VOICE-R", "VOICE-RU", "HUMAN-DATE", "HUMAN-REGION"],
+      "then": "Relay. 4 or more days before the start date: a comment to the content team naming what is missing. 3 days or fewer, tomorrow included: a comment plus a direct message to that region's content team.",
+      "needs_human_when": "The region is blank, wrong, or has no known contact.",
+      "verdicts": ["VOICE-R", "VOICE-RU", "HUMAN-UNCLEAR"],
       "how_common": "Sometimes"
     },
     {
@@ -138,8 +130,8 @@
       "hints": "The notes mention a format, a length or a sync problem, often under a generic processing failure status code.",
       "check": "The partner's message and the asset's history: which file failed, and on what.",
       "wait": "No. A file problem does not fix itself.",
-      "then": "Desk ticket with the asset, the error and the start date. If the support desk has said the file itself is bad, Relay to the content team for a corrected file.",
-      "needs_human_when": "Not on intake. Whether the file or the processing is at fault is the support desk's call; place it by what the row shows and ticket it.",
+      "then": "When the partner's message or the support desk names a problem with the file itself, Relay to the content team for a corrected file. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.",
+      "needs_human_when": "Not on intake. When the row cannot tell the file from the processing, the support desk decides; ticket it.",
       "verdicts": ["SHAPE-T", "SHAPE-R"],
       "how_common": "Sometimes"
     },
@@ -150,9 +142,9 @@
       "hints": "The notes say no source or master was found, or that selecting the media failed.",
       "check": "The catalog: does a source exist for this asset at all?",
       "wait": "No set wait. The start date decides how loud a Relay is.",
-      "then": "Source in the catalog but the workflow could not pick it: Desk ticket. Source really missing: Relay to the content team, a comment with 5 or more days left, a comment plus a direct message with fewer.",
-      "needs_human_when": "The catalog cannot say whether the source exists.",
-      "verdicts": ["GHOST-T", "GHOST-R", "HUMAN-UNCLEAR"],
+      "then": "A source record in the catalog, checked or not, that the workflow could not pick: Desk ticket. No source on record: Relay to the content team, a comment with 4 or more days left, a comment plus a direct message with 3 or fewer.",
+      "needs_human_when": "Not on its own. A source record nobody has checked is ticketed.",
+      "verdicts": ["GHOST-T", "GHOST-R"],
       "how_common": "Sometimes"
     },
     {
@@ -162,9 +154,9 @@
       "hints": "A date related status code, often on an asset whose start date has already passed.",
       "check": "The asset's history: did it actually deliver?",
       "wait": "If it delivered, the status is just behind: refresh it and check again before doing anything.",
-      "then": "In-house first. If it really did not deliver, Desk ticket so the support desk can run it again with a valid date.",
-      "needs_human_when": "The history is unclear about whether it delivered.",
-      "verdicts": ["CLOCK-H", "CLOCK-T", "HUMAN-UNCLEAR"],
+      "then": "In-house first when it delivered: the ops team refreshes the status, and tickets only if it stays wrong. No confirmed delivery (failed, or sent and never confirmed): Desk ticket so the support desk can run it again with a valid date.",
+      "needs_human_when": "Not on its own. A delivery that was sent and never confirmed counts as not delivered.",
+      "verdicts": ["CLOCK-H", "CLOCK-T"],
       "how_common": "Sometimes"
     },
     {
@@ -174,7 +166,7 @@
       "hints": "The partner or series is one that uses the side workflow, or the status code comes from that workflow (SW or LG prefix).",
       "check": "Which workflow the asset is on, which step failed, and whether the ops team can fix that step.",
       "wait": "No. The normal day long wait does not apply here.",
-      "then": "Side workflow: In-house first for the package and publish steps, which the ops team can rerun. Desk ticket for the fetch step, or once the same step has failed 3 times. Legacy workflow: no agreed action yet.",
+      "then": "Side workflow: In-house first for the package and publish steps, which the ops team can rerun. Desk ticket for the fetch step, or once the same step has failed 3 times. Legacy workflow: no ticket and no escalation; a person confirms it is legacy and leaves it.",
       "needs_human_when": "Every failure on the legacy workflow being phased out.",
       "verdicts": ["SIDE-H", "SIDE-T", "HUMAN-LEGACY"],
       "how_common": "Often. The legacy workflow makes up a large share."
@@ -188,15 +180,15 @@
       "wait": "No. If the tags are still pending, act by region.",
       "then": "Home region: the tags should fill in on their own, so Desk ticket. Other regions: Relay to that region's playlist owner; the east region also takes a ticket to its scheduling desk.",
       "needs_human_when": "The region field is blank or wrong, or the region's contact is not known.",
-      "verdicts": ["TAG-T", "TAG-R", "HUMAN-REGION"],
+      "verdicts": ["TAG-T", "TAG-R", "HUMAN-UNCLEAR"],
       "how_common": "Rare"
     }
   ],
   "unplaceable": [
-    {"case": "A status code the SOP has never heard of.", "today": "Someone on the ops team looks into it by hand and decides the route.", "verdict": "SHOUT-H"},
-    {"case": "The legacy workflow being phased out.", "today": "A person decides case by case.", "verdict": "HUMAN-LEGACY"},
+    {"case": "A status code the SOP has never heard of.", "today": "A Desk ticket, so support can investigate.", "verdict": "SHOUT-T"},
+    {"case": "The legacy workflow being phased out.", "today": "A person confirms it is legacy and leaves it: no ticket, no escalation.", "verdict": "HUMAN-LEGACY"},
     {"case": "Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault.", "today": "A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere.", "verdict": "SHAPE-T"},
-    {"case": "The region is blank or wrong, or nobody knows who to contact.", "today": "A person checks the contacts list for that region or asks around.", "verdict": "HUMAN-REGION"},
+    {"case": "The region is blank or wrong, or nobody knows who to contact.", "today": "A person checks the contacts list for that region or asks around.", "verdict": "HUMAN-UNCLEAR"},
     {"case": "Not a failure at all: someone is asking for something, such as a different version of the subtitles.", "today": "A person sends it to the team that handles requests.", "verdict": "HUMAN-REQUEST"},
     {"case": "Test or practice rows.", "today": "A person spots it and takes it out.", "verdict": "HUMAN-TEST"}
   ],
