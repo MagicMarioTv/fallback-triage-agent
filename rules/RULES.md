@@ -34,14 +34,16 @@ Generated from `rules/triage_rules.json` and `rules/error_codes.json` by `script
 | `few_days_max` | 4 | A start date 3 to this many days away is a few days. More than this is several days. |
 | `side_repeat_failures` | 3 | On the side workflow, this many failures at the same step means it keeps failing. |
 
-## Codes
+## Verdicts
 
-| Code | Route | Status | When |
+A verdict is the answer for a row. The status code is the row's own evidence.
+
+| Verdict | Route | Status | When |
 |---|---|---|---|
 | `SPIN-W` | In-house | Waiting | Processing with no error for less than 24 hours. The ops team watches it. |
 | `SPIN-T` | Desk ticket | Ticketed | Processing with no error for 24 hours or more. Ticket describing what is seen; the ops team never restarts it. |
-| `SHOUT-T` | Desk ticket | Ticketed | A failure code the SOP lists. Ticket with the exact code and message. |
-| `SHOUT-H` | In-house | In review | A failure code the SOP has no entry for. The ops team looks into it and decides. |
+| `SHOUT-T` | Desk ticket | Ticketed | A failure status code the SOP lists. Ticket with the exact status code and message. |
+| `SHOUT-H` | In-house | In review | A failure status code the SOP has no entry for. The ops team looks into it and decides. |
 | `VOICE-R` | Relay | Relayed | A required track, subtitle or language is missing and the start date is 5 or more days away. A comment to the region's content team naming what is missing. |
 | `VOICE-RU` | Relay | Relayed, urgent | The same, with the start date 3 or 4 days away. A comment plus a direct message to the region's content team. |
 | `SHAPE-T` | Desk ticket | Ticketed | The file does not fit (format, length or sync). Ticket with the asset, the error and the start date. |
@@ -71,18 +73,18 @@ Generated from `rules/triage_rules.json` and `rules/error_codes.json` by `script
 - **Wait:** Yes. 24 hours of processing with no error before anyone acts. Until then, watch it.
 - **Then:** Desk ticket once the wait is up and it is still stuck. Describe what you see; the ops team never restarts it.
 - **Needs a human when:** Still inside the wait with the start date 2 days away or less, so waiting the full day is not an option.
-- **Codes:** `SPIN-W`, `SPIN-T`
+- **Verdicts:** `SPIN-W`, `SPIN-T`
 - **How common:** Often
 
 ### The Blank Shout
 
-- **What it is:** A real error with a code, but the message is generic and nothing else in the row looks wrong.
-- **What hints at it:** A failure status and code, a generic error in the notes, and every other field looks normal.
-- **Check:** Copy the exact code and message, then look the code up in the SOP's list of codes.
+- **What it is:** A real error with a status code, but the message is generic and nothing else in the row looks wrong.
+- **What hints at it:** A failure status and status code, a generic error in the notes, and every other field looks normal.
+- **Check:** Copy the exact status code and message, then look it up in the SOP's list of status codes.
 - **Wait:** No. An error does not clear on its own.
-- **Then:** Desk ticket with the exact code and message. If the SOP has no entry for the code, In-house: the ops team looks into it and decides.
-- **Needs a human when:** Covered by SHOUT-H: an unknown code goes to the ops team as In review.
-- **Codes:** `SHOUT-T`, `SHOUT-H`
+- **Then:** Desk ticket with the exact status code and message. If the SOP has no entry for the status code, In-house: the ops team looks into it and decides.
+- **Needs a human when:** Covered by SHOUT-H: an unknown status code goes to the ops team as In review.
+- **Verdicts:** `SHOUT-T`, `SHOUT-H`
 - **How common:** Often. The biggest group.
 
 ### The Missing Voice
@@ -93,18 +95,18 @@ Generated from `rules/triage_rules.json` and `rules/error_codes.json` by `script
 - **Wait:** No set wait. The start date decides how loud the escalation is.
 - **Then:** Relay. 5 or more days before the start date: a comment to the content team naming what is missing. 3 or 4 days: a comment plus a direct message to that region's content team.
 - **Needs a human when:** The start date is 2 days away or less, or the region's contact is not clear.
-- **Codes:** `VOICE-R`, `VOICE-RU`, `HUMAN-DATE`, `HUMAN-REGION`
+- **Verdicts:** `VOICE-R`, `VOICE-RU`, `HUMAN-DATE`, `HUMAN-REGION`
 - **How common:** Sometimes
 
 ### The Wrong Shape
 
 - **What it is:** The file itself does not fit: the wrong format, or lengths or timing that do not line up between picture, sound and text.
-- **What hints at it:** The notes mention a format, a length or a sync problem, often under a generic processing failure code.
+- **What hints at it:** The notes mention a format, a length or a sync problem, often under a generic processing failure status code.
 - **Check:** The partner's message and the asset's history: which file failed, and on what.
 - **Wait:** No. A file problem does not fix itself.
 - **Then:** Desk ticket with the asset, the error and the start date. If the support desk has said the file itself is bad, Relay to the content team for a corrected file.
 - **Needs a human when:** Not on intake. Whether the file or the processing is at fault is the support desk's call; place it by what the row shows and ticket it.
-- **Codes:** `SHAPE-T`, `SHAPE-R`
+- **Verdicts:** `SHAPE-T`, `SHAPE-R`
 - **How common:** Sometimes
 
 ### The Ghost Source
@@ -115,18 +117,18 @@ Generated from `rules/triage_rules.json` and `rules/error_codes.json` by `script
 - **Wait:** No set wait. The start date decides how loud a Relay is.
 - **Then:** Source in the catalog but the workflow could not pick it: Desk ticket. Source really missing: Relay to the content team, a comment with 5 or more days left, a comment plus a direct message with fewer.
 - **Needs a human when:** The catalog cannot say whether the source exists.
-- **Codes:** `GHOST-T`, `GHOST-R`, `HUMAN-UNCLEAR`
+- **Verdicts:** `GHOST-T`, `GHOST-R`, `HUMAN-UNCLEAR`
 - **How common:** Sometimes
 
 ### The Late Clock
 
 - **What it is:** A date error (the request window has passed) on an asset that may have already been delivered.
-- **What hints at it:** A date related code, often on an asset whose start date has already passed.
+- **What hints at it:** A date related status code, often on an asset whose start date has already passed.
 - **Check:** The asset's history: did it actually deliver?
 - **Wait:** If it delivered, the status is just behind: refresh it and check again before doing anything.
 - **Then:** In-house first. If it really did not deliver, Desk ticket so the support desk can run it again with a valid date.
 - **Needs a human when:** The history is unclear about whether it delivered.
-- **Codes:** `CLOCK-H`, `CLOCK-T`, `HUMAN-UNCLEAR`
+- **Verdicts:** `CLOCK-H`, `CLOCK-T`, `HUMAN-UNCLEAR`
 - **How common:** Sometimes
 
 ### The Side Road
@@ -137,7 +139,7 @@ Generated from `rules/triage_rules.json` and `rules/error_codes.json` by `script
 - **Wait:** No. The normal day long wait does not apply here.
 - **Then:** Side workflow: In-house first for the package and publish steps, which the ops team can rerun. Desk ticket for the fetch step, or once the same step has failed 3 times. Legacy workflow: no agreed action yet.
 - **Needs a human when:** Every failure on the legacy workflow being phased out.
-- **Codes:** `SIDE-H`, `SIDE-T`, `HUMAN-LEGACY`
+- **Verdicts:** `SIDE-H`, `SIDE-T`, `HUMAN-LEGACY`
 - **How common:** Often. The legacy workflow makes up a large share.
 
 ### The Regional Tag Gap
@@ -148,14 +150,14 @@ Generated from `rules/triage_rules.json` and `rules/error_codes.json` by `script
 - **Wait:** No. If the tags are still pending, act by region.
 - **Then:** Home region: the tags should fill in on their own, so Desk ticket. Other regions: Relay to that region's playlist owner; the east region also takes a ticket to its scheduling desk.
 - **Needs a human when:** The region field is blank or wrong, or the region's contact is not known.
-- **Codes:** `TAG-T`, `TAG-R`, `HUMAN-REGION`
+- **Verdicts:** `TAG-T`, `TAG-R`, `HUMAN-REGION`
 - **How common:** Rare
 
 ## Rows nobody can place from the row alone
 
-| Case | What a person does today | Code |
+| Case | What a person does today | Verdict |
 |---|---|---|
-| A code the SOP has never heard of. | Someone on the ops team looks into it by hand and decides the route. | `SHOUT-H` |
+| A status code the SOP has never heard of. | Someone on the ops team looks into it by hand and decides the route. | `SHOUT-H` |
 | The legacy workflow being phased out. | A person decides case by case. | `HUMAN-LEGACY` |
 | Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault. | A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere. | `SHAPE-T` |
 | The region is blank or wrong, or nobody knows who to contact. | A person checks the contacts list for that region or asks around. | `HUMAN-REGION` |
@@ -172,11 +174,11 @@ Generated from `rules/triage_rules.json` and `rules/error_codes.json` by `script
 
 - Never propose Fixed, and never close a row. Every In-house outcome is In review.
 - Before routing a row out, check whether it is one the ops team handles In-house.
-- Place the row by what it shows (the status, the code, the notes, the dates, the lookups), never by a guess at the cause.
+- Place the row by what it shows (the status, the status code, the notes, the dates, the lookups), never by a guess at the cause.
 - When unsure, propose Needs a human and say what was seen, rather than guess.
 - Every proposal carries its evidence: which fields and which lookups it rests on.
 
-## The SOP's code list
+## The SOP's status codes
 
 Invented. The SOP's list of status codes and what to do for each. A code that is not in this list is unknown to the SOP, on purpose.
 
@@ -210,7 +212,7 @@ Invented. The SOP's list of status codes and what to do for each. A code that is
 | `row_id` | string |
 | `route` | relay | desk_ticket | in_house | needs_human |
 | `status` | one of the statuses with agent_may_propose true |
-| `code` | one of the codes above |
+| `verdict` | one of the verdicts above |
 | `evidence` | list of short strings, each naming a field or a lookup and what it showed |
 | `confidence` | low | medium | high |
 | `message` | the comment, ticket text or note the route needs, or for Needs a human what was seen |

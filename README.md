@@ -27,8 +27,8 @@ flowchart TD
   LAMBDA -->|"POST rows"| HOOK["n8n webhook"]
   MANUAL --> HOOK
   HOOK --> AGENT["Triage agent, one row at a time"]
-  AGENT <-->|"MCP, read only"| TOOLS["Tools: rule table, code lookup, catalog, history, schedule tags, contacts"]
-  AGENT --> PROPOSAL["Proposal: route, status, code, evidence, confidence"]
+  AGENT <-->|"MCP, read only"| TOOLS["Tools: rule table, status code lookup, catalog, history, schedule tags, contacts"]
+  AGENT --> PROPOSAL["Proposal: route, status, verdict, evidence, confidence"]
   AGENT -->|"a lookup still failing after retries"| DLQ["Dead letter"]
   PROPOSAL --> GATE{"Slack: a person approves, corrects or takes it. Only a person sets Fixed."}
   GATE -->|"approved or corrected"| WRITE["Write back to the tracker"]
@@ -38,14 +38,14 @@ flowchart TD
 
 ## Data: invented, all of it
 
-Every row, code, team, partner, region and title in this repo is invented. The rule table is distilled from a brief written from memory of the work, at the level of patterns, with no system, team, partner or field names. Nothing is copied from a real tracker. A name guard that lives **outside** this repo runs before every commit and fails it if a blocked name appears; the list stays outside because a public list of names to keep out would publish them.
+Every row, status code, verdict, team, partner, region and title in this repo is invented. The rule table is distilled from a brief written from memory of the work, at the level of patterns, with no system, team, partner or field names. Nothing is copied from a real tracker. A name guard that lives **outside** this repo runs before every commit and fails it if a blocked name appears; the list stays outside because a public list of names to keep out would publish them.
 
 ## What is here so far
 
 | Path | What it is |
 |---|---|
-| `rules/triage_rules.json` | The rule table: routes, statuses, the 22 codes, thresholds, the eight kinds of fallback row, the agent's rules. The source of truth. |
-| `rules/error_codes.json` | The SOP's list of status codes and what to do for each. Two codes in the rows are deliberately missing from it. |
+| `rules/triage_rules.json` | The rule table: routes, statuses, the 22 verdicts, thresholds, the eight kinds of fallback row, the agent's rules. The source of truth. |
+| `rules/error_codes.json` | The SOP's list of status codes and what to do for each. Two status codes in the rows are deliberately missing from it. |
 | `rules/RULES.md` | The rule table rendered for reading. Generated; edit the JSON instead. |
 | `data/rows.json` | 30 invented fallback rows, unlabeled, as of Mon 10/19 14:00 UTC. |
 | `data/catalog.json`, `data/contacts.json` | What the agent's lookups return for those rows. |

@@ -2,20 +2,20 @@
 
 **As of:** Mon 2026-10-19 14:00 UTC. Every row is invented.
 
-Label each row with the route and code **you** would give it, before any prompt exists. Use `rules/RULES.md`; this sheet shows each row with everything the agent's lookups would return.
+Label each row with the route and verdict **you** would give it, before any prompt exists. Use `rules/RULES.md`; this sheet shows each row with everything the agent's lookups would return.
 
 - **Route:** Relay, Desk ticket, In-house, or Needs a human.
-- **Code:** one code from the table below.
+- **Verdict:** one verdict from the table below. The row's status code is evidence; the verdict is your answer.
 - **Why:** one clause, naming what decided it.
 - **Unsure is a complete answer.** Write `unsure` and what stops you. That row gets rewritten or dropped.
 - **If a rule is wrong, your label wins.** Say which rule, and the rule table gets corrected.
 
-| Code | Route | When |
+| Verdict | Route | When |
 |---|---|---|
 | `SPIN-W` | In-house | Processing with no error for less than 24 hours. The ops team watches it. |
 | `SPIN-T` | Desk ticket | Processing with no error for 24 hours or more. Ticket describing what is seen; the ops team never restarts it. |
-| `SHOUT-T` | Desk ticket | A failure code the SOP lists. Ticket with the exact code and message. |
-| `SHOUT-H` | In-house | A failure code the SOP has no entry for. The ops team looks into it and decides. |
+| `SHOUT-T` | Desk ticket | A failure status code the SOP lists. Ticket with the exact status code and message. |
+| `SHOUT-H` | In-house | A failure status code the SOP has no entry for. The ops team looks into it and decides. |
 | `VOICE-R` | Relay | A required track, subtitle or language is missing and the start date is 5 or more days away. A comment to the region's content team naming what is missing. |
 | `VOICE-RU` | Relay | The same, with the start date 3 or 4 days away. A comment plus a direct message to the region's content team. |
 | `SHAPE-T` | Desk ticket | The file does not fit (format, length or sync). Ticket with the asset, the error and the start date. |
@@ -65,7 +65,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -98,7 +98,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -131,7 +131,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -165,7 +165,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -201,7 +201,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -234,7 +234,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -268,7 +268,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -301,7 +301,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -336,7 +336,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -371,7 +371,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -405,7 +405,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -442,7 +442,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -475,7 +475,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -509,7 +509,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -544,7 +544,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -577,7 +577,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -610,7 +610,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -646,7 +646,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -679,7 +679,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -715,7 +715,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -743,7 +743,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -779,7 +779,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -812,7 +812,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -845,7 +845,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -879,7 +879,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -917,7 +917,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -953,7 +953,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -987,7 +987,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -1021,7 +1021,7 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 
 
@@ -1056,6 +1056,6 @@ Label each row with the route and code **you** would give it, before any prompt 
 
 **Route:** 
 
-**Code:** 
+**Verdict:** 
 
 **Why:** 

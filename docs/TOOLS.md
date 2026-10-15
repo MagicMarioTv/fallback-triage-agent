@@ -8,7 +8,7 @@ Written 10/13/2026, before any of them exists. Each tool mirrors one lookup a pe
 
 | # | Tool | Input | Returns | Backed by | The lookup it mirrors |
 |---|---|---|---|---|---|
-| 1 | `get_triage_rules` | none | Routes, statuses, codes, thresholds, the eight kinds, the agent's rules | `rules/triage_rules.json` | The rule table |
+| 1 | `get_triage_rules` | none | Routes, statuses, verdicts, thresholds, the eight kinds, the agent's rules | `rules/triage_rules.json` | The rule table |
 | 2 | `lookup_status_code` | `code` | `found`, and when found: meaning, whether it is a failure, what the SOP says to do | `rules/error_codes.json` | The SOP's list of codes |
 | 3 | `get_asset` | `asset_id` | Workflow (`main`, `side`, `legacy`), region, whether a source is on record, expected and present tracks | `data/catalog.json` | The catalog |
 | 4 | `get_asset_history` | `asset_id` | Every event with its time, step, event and detail, and whether it delivered (`true`, `false`, or unknown) | `data/catalog.json` | The asset's history |
@@ -19,7 +19,7 @@ Written 10/13/2026, before any of them exists. Each tool mirrors one lookup a pe
 
 ## Why each choice
 
-- **The code lookup is an exact match, not a search.** The Blank Shout needs a reliable answer to one question: is this code in the SOP or not? A search cannot give that answer. Project 2 measured it on 10/3: a question with no matching SOP still returned four unrelated passages, and n8n discarded the score that would have shown they were weak. An unknown code has to come back as `found: false`, every time.
+- **The code lookup is an exact match, not a search.** The Blank Shout needs a reliable answer to one question: is this status code in the SOP or not? A search cannot give that answer. Project 2 measured it on 10/3: a question with no matching SOP still returned four unrelated passages, and n8n discarded the score that would have shown they were weak. An unknown code has to come back as `found: false`, every time.
 - **The catalog, the history and the schedule are separate tools,** because they are separate lookups in the real work and each kind needs only some of them. A Long Spin needs the history and nothing else; a Missing Voice needs the catalog and the contacts. Separate tools make the agent's choices visible in the trace: which lookups it ran for a row is part of the evidence.
 - **The catalog behaves like a real API,** the pattern from the w8 build: `200` with the record, `404` for an asset it does not know (an answer, not a failure: the practice row in the eval depends on it), `400` for a malformed ID, and a `503` that clears on a retry.
 - **A tool that is still failing after its retries sends the row to the dead letter path,** not to Needs a human. Needs a human is a judgment about the row. A lookup that never answered is a fault in the system, and the row should be retried, not judged.
@@ -27,5 +27,5 @@ Written 10/13/2026, before any of them exists. Each tool mirrors one lookup a pe
 ## What the agent never gets
 
 - A tool that writes to the tracker, or sets any status. Only the workflow writes, and only after the Slack approval.
-- A way to propose `Fixed`. The rule table marks it as person only, and `scripts/render.py` fails the build if any code would let the agent propose it.
+- A way to propose `Fixed`. The rule table marks it as person only, and `scripts/render.py` fails the build if any verdict would let the agent propose it.
 - A tool that contacts anyone: no comment, ticket, direct message or email. The proposal carries the text; a person decides whether it goes.

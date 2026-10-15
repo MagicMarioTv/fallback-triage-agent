@@ -27,21 +27,21 @@ def check(rules, sop, rows, catalog, contacts, as_of):
     problems = []
     routes = {r["id"] for r in rules["routes"]}
     statuses = {s["name"]: s for s in rules["statuses"]}
-    codes = [c["code"] for c in rules["codes"]]
+    verdicts = [v["verdict"] for v in rules["verdicts"]]
 
-    if len(codes) != len(set(codes)):
-        problems.append("duplicate triage code")
-    for c in rules["codes"]:
+    if len(verdicts) != len(set(verdicts)):
+        problems.append("duplicate verdict")
+    for c in rules["verdicts"]:
         if c["route"] not in routes:
-            problems.append(f"{c['code']}: unknown route {c['route']}")
+            problems.append(f"{c['verdict']}: unknown route {c['route']}")
         if c["status"] not in statuses:
-            problems.append(f"{c['code']}: unknown status {c['status']}")
+            problems.append(f"{c['verdict']}: unknown status {c['status']}")
         elif not statuses[c["status"]]["agent_may_propose"]:
-            # The rule that matters most: no code may let the agent propose Fixed.
-            problems.append(f"{c['code']}: proposes {c['status']}, which only a person may set")
+            # The rule that matters most: no verdict may let the agent propose Fixed.
+            problems.append(f"{c['verdict']}: proposes {c['status']}, which only a person may set")
     for k in rules["kinds"]:
-        problems += [f"kind {k['id']}: unknown code {x}" for x in k["codes"] if x not in codes]
-    problems += [f"unplaceable: unknown code {u['code']}" for u in rules["unplaceable"] if u["code"] not in codes]
+        problems += [f"kind {k['id']}: unknown verdict {x}" for x in k["verdicts"] if x not in verdicts]
+    problems += [f"unplaceable: unknown verdict {u['verdict']}" for u in rules["unplaceable"] if u["verdict"] not in verdicts]
 
     seen = set()
     for r in rows:
@@ -96,8 +96,9 @@ def render_rules(rules, sop):
     out += ["", "## Thresholds", "", "| Name | Value | Meaning |", "|---|---|---|"]
     t = rules["thresholds"]
     out += [f"| `{k}` | {t[k]} | {t['notes'][k]} |" for k in t if k != "notes"]
-    out += ["", "## Codes", "", "| Code | Route | Status | When |", "|---|---|---|---|"]
-    out += [f"| `{c['code']}` | {route_name[c['route']]} | {c['status']} | {c['when']} |" for c in rules["codes"]]
+    out += ["", "## Verdicts", "", "A verdict is the answer for a row. The status code is the row's own evidence.", "",
+            "| Verdict | Route | Status | When |", "|---|---|---|---|"]
+    out += [f"| `{c['verdict']}` | {route_name[c['route']]} | {c['status']} | {c['when']} |" for c in rules["verdicts"]]
     out += ["", "## The eight kinds", ""]
     for k in rules["kinds"]:
         out += [f"### {k['name']}", "",
@@ -107,15 +108,15 @@ def render_rules(rules, sop):
                 f"- **Wait:** {k['wait']}",
                 f"- **Then:** {k['then']}",
                 f"- **Needs a human when:** {k['needs_human_when']}",
-                f"- **Codes:** {', '.join('`' + x + '`' for x in k['codes'])}",
+                f"- **Verdicts:** {', '.join('`' + x + '`' for x in k['verdicts'])}",
                 f"- **How common:** {k['how_common']}", ""]
-    out += ["## Rows nobody can place from the row alone", "", "| Case | What a person does today | Code |", "|---|---|---|"]
-    out += [f"| {u['case']} | {u['today']} | `{u['code']}` |" for u in rules["unplaceable"]]
+    out += ["## Rows nobody can place from the row alone", "", "| Case | What a person does today | Verdict |", "|---|---|---|"]
+    out += [f"| {u['case']} | {u['today']} | `{u['verdict']}` |" for u in rules["unplaceable"]]
     out += ["", "## Which wrong answer costs most", ""]
     out += [f"{e['rank']}. **{e['error']}** {e['why']}" for e in rules["error_costs"]]
     out += ["", "## Rules the agent follows", ""]
     out += [f"- {a}" for a in rules["agent_rules"]]
-    out += ["", "## The SOP's code list", "", sop["source"], "",
+    out += ["", "## The SOP's status codes", "", sop["source"], "",
             "| Code | Failure | Meaning | What the SOP says |", "|---|---|---|---|"]
     out += [f"| `{c['code']}` | {'yes' if c['failure'] else 'no'} | {c['meaning']} | {c['action']} |" for c in sop["codes"]]
     out += ["", "## What the agent returns", "", "| Field | Value |", "|---|---|"]
@@ -128,15 +129,15 @@ def render_sheet(rules, sop, rows, catalog, contacts, as_of):
     route_name = {r["id"]: r["name"] for r in rules["routes"]}
     out = ["# Labeling sheet", "",
            f"**As of:** {as_of:%a %Y-%m-%d %H:%M} UTC. Every row is invented.", "",
-           "Label each row with the route and code **you** would give it, before any prompt exists. "
+           "Label each row with the route and verdict **you** would give it, before any prompt exists. "
            "Use `rules/RULES.md`; this sheet shows each row with everything the agent's lookups would return.", "",
            "- **Route:** Relay, Desk ticket, In-house, or Needs a human.",
-           "- **Code:** one code from the table below.",
+           "- **Verdict:** one verdict from the table below. The row's status code is evidence; the verdict is your answer.",
            "- **Why:** one clause, naming what decided it.",
            "- **Unsure is a complete answer.** Write `unsure` and what stops you. That row gets rewritten or dropped.",
            "- **If a rule is wrong, your label wins.** Say which rule, and the rule table gets corrected.", "",
-           "| Code | Route | When |", "|---|---|---|"]
-    out += [f"| `{c['code']}` | {route_name[c['route']]} | {c['when']} |" for c in rules["codes"]]
+           "| Verdict | Route | When |", "|---|---|---|"]
+    out += [f"| `{c['verdict']}` | {route_name[c['route']]} | {c['when']} |" for c in rules["verdicts"]]
     for r in rows:
         rec = catalog.get(r["asset_id"])
         code = sop_by_code.get(r["status_code"])
@@ -179,7 +180,7 @@ def render_sheet(rules, sop, rows, catalog, contacts, as_of):
                        f"scheduling desk: {c['scheduling_desk'] or 'none'}")
         else:
             out.append("- **Contacts:** no region on the row, so no contacts to look up.")
-        out += ["", "**Route:** ", "", "**Code:** ", "", "**Why:** "]
+        out += ["", "**Route:** ", "", "**Verdict:** ", "", "**Why:** "]
     return "\n".join(out) + "\n"
 
 
@@ -195,7 +196,7 @@ def main():
         print("\n".join(f"  {p}" for p in problems))
         sys.exit(1)
     known = {c["code"] for c in sop["codes"]}
-    print(f"Data check passed: {len(rows)} rows, {len(catalog)} catalog records, {len(rules['codes'])} triage codes.")
+    print(f"Data check passed: {len(rows)} rows, {len(catalog)} catalog records, {len(rules['verdicts'])} verdicts.")
     print("  notice, assets the catalog does not know:", [r["asset_id"] for r in rows if r["asset_id"] not in catalog])
     print("  notice, status codes the SOP does not list:", sorted({r["status_code"] for r in rows} - known))
 
