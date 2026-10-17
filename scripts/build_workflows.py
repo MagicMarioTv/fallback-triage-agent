@@ -1,0 +1,510 @@
+"""Build the two n8n workflows from the rule table and the invented data.
+
+    python scripts/build_workflows.py
+
+Writes:
+  n8n/lookups_api.json    the mock systems the agent's tools call (catalog, history,
+                          schedule tags, contacts, the SOP's status codes, the rule table)
+  n8n/triage_agent.json   intake, the agent, and the check on its proposal
+
+Generated rather than hand-edited, the w7 lesson: hand-escaping JavaScript and a
+17KB rule table into JSON strings is where bugs come from. Edit the rules or the
+data, rerun, then redeploy. The guards at the bottom fail the build on a dangling
+node reference, a brace in the system prompt, or a secret in the output.
+"""
+import json
+import os
+import re
+import sys
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "n8n"
+# Secrets live outside the repo, in the roadmap folder's tools/ by default.
+TOOLS_DIR = Path(os.environ.get("FTA_TOOLS_DIR", ROOT.parent / "tools"))
+
+BASE_URL = "https://n8n.mariomoreno.dev"
+LOOKUPS_PATH = "fta-lookups"
+INTAKE_PATH = "fta-triage"
+AGENT_VERSION = "v1"
+MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
+MAX_ITERATIONS = 10
+
+# Credentials on the instance. An ID is a reference, not a secret: it grants nothing
+# without access to the instance. The w7 workflow in the portfolio carries its IDs the same way.
+ANTHROPIC_CRED = {"id": "5otvo0Iyz16H4EWj", "name": "Anthropic account"}
+INTAKE_CRED = {"id": "NzsYGLYCHprsp4bx", "name": "FTA intake token"}
+
+ROW_FIELDS = ["row_id", "asset_id", "title", "series_id", "partner", "status",
+              "status_code", "start_date", "notes", "region"]
+
+
+def load(rel):
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def node_id(name):
+    """A stable id per node, so a rebuild diffs cleanly against the last one."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "fallback-triage-agent/" + name))
+
+
+def node(name, type_, version, position, parameters, **extra):
+    n = {"parameters": parameters, "type": type_, "typeVersion": version,
+         "position": position, "id": node_id(name), "name": name}
+    n.update(extra)
+    return n
+
+
+def link(connections, src, dst, kind="main", out_index=0):
+    """Connect src to dst. Sub-nodes (model, tools) connect with their own kind."""
+    outputs = connections.setdefault(src, {}).setdefault(kind, [])
+    while len(outputs) <= out_index:
+        outputs.append([])
+    outputs[out_index].append({"node": dst, "type": kind, "index": 0})
+
+
+# ---------------------------------------------------------------------------
+# The mock lookups API. One webhook serves every lookup: ?tool=<name> plus that
+# tool's argument. It answers like a real API (200, 400 for a malformed ID, 404
+# for an asset it does not know), and puts the status in the body as well,
+# because the agent's tools read the body.
+# ---------------------------------------------------------------------------
+LOOKUP_JS = r"""// The mock systems behind the agent's tools. Every record is invented.
+// DATA is generated from data/*.json and rules/*.json by scripts/build_workflows.py.
+const DATA = __DATA__;
+
+const q = $json.query || {};
+const tool = String(q.tool || '');
+const AS_OF = Date.parse(DATA.as_of);
+const ASSET_ID = /^AS-\d{5}$/;
+
+// Send Response turns { status, body } into a real HTTP response.
+function reply(status, body) {
+  return [{ json: { status, body: { status, ...body } } }];
+}
+
+function findAsset(raw) {
+  const id = String(raw || '').trim().toUpperCase();
+  if (!ASSET_ID.test(id)) {
+    return { error: reply(400, { error: `malformed asset_id "${raw || ''}": expected AS- and five digits` }) };
+  }
+  const rec = DATA.catalog[id];
+  if (!rec) return { error: reply(404, { error: `no catalog record for ${id}` }) };
+  return { rec };
+}
+
+switch (tool) {
+  case 'get_triage_rules':
+    return reply(200, { rules: DATA.rules });
+
+  case 'lookup_status_code': {
+    const code = String(q.code || '').trim().toUpperCase();
+    if (!code) return reply(400, { error: 'code is required' });
+    const c = DATA.codes[code];
+    if (!c) return reply(200, { found: false, code, note: 'This status code is not in the SOP list.' });
+    return reply(200, { found: true, code, failure: c.failure, meaning: c.meaning, sop_says: c.action });
+  }
+
+  case 'get_asset': {
+    const { rec, error } = findAsset(q.asset_id);
+    if (error) return error;
+    const expected = rec.components.expected;
+    const present = rec.components.present;
+    // expected is null when the asset has no region on record, so nothing can be called missing.
+    const missing = expected === null ? null : expected.filter(x => !present.includes(x));
+    return reply(200, {
+      asset_id: rec.asset_id, title: rec.title, series_id: rec.series_id, partner: rec.partner,
+      region: rec.region, start_date: rec.start_date, workflow: rec.workflow, source: rec.source,
+      tracks: { expected, present, missing },
+    });
+  }
+
+  case 'get_asset_history': {
+    const { rec, error } = findAsset(q.asset_id);
+    if (error) return error;
+    const events = rec.history.map(e => ({
+      at: e.at,
+      hours_before_as_of: Math.round((AS_OF - Date.parse(e.at)) / 36e5),
+      step: e.step, event: e.event, detail: e.detail,
+    }));
+    return reply(200, { asset_id: rec.asset_id, as_of: DATA.as_of, delivered: rec.delivered, events });
+  }
+
+  case 'get_schedule_tags': {
+    const { rec, error } = findAsset(q.asset_id);
+    if (error) return error;
+    return reply(200, { asset_id: rec.asset_id, schedule_tags: rec.schedule_tags });
+  }
+
+  case 'get_region_contacts': {
+    const region = String(q.region || '').trim().toUpperCase();
+    if (!region) return reply(400, { error: 'region is required' });
+    const c = DATA.contacts[region];
+    if (!c) return reply(404, { error: `no contacts on record for region ${region}` });
+    return reply(200, { region, content_team: c.content_team, playlist_owner: c.playlist_owner, scheduling_desk: c.scheduling_desk });
+  }
+
+  default:
+    return reply(400, { error: `unknown tool "${tool}"` });
+}
+"""
+
+
+def build_lookups(rules, sop, catalog, contacts, as_of):
+    data = {
+        "as_of": as_of,
+        "catalog": catalog,
+        "contacts": contacts,
+        "codes": {c["code"]: {k: c[k] for k in ("failure", "meaning", "action")} for c in sop["codes"]},
+        "rules": rules,
+    }
+    js = LOOKUP_JS.replace("__DATA__", json.dumps(data, ensure_ascii=False))
+    nodes = [
+        node("Lookup Request", "n8n-nodes-base.webhook", 2, [0, 0],
+             {"path": LOOKUPS_PATH, "responseMode": "responseNode", "options": {}},
+             webhookId=node_id("webhook " + LOOKUPS_PATH)),
+        node("Look Up", "n8n-nodes-base.code", 2, [220, 0], {"jsCode": js}),
+        node("Send Response", "n8n-nodes-base.respondToWebhook", 1.1, [440, 0],
+             {"respondWith": "json", "responseBody": "={{ JSON.stringify($json.body) }}",
+              "options": {"responseCode": "={{ $json.status }}"}}),
+    ]
+    connections = {}
+    link(connections, "Lookup Request", "Look Up")
+    link(connections, "Look Up", "Send Response")
+    return {"name": "FTA - Lookups API (mock)", "nodes": nodes, "connections": connections,
+            "settings": {"executionOrder": "v1"}}
+
+
+# ---------------------------------------------------------------------------
+# The system prompt, rendered from the rule table so the two cannot drift.
+# No curly braces anywhere in it: LangChain prompt templates read them as variables.
+# ---------------------------------------------------------------------------
+def system_prompt(rules):
+    route_name = {r["id"]: r["name"] for r in rules["routes"]}
+    t = rules["thresholds"]
+    out = [
+        "You triage rows from the fallback bucket of a media delivery tracker: the rows its rule engine "
+        "could not place. For each row you propose one verdict, which fixes the route and the status, with "
+        "the evidence it rests on. A person on the ops team approves or corrects every proposal before "
+        "anything happens, so an honest Needs a human is better than a guess.",
+        "",
+        "How to work:",
+        "1. Look up the row's status code with lookup_status_code, every time, using the code exactly as the row has it.",
+        "2. Decide which kind of row it is, from the kinds below, and run the lookups its Check line names. "
+        "get_asset gives the workflow, region, source and tracks. get_asset_history gives each event with its "
+        "hours before the as of time, and whether the asset delivered. get_schedule_tags gives pending or present. "
+        "get_region_contacts gives who to contact in a region. A catalog 404 is an answer, not a failure.",
+        "3. Choose exactly one verdict from the verdict table.",
+        "4. Reply with the JSON object described at the end, and nothing else.",
+        "",
+        "Dates: the message gives the as of time and the days until the start date, already worked out, and "
+        "the history gives hours before the as of time for each event. Use those numbers. Do not work out dates yourself.",
+        "",
+        "Routes:",
+    ]
+    out += [f"- {r['name']} (route id {r['id']}): {r['action']} When: {r['when']}" for r in rules["routes"]]
+    out += ["", "Statuses you may propose:"]
+    out += [f"- {s['name']}: {s['meaning']}" for s in rules["statuses"] if s["agent_may_propose"]]
+    out += [f"- Never propose {s['name']}. {s['meaning']}" for s in rules["statuses"] if not s["agent_may_propose"]]
+    out += ["", "Thresholds:"]
+    out += [f"- {k} = {t[k]}: {t['notes'][k]}" for k in t if k != "notes"]
+    out += ["", "Verdicts (verdict, route id, status, when):"]
+    out += [f"- {v['verdict']}, {v['route']}, {v['status']}: {v['when']}" for v in rules["verdicts"]]
+    out += ["", "The eight kinds of fallback row:"]
+    for k in rules["kinds"]:
+        out += ["", k["name"],
+                f"- What it is: {k['what']}",
+                f"- What hints at it: {k['hints']}",
+                f"- Check: {k['check']}",
+                f"- Wait: {k['wait']}",
+                f"- Then: {k['then']}",
+                f"- Needs a human when: {k['needs_human_when']}",
+                f"- Verdicts: {', '.join(k['verdicts'])}"]
+    out += ["", "Rows nobody can place from the row alone (case, what a person does today, verdict):"]
+    out += [f"- {u['case']} {u['today']} Verdict: {u['verdict']}" for u in rules["unplaceable"]]
+    out += ["", "Which wrong answer costs most, worst first:"]
+    out += [f"{e['rank']}. {e['error']} {e['why']}" for e in rules["error_costs"]]
+    out += ["", "Rules you follow:"]
+    out += [f"- {a}" for a in rules["agent_rules"]]
+    out += [
+        "",
+        "Reply with one JSON object and nothing else: no code fence, no text before or after it. Its keys:",
+        "- row_id: the row's row_id",
+        "- verdict: one verdict from the table",
+        f"- route: that verdict's route id, one of {', '.join(route_name)}",
+        "- status: that verdict's status, written exactly as in the table",
+        "- evidence: a list of short strings, each naming a field or a lookup and what it showed",
+        "- confidence: low, medium or high",
+        "- message: the comment or ticket text the route needs, or for Needs a human, what you saw. One to three sentences.",
+    ]
+    return "\n".join(out)
+
+
+USER_PROMPT = """=Triage this fallback row.
+As of: {{ $json.as_of }} UTC
+Days until the start date: {{ $json.days_to_start }} (negative means it has passed)
+
+Row:
+{{ JSON.stringify($json.row, null, 2) }}"""
+
+CHECK_ROW_JS = r"""// Intake. The body is { row, as_of }; as_of is optional and defaults to now.
+// Checks the row carries every field the tracker sends, and works out the one date
+// number the rules hinge on, days until the start date, so the model never does date arithmetic.
+const FIELDS = __FIELDS__;
+const body = $json.body || {};
+const row = body.row;
+const problems = [];
+
+if (!row || typeof row !== 'object' || Array.isArray(row)) {
+  problems.push('body.row is missing or not an object');
+} else {
+  for (const f of FIELDS) {
+    if (!(f in row)) problems.push(`row.${f} is missing`);
+    else if (typeof row[f] !== 'string') problems.push(`row.${f} must be a string`);
+  }
+  if (typeof row.start_date === 'string' && !/^\d{4}-\d{2}-\d{2}$/.test(row.start_date)) {
+    problems.push('row.start_date must be YYYY-MM-DD');
+  }
+}
+const asOf = body.as_of ? new Date(body.as_of) : new Date();
+if (isNaN(asOf.getTime())) problems.push('as_of is not a valid time');
+
+if (problems.length) return [{ json: { valid: false, problems } }];
+
+// Whole days from the as of date to the start date, both read as UTC dates.
+const asOfDay = Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth(), asOf.getUTCDate());
+const daysToStart = Math.round((Date.parse(row.start_date + 'T00:00:00Z') - asOfDay) / 864e5);
+
+return [{ json: { valid: true, row, as_of: asOf.toISOString().replace('.000Z', 'Z'), days_to_start: daysToStart } }];
+"""
+
+CHECK_PROPOSAL_JS = r"""// The agent's last message should be one JSON object. Parse it and check it against
+// the rule table. The rule that matters most is enforced here, in code: the agent never
+// proposes Fixed. The prompt asks for that; this node guarantees it.
+const VERDICTS = __VERDICTS__;
+const ROUTES = __ROUTES__;
+const ALLOWED_STATUSES = __STATUSES__;
+
+const row = $('Check Row').first().json.row;
+const reply = $json.output;
+const problems = [];
+let proposal = null;
+let guard = null;
+
+if ($json.error) problems.push(`agent error: ${typeof $json.error === 'string' ? $json.error : JSON.stringify($json.error)}`);
+
+const text = typeof reply === 'string' ? reply : '';
+const start = text.indexOf('{');
+const end = text.lastIndexOf('}');
+let p = null;
+if (!$json.error) {
+  if (start === -1 || end <= start) problems.push('no JSON object in the reply');
+  else {
+    try { p = JSON.parse(text.slice(start, end + 1)); }
+    catch (e) { problems.push(`the reply is not valid JSON: ${e.message}`); }
+  }
+}
+
+if (p) {
+  proposal = {
+    row_id: p.row_id, verdict: p.verdict, route: p.route, status: p.status,
+    evidence: Array.isArray(p.evidence) ? p.evidence : [],
+    confidence: p.confidence, message: typeof p.message === 'string' ? p.message : '',
+  };
+  if (proposal.row_id !== row.row_id) problems.push(`row_id ${proposal.row_id} is not the row's ${row.row_id}`);
+  if (!ROUTES.includes(proposal.route)) problems.push(`unknown route ${proposal.route}`);
+  const v = VERDICTS[proposal.verdict];
+  if (!v) problems.push(`unknown verdict ${proposal.verdict}`);
+  else {
+    if (v.route !== proposal.route) problems.push(`verdict ${proposal.verdict} goes with route ${v.route}, not ${proposal.route}`);
+    if (v.status !== proposal.status) problems.push(`verdict ${proposal.verdict} goes with status ${v.status}, not ${proposal.status}`);
+  }
+  if (!['low', 'medium', 'high'].includes(proposal.confidence)) problems.push('confidence is not low, medium or high');
+  if (proposal.evidence.length === 0) problems.push('no evidence given');
+
+  // Fixed, or any status the agent may not propose: hand the row to a person instead.
+  if (!ALLOWED_STATUSES.includes(proposal.status)) {
+    guard = `the agent proposed status "${proposal.status}"; replaced with Needs a human`;
+    problems.push(guard);
+    proposal = { ...proposal, verdict: null, route: 'needs_human', status: 'Needs a human', confidence: 'low' };
+  }
+}
+
+const toolsCalled = ($json.intermediateSteps || []).map(s => ({
+  tool: s.action && s.action.tool,
+  input: s.action && s.action.toolInput,
+}));
+
+return [{ json: {
+  row_id: row.row_id,
+  ok: problems.length === 0,
+  problems,
+  guard,
+  proposal,
+  tools_called: toolsCalled,
+  execution_id: $execution.id,
+  agent_version: '__AGENT_VERSION__',
+  model: '__MODEL__',
+} }];
+"""
+
+TOOLS = [
+    # name, description, query parameter, $fromAI description
+    ("lookup_status_code",
+     "Looks up a status code in the SOP's list of status codes. Returns found true with what the code "
+     "means, whether it is a failure and what the SOP says to do, or found false when the SOP does not list it.",
+     "code", "The status code exactly as it appears on the row, for example E-1101"),
+    ("get_asset",
+     "Looks up an asset in the catalog by its asset ID (format AS- and five digits). Returns the workflow "
+     "(main, side or legacy), the region, whether a source is on record, and the expected, present and "
+     "missing tracks. Status 404 means the catalog has no record of the asset.",
+     "asset_id", "The asset ID from the row, for example AS-30711"),
+    ("get_asset_history",
+     "Returns an asset's history: every event with its time, its hours before the as of time, the step, "
+     "the event and its detail, and whether the asset delivered (true, false, or null for unknown).",
+     "asset_id", "The asset ID from the row, for example AS-30711"),
+    ("get_schedule_tags",
+     "Returns whether an asset's schedule tags are pending or present.",
+     "asset_id", "The asset ID from the row, for example AS-30711"),
+    ("get_region_contacts",
+     "Returns who to contact in a region: the content team, the playlist owner and the scheduling desk, "
+     "each null when nobody is known. Status 404 means the region has no contacts on record.",
+     "region", "The region code from the row, for example HOME"),
+]
+
+
+def build_agent(rules):
+    verdicts = {v["verdict"]: {"route": v["route"], "status": v["status"]} for v in rules["verdicts"]}
+    routes = [r["id"] for r in rules["routes"]]
+    allowed = [s["name"] for s in rules["statuses"] if s["agent_may_propose"]]
+    check_row = CHECK_ROW_JS.replace("__FIELDS__", json.dumps(ROW_FIELDS))
+    check_proposal = (CHECK_PROPOSAL_JS
+                      .replace("__VERDICTS__", json.dumps(verdicts, indent=2))
+                      .replace("__ROUTES__", json.dumps(routes))
+                      .replace("__STATUSES__", json.dumps(allowed))
+                      .replace("__AGENT_VERSION__", AGENT_VERSION)
+                      .replace("__MODEL__", MODEL))
+
+    nodes = [
+        node("Row Intake", "n8n-nodes-base.webhook", 2, [0, 0],
+             {"httpMethod": "POST", "path": INTAKE_PATH, "authentication": "headerAuth",
+              "responseMode": "responseNode", "options": {}},
+             webhookId=node_id("webhook " + INTAKE_PATH),
+             credentials={"httpHeaderAuth": INTAKE_CRED}),
+        node("Check Row", "n8n-nodes-base.code", 2, [220, 0], {"jsCode": check_row}),
+        node("Row Valid?", "n8n-nodes-base.if", 2.3, [440, 0], {
+            "conditions": {
+                "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 3},
+                "conditions": [{"id": node_id("condition valid"), "leftValue": "={{ $json.valid }}", "rightValue": "",
+                                "operator": {"type": "boolean", "operation": "true", "singleValue": True}}],
+                "combinator": "and"},
+            "options": {}}),
+        node("Reject Row", "n8n-nodes-base.respondToWebhook", 1.1, [660, 200],
+             {"respondWith": "json",
+              "responseBody": "={{ JSON.stringify({ error: 'invalid row', problems: $json.problems }) }}",
+              "options": {"responseCode": 400}}),
+        node("Triage Agent", "@n8n/n8n-nodes-langchain.agent", 2, [700, -20],
+             {"promptType": "define", "text": USER_PROMPT,
+              "options": {"systemMessage": system_prompt(rules), "maxIterations": MAX_ITERATIONS,
+                          "returnIntermediateSteps": True}},
+             onError="continueRegularOutput"),
+        node("Anthropic Chat Model", "@n8n/n8n-nodes-langchain.lmChatAnthropic", 1.5, [480, 260],
+             {"model": {"__rl": True, "mode": "id", "value": MODEL},
+              "options": {"maxTokensToSample": 8000}},
+             credentials={"anthropicApi": ANTHROPIC_CRED}),
+        node("Check Proposal", "n8n-nodes-base.code", 2, [1060, -20], {"jsCode": check_proposal}),
+        node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [1280, -20],
+             {"respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {}}),
+    ]
+    for i, (name, desc, param, hint) in enumerate(TOOLS):
+        nodes.append(node(name, "n8n-nodes-base.httpRequestTool", 4.2, [640 + 140 * i, 260], {
+            "toolDescription": desc,
+            "url": f"{BASE_URL}/webhook/{LOOKUPS_PATH}",
+            "sendQuery": True,
+            "queryParameters": {"parameters": [
+                {"name": "tool", "value": name},
+                {"name": param, "value": "={{ $fromAI('" + param + "', '" + hint + "', 'string') }}"},
+            ]},
+            # A 400 or 404 is an answer the agent should read, so the body comes back either way.
+            "options": {"response": {"response": {"neverError": True}}},
+        }, retryOnFail=True, maxTries=3, waitBetweenTries=1000, onError="continueRegularOutput"))
+
+    connections = {}
+    link(connections, "Row Intake", "Check Row")
+    link(connections, "Check Row", "Row Valid?")
+    link(connections, "Row Valid?", "Triage Agent", out_index=0)
+    link(connections, "Row Valid?", "Reject Row", out_index=1)
+    link(connections, "Triage Agent", "Check Proposal")
+    link(connections, "Check Proposal", "Send Proposal")
+    link(connections, "Anthropic Chat Model", "Triage Agent", kind="ai_languageModel")
+    for name, *_ in TOOLS:
+        link(connections, name, "Triage Agent", kind="ai_tool")
+    return {"name": f"FTA - Triage Agent {AGENT_VERSION}", "nodes": nodes, "connections": connections,
+            "settings": {"executionOrder": "v1"}}
+
+
+# ---------------------------------------------------------------------------
+# Guards. Each one is here because the same mistake has shipped before.
+# ---------------------------------------------------------------------------
+def check(wf):
+    problems = []
+    names = {n["name"] for n in wf["nodes"]}
+    if len(names) != len(wf["nodes"]):
+        problems.append("duplicate node name")
+    for src, kinds in wf["connections"].items():
+        if src not in names:
+            problems.append(f"connection from missing node {src}")
+        for outputs in kinds.values():
+            for out in outputs:
+                problems += [f"connection to missing node {c['node']}" for c in out if c["node"] not in names]
+    text = json.dumps(wf, ensure_ascii=False)
+    for ref in set(re.findall(r"\$\('([^']+)'\)", text)):
+        if ref not in names:
+            problems.append(f"expression refers to missing node {ref}")
+    for key in ("pinData", "versionId", "meta"):
+        if key in wf:
+            problems.append(f"{key} must not be in a generated workflow")
+    for n in wf["nodes"]:
+        sm = n["parameters"].get("options", {}).get("systemMessage", "")
+        if "{" in sm or "}" in sm:
+            problems.append(f"{n['name']}: a curly brace in the system prompt would be read as a template variable")
+    # The intake token lives outside the repo; it must never be written into it.
+    token_file = TOOLS_DIR / ".flagship_intake_token"
+    if not token_file.exists():
+        problems.append(f"cannot check for the intake token: {token_file} not found (set FTA_TOOLS_DIR)")
+    elif (token := token_file.read_text(encoding="utf-8").strip()) and token in text:
+        problems.append("the intake token appears in the workflow")
+    return problems
+
+
+def main():
+    rules, sop = load("rules/triage_rules.json"), load("rules/error_codes.json")
+    rows_doc, catalog = load("data/rows.json"), load("data/catalog.json")["assets"]
+    contacts = load("data/contacts.json")["regions"]
+
+    workflows = {
+        "lookups_api.json": build_lookups(rules, sop, catalog, contacts, rows_doc["as_of"]),
+        "triage_agent.json": build_agent(rules),
+    }
+    failed = False
+    for fname, wf in workflows.items():
+        problems = check(wf)
+        if problems:
+            failed = True
+            print(f"{fname}: build FAILED")
+            print("\n".join(f"  {p}" for p in problems))
+    if failed:
+        sys.exit(1)
+
+    OUT.mkdir(exist_ok=True)
+    for fname, wf in workflows.items():
+        (OUT / fname).write_text(json.dumps(wf, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"Wrote n8n/{fname}: {len(wf['nodes'])} nodes")
+    prompt = system_prompt(rules)
+    print(f"  system prompt: {len(prompt)} characters, model {MODEL}, at most {MAX_ITERATIONS} iterations")
+    print("  all guards passed")
+
+
+if __name__ == "__main__":
+    main()

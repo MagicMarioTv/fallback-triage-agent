@@ -15,6 +15,14 @@ Written 10/13/2026, before any of them exists. Each tool mirrors one lookup a pe
 | 5 | `get_schedule_tags` | `asset_id` | `pending` or `present` | `data/catalog.json` | The scheduling lookup |
 | 6 | `get_region_contacts` | `region` | Content team, playlist owner, scheduling desk, each possibly unknown | `data/contacts.json` | The contacts list |
 
+## As built on Day 1 (Sat 10/17)
+
+- **The lookups are a mock API,** the n8n workflow in `n8n/lookups_api.json`: one webhook, `GET /webhook/fta-lookups?tool=<name>` plus the tool's argument, answering `200`, `400` for a malformed ID and `404` for an asset or region it does not know. It stands in for the systems a person checks by hand. The status goes in the body as well as the HTTP code, because the agent's tools read the body.
+- **The agent's tools are five HTTP Request tools** in front of that API, tools 2 to 6 above. They are set to never treat a `400` or `404` as an error, so the agent reads `{"status": 404, "error": "no catalog record for AS-00001"}` instead of a stack trace.
+- **Tool 1 is not one of the agent's tools.** The rule table goes into the agent's system prompt instead, rendered from `rules/triage_rules.json` by `scripts/build_workflows.py`. Every row needs all of it, so a tool call would cost a round trip per row and give the model a way to skip the rules; in the prompt it costs the same tokens and cannot be skipped. The API still serves `get_triage_rules`, for the MCP clients on Day 2.
+- **Two numbers are worked out in code, not by the model:** intake computes the days until the start date, and the history tool gives each event's hours before the as of time. The rules hinge on both (24 hours, 3 days), and date arithmetic is deterministic, which is the whole argument of this project: code wherever a rule exists, the model only for judgment.
+- **Not built yet:** the `503` that clears on a retry, and the dead letter path behind it (Mon 10/26 to Wed 10/28). Today a tool still failing after its 3 tries returns its error to the agent.
+
 **Considered and left out for now: `search_sops`,** Project 2's search over the SOP corpus. Tools 1 and 2 already carry everything the eight kinds need, as exact lookups. Decided on Mon 10/19 whether the agent gains anything from it; if the baseline misses rows because of missing context, it comes back.
 
 ## Why each choice

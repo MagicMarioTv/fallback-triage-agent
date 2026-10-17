@@ -54,13 +54,80 @@ Every row, status code, verdict, team, partner, region and title in this repo is
 | `eval/labeling_sheet.md` | Each row with its lookups, for labeling by hand before any prompt exists. |
 | `scripts/render.py` | Checks every cross reference in the data, then renders `RULES.md` and the labeling sheet. |
 | `scripts/read_labels.py` | Reads the hand labels out of the sheet, flags anything missing, unknown, unsure or inconsistent with the rule table, and writes `eval/labels.json`. |
+| `scripts/build_workflows.py` | Generates both n8n workflows from the rule table and the data, and fails the build on a dangling node reference, a brace in the system prompt, or the intake token in the output. |
+| `n8n/lookups_api.json` | Generated. The mock systems the agent's tools call: catalog, history, schedule tags, contacts, the SOP's status codes. Real status codes (`200`, `400`, `404`). |
+| `n8n/triage_agent.json` | Generated. Intake, the agent and its five tools, and the check on every proposal. |
+| `scripts/score.py` | Sends the 30 rows through the live agent, reads each execution's token usage back from n8n, and scores route and verdict against the labels. |
+| `eval/runs/` | One JSON file per scored run: every row's proposal, evidence, tools, tokens and cost, and the summary. |
+
+## Quick start
+
+Needs an n8n instance (built on 2.35.7) with an Anthropic credential and a Header Auth credential for the intake (header `X-Intake-Token`). Put their IDs, and your instance's base URL, at the top of `scripts/build_workflows.py`.
 
 ```
-python scripts/render.py
+python scripts/render.py             # check the data, render rules/RULES.md
+python scripts/build_workflows.py    # write n8n/lookups_api.json and n8n/triage_agent.json
 ```
+
+Import both workflows (or create them through the n8n public API) and activate them, the lookups API first. Then score:
+
+```
+FTA_INTAKE_TOKEN=... N8N_API_KEY=... python scripts/score.py              # all 30 rows
+FTA_INTAKE_TOKEN=... N8N_API_KEY=... python scripts/score.py --rows R16   # one row, a smoke test
+```
+
+One row through the intake by hand:
+
+```
+curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "Content-Type: application/json" \
+  -d '{"row": {...one row from data/rows.json...}, "as_of": "2026-10-19T14:00:00Z"}'
+```
+
+## How it works (v1, Day 1)
+
+| Node | What it does | Why |
+|---|---|---|
+| Row Intake | Webhook, `POST /webhook/fta-triage`, behind a Header Auth credential | A public webhook that calls a model is a bill anyone can run up |
+| Check Row | Checks the row has all ten fields as strings, and works out the days until the start date from the as of time | The rules hinge on that number (3 days), and date arithmetic is deterministic, so code does it, not the model |
+| Row Valid? | Sends a bad row to Reject Row, a `400` with every problem listed | A malformed row is a caller's mistake, not something to spend tokens on |
+| Triage Agent | n8n AI Agent, Claude Haiku 5.5 through the Anthropic Chat Model node, at most 10 iterations. The rule table is its system prompt, rendered from `rules/triage_rules.json` | One source of truth: the prompt cannot drift from the table the labels were settled against |
+| 5 HTTP Request tools | `lookup_status_code`, `get_asset`, `get_asset_history`, `get_schedule_tags`, `get_region_contacts`, each a `GET` to the lookups API | Each mirrors one lookup a person does by hand, so which ones the agent ran is part of its evidence |
+| Check Proposal | Parses the reply, checks the verdict exists and matches its route and status, and replaces any status the agent may not propose (Fixed) with Needs a human | The worst error in the brief is a row wrongly marked fixed. The prompt asks; this node guarantees |
+| Send Proposal | Returns the proposal, the problems found, the tools called and the execution ID | The scorer reads the execution by its ID for the token counts |
 
 ## Eval first
 
-The 30 rows are labeled by hand on Wed 10/14, before any prompt is written, so the labels cannot drift toward what a prompt happens to produce. Headline metrics: route accuracy against the labels; how often the agent correctly says Needs a human instead of guessing; cost per row, measured. Two trivial baselines are computed from the labels and the agent has to beat both: always answering Needs a human, and always answering the most common route. The set is rerun after every change and compared row by row.
+The 30 rows were labeled by hand on Thu 10/15, before any prompt was written, so the labels cannot drift toward what a prompt happens to produce. Headline metrics: route accuracy against the labels; how often the agent correctly says Needs a human instead of guessing; cost per row, measured. Two trivial baselines are computed from the labels and the agent has to beat both: always answering Needs a human, and always answering the most common route. The set is rerun after every change and compared row by row.
+
+## Day 1 baseline (Sat 10/17)
+
+Agent v1 on Claude Haiku 5.5, all 30 rows once, scored against the settled labels. Executions 330 to 444, every one `success`; the run is `eval/runs/2026-10-17_v1.json`.
+
+| | Agent v1 | Always Desk ticket | Always Needs a human |
+|---|---|---|---|
+| **Route** | **28 of 30** | 13 of 30 | 5 of 30 |
+| **Verdict** | **28 of 30** | | |
+
+- **Needs a human:** 5 rows labeled, 5 proposed, and they are the same 5. No guess where a person was needed, and no row handed back that the rules could place.
+- **The costly errors, in the brief's order:** Fixed proposed, 0. An In-house row escalated, 0. Sent to the wrong outside team, 2.
+- **Confidence:** 26 answers at high, all 26 right. 4 at medium, 2 right. Both misses were medium.
+- **Proposals the check flagged:** 0 (every reply parsed, every verdict matched its route and status).
+- **Cost, measured:** 441,272 input tokens x $0.10/M + 17,797 output tokens x $0.50/M = **$0.0530 for 30 rows, $0.00177 a row**. Tokens are summed from every model call's usage in each execution; prices are Anthropic's list prices for Haiku 5.5 (prompts up to 100,000 tokens; the largest call here was about 7,100), checked 10/17.
+- **Per row:** 2.93 tool calls, 2.17 model calls, 4.7 seconds.
+
+### The two misses
+
+R07 and R29 are labeled Relay (`SHAPE-R`): the partner's message names the file problem (audio 41 seconds longer than picture; a container format not accepted). The agent said Desk ticket (`SHAPE-T`) both times, and its evidence says why: it quoted the SOP's line for the status code, "Desk ticket with the asset, the error and the start date", and read the partner's note alone as not proving the file was at fault. On R22, where the support desk confirmed the file was cut off, it said Relay, which is right.
+
+The cause is in this repo, not in the model: two of its sources disagree. Rule table v2 (10/15) says a file problem the partner or the desk names goes straight to a Relay; `rules/error_codes.json` still says Desk ticket for the file shape codes, as it did on 10/13. Which one is right is Mario's call. Then the set is rerun and compared row by row.
+
+### Read 28 of 30 carefully
+
+- **These are the rows the rule table was settled against.** On 10/15 the table moved to the labels wherever they disagreed, and the prompt is that table. So 28 of 30 shows the agent follows the table on rows the table already fits. It does not show what happens on a row nobody has seen. Fresh rows, labeled before the agent sees them, would.
+- **One run.** Nothing is pinned for sampling, so a rerun could move a row. Reruns will say how much.
+- **A known gap:** no row is labeled `SHAPE-T` (a failure that could be the file or the processing), so the answer the agent gave on both misses is one the set never tests as right.
+- **Input is 96% of the tokens.** The rule table prompt and the tool definitions go out again on every model call: R16's first call carried 6,431 prompt tokens before any lookup came back. Prompt caching is not used here yet.
+
+Nothing broke on deploy. Haiku 5.5 ran through n8n 2.35.7's Anthropic Chat Model node (v1.5) with only the model ID changed and an 8,000 token cap; the one row smoke test before the full run (R16) answered right in 6 seconds.
 
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
