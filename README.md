@@ -44,7 +44,7 @@ Every row, status code, verdict, team, partner, region and title in this repo is
 
 | Path | What it is |
 |---|---|
-| `rules/triage_rules.json` | The rule table: routes, statuses, the 19 verdicts, thresholds, the eight kinds of fallback row, the agent's rules. The source of truth. Version 2, settled against the hand labels on 10/15. |
+| `rules/triage_rules.json` | The rule table: routes, statuses, the 19 verdicts, thresholds, the eight kinds of fallback row, the agent's rules. The source of truth. Version 2, settled against the hand labels on 10/15; version 2.1 (10/17) brought the SOP's file shape lines and one rule into line with it, on Mario's word, recorded in `rules/rule_decisions_2026-10-17.json`. |
 | `eval/labels.json` | The answer key: 30 hand labels, settled. Built from the labels as first given (`eval/labels_export_2026-10-15.json`) and the six later decisions with their reasons (`eval/label_decisions_2026-10-15.json`). |
 | `rules/error_codes.json` | The SOP's list of status codes and what to do for each. Two status codes in the rows are deliberately missing from it. |
 | `rules/RULES.md` | The rule table rendered for reading. Generated; edit the JSON instead. |
@@ -58,7 +58,8 @@ Every row, status code, verdict, team, partner, region and title in this repo is
 | `n8n/lookups_api.json` | Generated. The mock systems the agent's tools call: catalog, history, schedule tags, contacts, the SOP's status codes. Real status codes (`200`, `400`, `404`). |
 | `n8n/triage_agent.json` | Generated. Intake, the agent and its five tools, and the check on every proposal. |
 | `scripts/score.py` | Sends the 30 rows through the live agent, reads each execution's token usage back from n8n, and scores route and verdict against the labels. |
-| `eval/runs/` | One JSON file per scored run: every row's proposal, evidence, tools, tokens and cost, and the summary. |
+| `eval/runs/` | One JSON file per scored run, named by its UTC date and the agent version: every row's proposal, evidence, tools, tokens and cost, and the summary. |
+| `scripts/compare_runs.py` | Compares two runs row by row: which labels moved, which answers moved, and the two summaries side by side. |
 
 ## Quick start
 
@@ -103,10 +104,10 @@ The 30 rows were labeled by hand on Thu 10/15, before any prompt was written, so
 
 Agent v1 on Claude Haiku 5.5, all 30 rows once, scored against the settled labels. Executions 330 to 444, every one `success`; the run is `eval/runs/2026-10-17_v1.json`.
 
-| | Agent v1 | Always Desk ticket | Always Needs a human |
-|---|---|---|---|
-| **Route** | **28 of 30** | 13 of 30 | 5 of 30 |
-| **Verdict** | **28 of 30** | | |
+| | Agent v1 | v1.1, the same night (below) | Always Desk ticket | Always Needs a human |
+|---|---|---|---|---|
+| **Route** | **28 of 30** | **29 of 30** | 13 of 30 | 5 of 30 |
+| **Verdict** | **28 of 30** | **29 of 30** | | |
 
 - **Needs a human:** 5 rows labeled, 5 proposed, and they are the same 5. No guess where a person was needed, and no row handed back that the rules could place.
 - **The costly errors, in the brief's order:** Fixed proposed, 0. An In-house row escalated, 0. Sent to the wrong outside team, 2.
@@ -121,9 +122,25 @@ R07 and R29 are labeled Relay (`SHAPE-R`): the partner's message names the file 
 
 The cause is in this repo, not in the model: two of its sources disagree. Rule table v2 (10/15) says a file problem the partner or the desk names goes straight to a Relay; `rules/error_codes.json` still says Desk ticket for the file shape codes, as it did on 10/13. Which one is right is Mario's call. Then the set is rerun and compared row by row.
 
-### Read 28 of 30 carefully
+### Settled the same night: rule table v2.1, then a rerun
+
+Mario's answer, recorded in `rules/rule_decisions_2026-10-17.json`: **Relay, as he labeled.** His 10/15 Whys had already said so for both rows, written before any agent existed; the SOP list was simply left behind when v2 was written. Two changes, no label changed:
+
+- The SOP lines for E-2301, E-2310 and E-2320 now match v2: Relay when the partner or the desk says the file itself is wrong, Desk ticket when it could be the file or the processing.
+- One new rule: when the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.
+
+Both workflows were updated in place and read back, and all 30 rows rerun as v1.1 (executions 449 to 562, all `success`; `eval/runs/2026-10-18_v1.1.json`, named by its UTC date). `scripts/compare_runs.py` against v1:
+
+- **Labels moved: 0. Answers moved: 1.** R29, Desk ticket to Relay, now right.
+- **Route 29 of 30, verdict 29 of 30.** 27 answers at high confidence, all right; the one miss was medium.
+- **Cost:** 430,786 input x $0.10/M + 17,321 output x $0.50/M = $0.0517 for 30 rows, $0.00172 a row.
+- **R07 still says Desk ticket.** The new rule fired, but the agent took the Wrong Shape rule's other branch, "it could be the file or the processing": its evidence quotes the job's own error in the history, "worker exited with status 1", and calls the partner's note a possible sync problem. Mario's label says the partner's note is enough. Open, his call.
+- **One proposal flagged, R19:** SPIN-W paired with status In review instead of Waiting. Route and verdict were right, so it scored right, and the proposal check caught the mismatch. The first agent rule still says every In-house outcome is In review, a line older than SPIN-W's status of Waiting, which likely invites it; v1 got R19's status right.
+
+### Read these scores carefully
 
 - **These are the rows the rule table was settled against.** On 10/15 the table moved to the labels wherever they disagreed, and the prompt is that table. So 28 of 30 shows the agent follows the table on rows the table already fits. It does not show what happens on a row nobody has seen. Fresh rows, labeled before the agent sees them, would.
+- **v1.1's change was made after seeing v1's misses.** It follows Whys written before any agent existed, but a score on the same rows moves by construction, so 29 of 30 says no more about unseen rows than 28 did.
 - **One run.** Nothing is pinned for sampling, so a rerun could move a row. Reruns will say how much.
 - **A known gap:** no row is labeled `SHAPE-T` (a failure that could be the file or the processing), so the answer the agent gave on both misses is one the set never tests as right.
 - **Input is 96% of the tokens.** The rule table prompt and the tool definitions go out again on every model call: R16's first call carried 6,431 prompt tokens before any lookup came back. Prompt caching is not used here yet.

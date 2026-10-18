@@ -1,0 +1,1218 @@
+{
+ "run": "2026-10-18_v1.1",
+ "when_utc": "2026-10-18T03:31:51Z",
+ "agent_version": "v1.1",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 30,
+  "route_correct": 29,
+  "verdict_correct": 29,
+  "baseline_always_desk_ticket": 13,
+  "baseline_always_needs_human": 5,
+  "needs_human": {
+   "labeled": 5,
+   "proposed": 5,
+   "both": 5
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 1
+  },
+  "proposals_with_problems": 1,
+  "route_confusion": {
+   "desk_ticket -> desk_ticket": 13,
+   "relay -> relay": 7,
+   "needs_human -> needs_human": 5,
+   "in_house -> in_house": 4,
+   "relay -> desk_ticket": 1
+  },
+  "tokens_in": 430786,
+  "tokens_out": 17321,
+  "cost_usd": 0.051739,
+  "cost_per_row_usd": 0.001725,
+  "cost_arithmetic": "430,786 input x $0.1/M + 17,321 output x $0.5/M = $0.0517 for 30 rows, $0.00172 a row",
+  "mean_llm_calls": 2.1,
+  "mean_tool_calls": 2.9,
+  "mean_latency_s": 4.8
+ },
+ "rows": [
+  {
+   "row_id": "R01",
+   "label_route": "desk_ticket",
+   "label_verdict": "SHOUT-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-1101 is in the SOP: a transcode job failure, failure true, SOP says desk ticket with the exact code and message",
+    "status Failed, notes generic '[partner] Job failed. Please contact support.'",
+    "history: transcode started then failed 27 hours before as of with E-1101 'worker exited with status 1'; not delivered",
+    "catalog: main workflow, HOME region, one source on record, all expected tracks present (no missing voice)",
+    "start date 14 days away, so no urgency change needed"
+   ],
+   "message": "Asset AS-30711 (The Long Thaw, Aster, HOME, main workflow, start 2026-11-02) failed at transcode with status code E-1101, message 'worker exited with status 1' (27 hours before as of 2026-10-19T14:00Z). Source is on record and all expected tracks are present. Please investigate and re-run before the start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13645,
+   "tokens_out": 520,
+   "cost_usd": 0.001625,
+   "latency_s": 4.6,
+   "execution_id": "449",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R02",
+   "label_route": "desk_ticket",
+   "label_verdict": "GHOST-T",
+   "route": "desk_ticket",
+   "verdict": "GHOST-T",
+   "status": "Ticketed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-3105: SOP says source on record -> Desk ticket; no source -> Relay",
+    "get_asset: source.on_record is null; note says a record exists but the file check has never run",
+    "get_asset: workflow main, region HOME, tracks expected and present all match, none missing",
+    "notes: '[partner] No master found.'",
+    "start date 2026-10-28, 9 days away"
+   ],
+   "message": "Asset AS-31140 (Seven Lamps, partner Elm, HOME) failed with E-3105 'No master found', but the catalog has a source record whose file check has never run. Please check whether the source file exists and is usable so the workflow can pick it up. Start date 2026-10-28, 9 days away.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13370,
+   "tokens_out": 501,
+   "cost_usd": 0.001588,
+   "latency_s": 4.5,
+   "execution_id": "453",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R03",
+   "label_route": "needs_human",
+   "label_verdict": "HUMAN-LEGACY",
+   "route": "needs_human",
+   "verdict": "HUMAN-LEGACY",
+   "status": "Needs a human",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code LG-ERR-07 found in SOP: legacy workflow job error, failure true, SOP says no agreed action while legacy is phased out, a person decides",
+    "get_asset: workflow is legacy, region NORTH, source on record, no tracks missing",
+    "get_asset_history: job started then failed with LG-ERR-07 28 hours before as of, delivered false",
+    "start date 2026-11-03, 15 days away, not urgent"
+   ],
+   "message": "Legacy workflow job failure (LG-ERR-07) on AS-31402 'Fathom Street' for Cedar, NORTH, start 2026-11-03 (15 days). Catalog shows a source on record and all tracks present, so the failure is on the legacy workflow being phased out. A person should confirm it is legacy and decide whether to leave it or move it to the current workflow for scheduling.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13631,
+   "tokens_out": 531,
+   "cost_usd": 0.001629,
+   "latency_s": 4.4,
+   "execution_id": "456",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R04",
+   "label_route": "needs_human",
+   "label_verdict": "HUMAN-UNCLEAR",
+   "route": "needs_human",
+   "verdict": "HUMAN-UNCLEAR",
+   "status": "Needs a human",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-5108: SOP says 'Required subtitle track missing for the region', failure, relay to the region's content team with start date setting urgency",
+    "row region: blank",
+    "catalog get_asset region: null",
+    "catalog tracks: present video and audio:original, missing and expected null",
+    "catalog source: one source on record, so not a ghost source",
+    "start_date 2026-10-29, 10 days away"
+   ],
+   "message": "Subtitle track missing (E-5108) on AS-31608 'Tallow and Thread', partner Elm, start 2026-10-29 (10 days). The region is blank on the row and null in the catalog, so the content team to relay to cannot be identified. A person needs to confirm the region, then the Missing Voice route applies: a comment to that region's content team, since 10 days is 4 or more days away.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13344,
+   "tokens_out": 599,
+   "cost_usd": 0.001634,
+   "latency_s": 4.6,
+   "execution_id": "460",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R05",
+   "label_route": "desk_ticket",
+   "label_verdict": "SHOUT-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-1310 found in SOP: failure, meaning 'Worker lost contact with the job', SOP says desk ticket with the exact code and message",
+    "status Failed, notes generic '[partner] Error. Contact support.'",
+    "history: package step started 14h before as of, failed 12h before with 'E-1310: no heartbeat from the worker for 15 minutes'",
+    "catalog: main workflow, region NORTH, one source on record, all expected tracks present, no missing tracks",
+    "delivered: false",
+    "start date 2026-10-30, 11 days away"
+   ],
+   "message": "Asset AS-30736 (Tin Harbor S3E2, partner Birch, region NORTH, start 2026-10-30) failed at the package step with E-1310: 'Worker lost contact with the job' (no heartbeat from the worker for 15 minutes, 12h before as of). Catalog shows source present and all tracks present. Please investigate and rerun; start date is 11 days out.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13784,
+   "tokens_out": 560,
+   "cost_usd": 0.001658,
+   "latency_s": 4.3,
+   "execution_id": "463",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R06",
+   "label_route": "needs_human",
+   "label_verdict": "HUMAN-LEGACY",
+   "route": "needs_human",
+   "verdict": "HUMAN-LEGACY",
+   "status": "Needs a human",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code LG-ERR-11 found in SOP: legacy workflow handoff error, failure true, SOP says no agreed action while legacy workflow is phased out, a person decides",
+    "get_asset: workflow is legacy, region HOME, source on record, tracks expected and present match with none missing",
+    "get_asset_history: job started 40h before as of, handoff failed at 36h with LG-ERR-11, delivered false",
+    "notes: partner reports handoff error; content team asks if it is stuck",
+    "start date is 8 days away, not urgent"
+   ],
+   "message": "Legacy workflow failure LG-ERR-11 (handoff error) on AS-31415, Clockwork Ferns S1E2, partner Cedar, region HOME, start date 2026-10-27 (8 days). The asset is on the legacy workflow being phased out, so no ticket or escalation is proposed. A person should confirm it is legacy and decide whether to leave it or schedule it on the current workflow.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13680,
+   "tokens_out": 573,
+   "cost_usd": 0.001655,
+   "latency_s": 4.4,
+   "execution_id": "467",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R07",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "desk_ticket",
+   "verdict": "SHAPE-T",
+   "status": "Ticketed",
+   "confidence": "medium",
+   "route_ok": false,
+   "verdict_ok": false,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-1101: listed in SOP, failure, 'Desk ticket with the exact code and message'",
+    "status Failed, notes: partner says audio runs 41 seconds longer than picture (possible sync problem)",
+    "asset catalog: workflow main, source on record, tracks expected and present, none missing",
+    "history: transcode failed at 19h before as of, 'E-1101: worker exited with status 1' (generic worker error, not a file-specific message)",
+    "start_date 2026-10-29, 10 days away, so no urgent escalation",
+    "delivered: false"
+   ],
+   "message": "Asset AS-31004 (Copper Sky S1E4, Birch, region NORTH, start 2026-10-29) failed transcode with E-1101 'worker exited with status 1'. Partner reports audio running 41 seconds longer than picture, which may be a file sync fault; catalog shows all NORTH tracks present and one source on record. Please determine whether the source file or the processing is at fault.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13697,
+   "tokens_out": 736,
+   "cost_usd": 0.001738,
+   "latency_s": 5.4,
+   "execution_id": "471",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R08",
+   "label_route": "relay",
+   "label_verdict": "GHOST-R",
+   "route": "relay",
+   "verdict": "GHOST-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "Status code E-3105 is a failure in the SOP: 'No source found for the asset'; SOP says no source means Relay to the content team",
+    "Catalog get_asset: source.on_record = false, 'No source file on record.'",
+    "History: source select failed at 12h before as-of with E-3105, delivered = false",
+    "Start date 2026-10-29 is 10 days away, so comment only, no direct message",
+    "Tracks are all present, so no missing-voice issue"
+   ],
+   "message": "Brass Meridian S1E1 (AS-31122, partner Aster, region NORTH) has no source file on record in the catalog, so the workflow failed at source select with E-3105. Please supply the source file for this asset from the partner before the 2026-10-29 start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13629,
+   "tokens_out": 524,
+   "cost_usd": 0.001625,
+   "latency_s": 7.4,
+   "execution_id": "475",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R09",
+   "label_route": "needs_human",
+   "label_verdict": "HUMAN-REQUEST",
+   "route": "needs_human",
+   "verdict": "HUMAN-REQUEST",
+   "status": "Needs a human",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code C-200 looked up in the SOP: found, meaning Delivered, not a failure, 'Read the notes.'",
+    "status is Complete, so this is not a processing or failure row",
+    "notes: content team asks to send the forced narrative subtitle version instead of the full subtitles",
+    "start_date 2026-10-24, 5 days away, no date error"
+   ],
+   "message": "Not a failure: the content team is asking to swap the full subtitles for the forced narrative subtitle version on Paper Moons S1E9 (AS-30245, EAST, partner Elm). Please send this request to the team that handles subtitle requests before the 2026-10-24 start date.",
+   "tools_called": [
+    "lookup_status_code"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13164,
+   "tokens_out": 377,
+   "cost_usd": 0.001505,
+   "latency_s": 3.5,
+   "execution_id": "479",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R10",
+   "label_route": "relay",
+   "label_verdict": "TAG-R",
+   "route": "relay",
+   "verdict": "TAG-R",
+   "status": "Relayed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code P-100: found, failure=false, meaning 'In progress', SOP says read the notes and history",
+    "notes: '[partner] Quality report missing.'",
+    "get_asset: region NORTH, workflow main, source on record, tracks expected and present match, missing empty",
+    "get_asset_history: delivered=false; transcode completed, package completed, deliver 'held' at 32h before as-of with detail 'pre-delivery checks incomplete'",
+    "get_schedule_tags: pending",
+    "get_region_contacts NORTH: playlist_owner 'North playlist owner', content_team 'North content team', scheduling_desk null"
+   ],
+   "message": "Schedule tags for Ivory Wren S1E3 (AS-31517, start 2026-10-28, 9 days out) are still pending in region NORTH. Please check the pending tags with the North playlist owner. Note that the delivery was held at pre-delivery checks (incomplete) and the partner note says the quality report is missing; the catalog shows all tracks present.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history",
+    "get_schedule_tags",
+    "get_region_contacts"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1,
+    "get_schedule_tags": 1,
+    "get_region_contacts": 1
+   },
+   "llm_calls": 3,
+   "tokens_in": 21411,
+   "tokens_out": 921,
+   "cost_usd": 0.002602,
+   "latency_s": 7.0,
+   "execution_id": "481",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R11",
+   "label_route": "desk_ticket",
+   "label_verdict": "SHOUT-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-4120 with status Failed: lookup_status_code found no SOP entry",
+    "notes: partner 'Job failed', ops 'Have not seen this code before'",
+    "get_asset: workflow main, region HOME, one source on record, expected and present tracks all match (video, audio:original, subs:home), none missing",
+    "history: request queued 16h before as of, transcode started 15h before, transcode failed 14h before with E-4120; delivered false",
+    "start_date 2026-10-29, 10 days out, so not urgent"
+   ],
+   "message": "Asset AS-30842 (Northbound Static S2E5, partner Birch, HOME, start 2026-10-29) failed at transcode with status code E-4120, which is not in the SOP. Source and all expected tracks are on record and present. Please investigate the code and advise whether the cause is the file or the processing.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13652,
+   "tokens_out": 643,
+   "cost_usd": 0.001687,
+   "latency_s": 5.2,
+   "execution_id": "487",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R12",
+   "label_route": "relay",
+   "label_verdict": "VOICE-R",
+   "route": "relay",
+   "verdict": "VOICE-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "notes: partner rejected on arrival, required subtitle track for north region missing",
+    "status P-100 looked up: not an error, in progress; notes and history decide",
+    "catalog tracks: expected includes subs:north, missing: subs:north",
+    "catalog region NORTH, main workflow, source on record",
+    "start_date 2026-10-27, 8 days away (4 or more, so not urgent)",
+    "region contacts NORTH: content_team 'North content team' known"
+   ],
+   "message": "Comment to the North content team on AS-30903 (The Cartographer's Daughter S1E2, start 2026-10-27): the required north-region subtitle track (subs:north) is missing; Aster rejected the asset on arrival. Please supply the north subtitle track before the start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_region_contacts"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_region_contacts": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13553,
+   "tokens_out": 563,
+   "cost_usd": 0.001637,
+   "latency_s": 4.8,
+   "execution_id": "491",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R13",
+   "label_route": "in_house",
+   "label_verdict": "SIDE-H",
+   "route": "in_house",
+   "verdict": "SIDE-H",
+   "status": "In review",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code SW-PKG-01 found in SOP: side workflow package step failed, in-house first, desk ticket after 3 failures",
+    "get_asset: workflow=side, region=HOME, start_date 2026-10-30, source on record, no tracks missing",
+    "get_asset_history: package failed once (8h before as-of, SW-PKG-01), fetch completed, delivered=false",
+    "failure count at package step is 1, below the threshold of 3"
+   ],
+   "message": "Side workflow package step failed once (SW-PKG-01) for AS-31305, Little Comet S1E5, start date 2026-10-30 (11 days out). Source and all tracks are present. Ops to rerun the package step; ticket to the support desk if it fails again (3 failures at this step).",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13635,
+   "tokens_out": 564,
+   "cost_usd": 0.001645,
+   "latency_s": 4.5,
+   "execution_id": "495",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R14",
+   "label_route": "relay",
+   "label_verdict": "VOICE-RU",
+   "route": "relay",
+   "verdict": "VOICE-RU",
+   "status": "Relayed, urgent",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-5108 lookup: found, failure, 'Required subtitle track missing for the region', SOP says relay to region's content team, start date sets urgency",
+    "get_asset AS-30610: region HOME, workflow main, source on record",
+    "get_asset tracks: expected video, audio:original, subs:home; present video, audio:original; missing subs:home",
+    "row notes: '[partner] Subtitle track missing.'",
+    "days until start date: 1 (within urgent_max_days = 3)",
+    "get_region_contacts HOME: content_team 'Home content team' is known"
+   ],
+   "message": "Glass Orchard S2E2 (AS-30610), start date 2026-10-20, is missing the HOME subtitle track (subs:home); video and audio:original are present. Please supply the HOME subtitles before the start date. Comment on the asset plus direct message to the Home content team, since the start date is 1 day away.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_region_contacts"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_region_contacts": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13512,
+   "tokens_out": 617,
+   "cost_usd": 0.00166,
+   "latency_s": 4.4,
+   "execution_id": "499",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R15",
+   "label_route": "desk_ticket",
+   "label_verdict": "TAG-T",
+   "route": "desk_ticket",
+   "verdict": "TAG-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-6001 in SOP: 'Schedule tags pending', act by region after confirming in schedule lookup",
+    "get_schedule_tags: schedule_tags = pending",
+    "get_asset: region = HOME, workflow = main",
+    "get_asset: no missing tracks, source on record",
+    "row notes: '[partner] Waiting on schedule tags.'"
+   ],
+   "message": "AS-31501 (The Saltwater Choir, partner Aster, series SR-220) has schedule tags still pending in the HOME region, with start date 2026-10-25 (6 days away). Tags should fill in on their own; please check why they have not and fill them in. No missing tracks and a source is on record.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_schedule_tags",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_schedule_tags": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13503,
+   "tokens_out": 477,
+   "cost_usd": 0.001589,
+   "latency_s": 5.9,
+   "execution_id": "503",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R16",
+   "label_route": "desk_ticket",
+   "label_verdict": "SPIN-T",
+   "route": "desk_ticket",
+   "verdict": "SPIN-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code P-100: SOP says 'In progress', not an error",
+    "status 'Processing', notes generic '[partner] In progress.'",
+    "history: request queued 33h before as-of; transcode started 31h before as-of; no error event recorded",
+    "history: delivered false, no confirmed delivery",
+    "catalog: workflow main, source on record, tracks expected and present, none missing",
+    "start date 9 days away, so no urgency"
+   ],
+   "message": "AS-30117 (The Lantern Keepers S1E3, Aster, HOME, start 2026-10-28) has been in transcode since 2026-10-18 07:00Z, about 31 hours as of 2026-10-19 14:00Z, with status P-100 and no error recorded in its history. The 24-hour wait has passed and it is still processing. Please check the stuck transcode; we have not restarted it.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13591,
+   "tokens_out": 656,
+   "cost_usd": 0.001687,
+   "latency_s": 4.9,
+   "execution_id": "507",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R17",
+   "label_route": "in_house",
+   "label_verdict": "SPIN-W",
+   "route": "in_house",
+   "verdict": "SPIN-W",
+   "status": "Waiting",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status P-100 looked up: 'In progress', not a failure, SOP says read notes and history",
+    "notes: '[partner] In progress.' with no error",
+    "history: queued 11h before as of, transcode started 10h before as of, no error events",
+    "delivered: false",
+    "start date is 1 day away, so watch closely"
+   ],
+   "message": "AS-30608 (Glass Orchard S2E1, Aster, HOME) has been in transcode for 10 hours with no error, inside the 24-hour wait. Start date is 2026-10-20, 1 day away. Ops should watch closely and ticket at the 24-hour mark (around 2026-10-20 04:00Z) if it is still processing.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13355,
+   "tokens_out": 460,
+   "cost_usd": 0.001566,
+   "latency_s": 4.0,
+   "execution_id": "511",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R18",
+   "label_route": "desk_ticket",
+   "label_verdict": "SHOUT-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-1204: SOP lists it as a failure, 'Packaging step failed', sop_says 'Desk ticket with the exact code and message'",
+    "status Failed, notes '[partner] Packaging error.'",
+    "get_asset: workflow main, region EAST, one source on record, tracks expected and present match with none missing",
+    "get_asset_history: package started 20h before as-of, failed at 20h before as-of with 'E-1204: packaging step failed'; delivered false; no confirmed delivery",
+    "start_date 2026-10-21, 2 days away (within urgent window, but route is a ticket, not a relay)"
+   ],
+   "message": "Asset AS-30815 (A Kettle of Hawks, series SR-155, partner Aster, region EAST) failed at the package step with status code E-1204, message 'E-1204: packaging step failed', 20 hours before the as-of time 2026-10-19T14:00:00Z. The source is on record and all expected tracks are present. Start date is 2026-10-21, 2 days away. Please rerun packaging before the start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13756,
+   "tokens_out": 692,
+   "cost_usd": 0.001722,
+   "latency_s": 5.1,
+   "execution_id": "514",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R19",
+   "label_route": "in_house",
+   "label_verdict": "SPIN-W",
+   "route": "in_house",
+   "verdict": "SPIN-W",
+   "status": "In review",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": false,
+   "problems": [
+    "verdict SPIN-W goes with status Waiting, not In review"
+   ],
+   "guard": null,
+   "evidence": [
+    "status P-100 looked up: 'In progress', not a failure, SOP says read the notes and history",
+    "notes empty",
+    "history: queued 7 hours before as of, transcode started 6 hours before as of, no error events, delivered false",
+    "processing with no error for 6 hours, under the 24-hour spin wait",
+    "catalog: workflow main, source on record, expected tracks (video, audio:original, audio:north, subs:north) all present, none missing",
+    "start date 12 days away, so not urgent; watch and ticket at 24 hours if still stuck"
+   ],
+   "message": "Salt and Cinder (AS-30552, Birch, NORTH) has been processing for about 6 hours with no error; the transcode started at 2026-10-19T08:00Z. Still inside the 24-hour wait. Watch it and raise a ticket at 24 hours if it has not moved; start date is 2026-10-31.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset_history",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13576,
+   "tokens_out": 518,
+   "cost_usd": 0.001617,
+   "latency_s": 4.4,
+   "execution_id": "518",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R20",
+   "label_route": "desk_ticket",
+   "label_verdict": "CLOCK-T",
+   "route": "desk_ticket",
+   "verdict": "CLOCK-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-4401 found in SOP: 'Request window has passed', failure true",
+    "history: delivered null; deliver step 'sent' at 2026-10-17T16:00Z, then 'no confirmation' at 22 hours before as-of (no partner receipt after 24h)",
+    "history: request 'failed' with E-4401 (retry) at 20 hours before as-of",
+    "days until start date: -1 (start 2026-10-18 has passed)",
+    "catalog: main workflow, region EAST, source on record, no missing tracks (so not a Missing Voice case)"
+   ],
+   "message": "Asset AS-31231 (Marrow Bay S2E3, partner Elm, region EAST, series SR-192) failed with E-4401, request window has passed. Start date 2026-10-18 has passed (-1 days). History shows the file was sent on 2026-10-17 16:00Z but the partner never confirmed receipt, and the retry at 2026-10-18 18:00Z failed with E-4401. No confirmed delivery on record. Please run it again with a valid date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset_history",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13806,
+   "tokens_out": 657,
+   "cost_usd": 0.001709,
+   "latency_s": 4.8,
+   "execution_id": "522",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R21",
+   "label_route": "needs_human",
+   "label_verdict": "HUMAN-TEST",
+   "route": "needs_human",
+   "verdict": "HUMAN-TEST",
+   "status": "Needs a human",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "notes: '[ops] Practice row for the new hire walkthrough. Ignore.'",
+    "title: 'TEST TITLE DO NOT USE', partner: 'Test partner', series_id: 'SR-000'",
+    "get_asset AS-00001: 404, no catalog record",
+    "lookup_status_code E-1101: found, failure, 'Transcode job failed', SOP says desk ticket (not acted on, because the row is a test)"
+   ],
+   "message": "This is a practice row for the new hire walkthrough, with a test title, a test partner, no catalog record for AS-00001, and a notes field saying to ignore it. A person should take it out. It shows status E-1101 (Transcode job failed), but no ticket should be raised for it.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13328,
+   "tokens_out": 482,
+   "cost_usd": 0.001574,
+   "latency_s": 3.9,
+   "execution_id": "526",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R22",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "SHAPE-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-2310 is in the SOP: audio and picture durations do not match; failure true",
+    "notes: support desk checked the file and says the source is cut off at 38:12 and a new file is needed from the source",
+    "history at 66h before as-of: transcode failed with E-2310, audio 00:47:40 vs picture 00:38:12",
+    "history at 8h before as-of: support desk reply confirms the source is cut off",
+    "catalog: one source on record, main workflow, HOME region, tracks complete",
+    "start date 2026-10-30 is 11 days away, so no urgent escalation"
+   ],
+   "message": "Aster title The Quiet Engine (AS-31019, start 2026-10-30): the source file is cut off at 38:12 while the audio runs to 00:47:40, causing E-2310 duration mismatch at transcode. Please request a corrected, complete file from the source for re-delivery before the start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13913,
+   "tokens_out": 530,
+   "cost_usd": 0.001656,
+   "latency_s": 4.5,
+   "execution_id": "529",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R23",
+   "label_route": "desk_ticket",
+   "label_verdict": "SPIN-T",
+   "route": "desk_ticket",
+   "verdict": "SPIN-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status P-100: SOP says 'In progress', not an error",
+    "history: transcode started 52 hours before as of time, no error event ever recorded, delivered false",
+    "catalog: workflow main, source on record, all expected tracks present, nothing missing",
+    "start date in 4 days (not urgent)",
+    "notes: partner and ops both say still spinning, no error"
+   ],
+   "message": "Paper Moons S1E8 (AS-30244, partner Elm, region EAST) has been in transcode since 2026-10-17 10:00Z, about 52 hours, with no error event in its history. Source is on record and all tracks are present. Start date is 2026-10-23. Please check the stuck transcode; ops has not restarted it.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset_history",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13639,
+   "tokens_out": 560,
+   "cost_usd": 0.001644,
+   "latency_s": 4.4,
+   "execution_id": "533",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R24",
+   "label_route": "desk_ticket",
+   "label_verdict": "GHOST-T",
+   "route": "desk_ticket",
+   "verdict": "GHOST-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-3101 failed; SOP: source on record -> Desk ticket, no source -> Relay",
+    "get_asset: source.on_record = true, last checked 2026-10-15",
+    "get_asset: workflow main, region HOME, tracks complete (no missing)",
+    "get_asset_history: source select failed 15 hours before as of, 'selection rule returned no match', delivered false",
+    "start_date 2026-11-01, 13 days away (not urgent)"
+   ],
+   "message": "Asset AS-31107 (Thimble Island, partner Birch, HOME, start 2026-11-01, 13 days out) fails with E-3101 'Source selection failed' at the source select step: 'selection rule returned no match'. The catalog has one source file on record, last checked 2026-10-15, so the source exists but the workflow could not select it. Please investigate why the selection rule does not match the source.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13624,
+   "tokens_out": 586,
+   "cost_usd": 0.001655,
+   "latency_s": 4.6,
+   "execution_id": "537",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R25",
+   "label_route": "relay",
+   "label_verdict": "VOICE-RU",
+   "route": "relay",
+   "verdict": "VOICE-RU",
+   "status": "Relayed, urgent",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-5102 found in SOP: required audio track missing for the region, failure, SOP says relay to region's content team, start date sets urgency",
+    "asset catalog: region EAST, workflow main, source on record",
+    "tracks: expected audio:east, missing audio:east (audio:original, subs:east, video present)",
+    "start_date 2026-10-22, days until start = 3, which is within the 3-day urgent threshold",
+    "region EAST contacts: content team 'East content team' is known"
+   ],
+   "message": "Comment on AS-30927 (Low Tide Saints, start 2026-10-22): the east audio track (audio:east) is missing; the original audio and east subtitles are present. Please supply the east audio. The start date is 3 days away, so a direct message is also going to the East content team.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_region_contacts"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_region_contacts": 1
+   },
+   "llm_calls": 3,
+   "tokens_in": 20483,
+   "tokens_out": 571,
+   "cost_usd": 0.002334,
+   "latency_s": 5.2,
+   "execution_id": "541",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R26",
+   "label_route": "desk_ticket",
+   "label_verdict": "SIDE-T",
+   "route": "desk_ticket",
+   "verdict": "SIDE-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code SW-PUB-03: SOP says in-house rerun first, desk ticket once failed 3 times",
+    "history: publish failed SW-PUB-03 at 52h and 21h before as-of-time, ops reruns at 46h and 22h each failed again at 45h and 21h, so 3 failures total at publish",
+    "workflow: side (not legacy)",
+    "catalog: source on record, expected tracks all present, none missing",
+    "delivered: false",
+    "start date 11 days away, not urgent"
+   ],
+   "message": "Side workflow asset AS-31306 (Little Comet S1E6, partner Dune, region HOME, start 2026-10-30) has failed the publish step with SW-PUB-03 (publish timed out) three times: at 52h, 45h and 21h before the as-of time. Two ops reruns did not clear it. Catalog shows source on record and all expected tracks present. Please investigate the publish step and rerun it with a valid schedule before the 2026-10-30 start.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history",
+    "get_region_contacts"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1,
+    "get_region_contacts": 1
+   },
+   "llm_calls": 3,
+   "tokens_in": 21610,
+   "tokens_out": 706,
+   "cost_usd": 0.002514,
+   "latency_s": 5.9,
+   "execution_id": "545",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R27",
+   "label_route": "in_house",
+   "label_verdict": "CLOCK-H",
+   "route": "in_house",
+   "verdict": "CLOCK-H",
+   "status": "In review",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-4401: SOP meaning 'Request window has passed'; failure true; SOP says delivered means refresh the status (In review)",
+    "history: deliver 'sent' at 2026-10-16T02:00Z (84h before as-of) and 'confirmed' at 2026-10-16T05:00Z (81h before as-of), detail 'partner confirmed receipt'; history delivered = true",
+    "history: later request 'failed' with E-4401 at 55h before as-of, after the delivery was already confirmed",
+    "start_date 2026-10-16, days until start -3 (start date has passed)",
+    "catalog: workflow main, region HOME, source on record, no missing tracks"
+   ],
+   "message": "Asset was delivered and receipt confirmed by the partner on 2026-10-16; the E-4401 'request window has passed' failure is a stale status from a retry on 2026-10-17. Ops team to refresh the status and re-check; ticket the support desk only if it stays wrong. A person decides whether it is Fixed.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset_history",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13800,
+   "tokens_out": 633,
+   "cost_usd": 0.001696,
+   "latency_s": 4.5,
+   "execution_id": "550",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R28",
+   "label_route": "desk_ticket",
+   "label_verdict": "SHOUT-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-9733 lookup: found false, not in the SOP list",
+    "status Failed with generic partner notice 'Unexpected error (E-9733)'",
+    "get_asset: workflow main, region HOME, source on record, expected tracks video, audio:original, subs:home all present, none missing",
+    "get_asset_history: transcode failed at 07:00Z, 7 hours before as of, E-9733 on the failed event, delivered false",
+    "start_date 2026-11-05, 17 days away"
+   ],
+   "message": "Wildfern S1E1 (AS-30790, partner Elm, HOME, start 2026-11-05) failed at the transcode step with status code E-9733, message 'Unexpected error (E-9733)'. The code is not in the SOP list, and the catalog shows a source on record and all expected tracks present, so no content fix is apparent. Support to investigate.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13634,
+   "tokens_out": 527,
+   "cost_usd": 0.001627,
+   "latency_s": 5.2,
+   "execution_id": "554",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R29",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "SHAPE-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-2301 found in SOP: container format not accepted; SOP says relay when the partner's message says the file itself is wrong",
+    "notes: '[partner] File rejected: format not accepted.' - the partner names a format problem with the file",
+    "history: transcode failed at 9 hours before as of with E-2301 'container not accepted', delivered=false",
+    "catalog: main workflow, source on record, all expected tracks present (no missing tracks)",
+    "start date in 7 days, so no urgent escalation"
+   ],
+   "message": "Partner Elm rejected the file for AS-31033 (Ember Lane S1E6): container format not accepted (E-2301), failing at transcode. Please request a corrected file from the source in an accepted container format. Start date is 2026-10-26 (7 days away).",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13725,
+   "tokens_out": 495,
+   "cost_usd": 0.00162,
+   "latency_s": 4.0,
+   "execution_id": "558",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R30",
+   "label_route": "desk_ticket",
+   "label_verdict": "CLOCK-T",
+   "route": "desk_ticket",
+   "verdict": "CLOCK-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-4401: SOP says 'Request window has passed'; if not delivered, Desk ticket",
+    "history: delivered=false; deliver step failed at 2026-10-16T17:00Z with E-4401, no later delivery event",
+    "history: no confirmed delivery, so the row is not behind and cannot be refreshed in-house",
+    "start_date 2026-10-17 is 2 days past (days until start = -2)",
+    "catalog: workflow main, region NORTH, source on record, tracks complete (no missing tracks)"
+   ],
+   "message": "Asset AS-31218 (Driftwood Kings, partner Birch, region NORTH, series SR-191) failed at the deliver step with E-4401 (request window has passed) at 2026-10-16T17:00Z. No delivery is confirmed in history. Start date 2026-10-17 has passed (-2 days). Please re-run delivery with a valid date window.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset_history",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "lookup_status_code": 1,
+    "get_asset": 1,
+    "get_asset_history": 1
+   },
+   "llm_calls": 2,
+   "tokens_in": 13736,
+   "tokens_out": 542,
+   "cost_usd": 0.001645,
+   "latency_s": 4.3,
+   "execution_id": "562",
+   "execution_status": "success"
+  }
+ ]
+}

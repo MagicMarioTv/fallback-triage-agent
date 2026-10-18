@@ -1,0 +1,20 @@
+{
+  "note": "Rule changes Mario made on 10/17, after the Day 1 baseline. Each reason is his answer. Rule table v2 is commit ebad3b5; the baseline it was scored with is eval/runs/2026-10-17_v1.json.",
+  "decisions": [
+    {
+      "question": "At work, when only the partner's message says the file is wrong (audio longer than picture, format not accepted) and nobody at the desk has checked the file yet, where does the row go?",
+      "answer": "Relay, as I labeled",
+      "rows": ["R07", "R29"],
+      "his_whys_from_10_15": {
+        "R07": "Because there is a note saying specifically that audio runs 41 seconds longer than the video we would reach out and relay to the content team to confirm the issue with the audio and re-ingest corrected audio source",
+        "R29": "In the notes the partner says the file was rejected due to a format not accepted we would turn around and relay to the content team for that region to provide the correct format component so that this asset can process."
+      },
+      "why_a_change_was_needed": "Rule table v2 (10/15) already said a file problem the partner or the desk names goes to a Relay, but rules/error_codes.json still carried its 10/13 lines, Desk ticket for the file shape codes. The agent quoted those lines on both rows and answered Desk ticket. The SOP list was left behind when v2 was written; the labels were never in question.",
+      "changes": [
+        "rules/error_codes.json, E-2301, E-2310 and E-2320: 'When the partner's message or the support desk says the file itself is wrong, Relay to the content team for a corrected file. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.'",
+        "rules/triage_rules.json, agent_rules: 'When the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.' Needed for R07, whose code (E-1101) is generic and keeps its Desk ticket line for plain failures such as R01."
+      ],
+      "labels_changed": "none"
+    }
+  ]
+}

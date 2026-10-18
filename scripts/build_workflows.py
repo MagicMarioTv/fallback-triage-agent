@@ -27,7 +27,7 @@ TOOLS_DIR = Path(os.environ.get("FTA_TOOLS_DIR", ROOT.parent / "tools"))
 BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
-AGENT_VERSION = "v1"
+AGENT_VERSION = "v1.1"  # v1 with rule table v2.1 (rules/rule_decisions_2026-10-17.json)
 MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
 MAX_ITERATIONS = 10
 
