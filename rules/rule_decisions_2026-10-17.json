@@ -15,6 +15,27 @@
         "rules/triage_rules.json, agent_rules: 'When the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.' Needed for R07, whose code (E-1101) is generic and keeps its Desk ticket line for plain failures such as R01."
       ],
       "labels_changed": "none"
+    },
+    {
+      "question": "R07: the partner says audio runs 41 seconds longer than picture, and the job's own error is a generic crash (worker exited with status 1). Where does it go at work?",
+      "answer": "Relay, the note decides",
+      "rows": ["R07"],
+      "context": "After v2.1 the agent still answered Desk ticket (SHAPE-T), reading the generic crash in the history as a sign the processing could be at fault. R07 was written on 10/13 to test exactly that reading (tools/flagship_row_intent.json, D13: 'Generic code, but the notes say audio runs longer than picture', SHAPE-T); Mario labeled it Relay on 10/15 and kept that answer here.",
+      "changes": [
+        "rules/triage_rules.json, the Wrong Shape kind's Then: added 'A length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash.'",
+        "rules/triage_rules.json, the SHAPE-T case among the rows nobody can place: 'a generic error that could be a bad file or a processing fault' now ends 'and nobody has named a problem with the file', so it no longer reads as covering R07."
+      ],
+      "labels_changed": "none"
+    },
+    {
+      "question": "The first agent rule said every In-house outcome is In review, but SPIN-W is In-house with status Waiting; on v1.1 the agent paired SPIN-W with In review on R19. How should the status be set?",
+      "answer": "Code sets it from the verdict",
+      "rows": ["R19"],
+      "changes": [
+        "The agent no longer writes a status. Check Proposal takes it from the verdict, as the rule table fixes it, so a status that disagrees with its verdict, or Fixed, cannot come out. The guard that replaces a disallowed status with Needs a human stays, as a second lock.",
+        "rules/triage_rules.json, the first agent rule: 'The status follows from the verdict: an In-house outcome is Waiting or In review, never Fixed.' The proposal schema's status now says the workflow sets it."
+      ],
+      "labels_changed": "none"
     }
   ]
 }

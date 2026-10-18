@@ -1,5 +1,5 @@
 {
-  "version": "v2.1, 2026-10-17: the SOP's file shape lines and one rule brought into line with v2, on Mario's word (rules/rule_decisions_2026-10-17.json)",
+  "version": "v2.2, 2026-10-17: a file problem the partner names decides the row even under a generic crash, and the status follows from the verdict, on Mario's word (rules/rule_decisions_2026-10-17.json)",
   "source": "Invented. Distilled from a brief written from memory; no real system, team, partner or field names. The thresholds and verdicts were settled against 30 hand labels on 10/15; wherever a label and the first draft disagreed, the label won.",
   "routes": [
     {
@@ -130,7 +130,7 @@
       "hints": "The notes mention a format, a length or a sync problem, often under a generic processing failure status code.",
       "check": "The partner's message and the asset's history: which file failed, and on what.",
       "wait": "No. A file problem does not fix itself.",
-      "then": "When the partner's message or the support desk names a problem with the file itself, Relay to the content team for a corrected file. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.",
+      "then": "When the partner's message or the support desk names a problem with the file itself, Relay to the content team for a corrected file. A length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.",
       "needs_human_when": "Not on intake. When the row cannot tell the file from the processing, the support desk decides; ticket it.",
       "verdicts": ["SHAPE-T", "SHAPE-R"],
       "how_common": "Sometimes"
@@ -187,7 +187,7 @@
   "unplaceable": [
     {"case": "A status code the SOP has never heard of.", "today": "A Desk ticket, so support can investigate.", "verdict": "SHOUT-T"},
     {"case": "The legacy workflow being phased out.", "today": "A person confirms it is legacy and leaves it: no ticket, no escalation.", "verdict": "HUMAN-LEGACY"},
-    {"case": "Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault.", "today": "A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere.", "verdict": "SHAPE-T"},
+    {"case": "Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault, and nobody has named a problem with the file.", "today": "A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere.", "verdict": "SHAPE-T"},
     {"case": "The region is blank or wrong, or nobody knows who to contact.", "today": "A person checks the contacts list for that region or asks around.", "verdict": "HUMAN-UNCLEAR"},
     {"case": "Not a failure at all: someone is asking for something, such as a different version of the subtitles.", "today": "A person sends it to the team that handles requests.", "verdict": "HUMAN-REQUEST"},
     {"case": "Test or practice rows.", "today": "A person spots it and takes it out.", "verdict": "HUMAN-TEST"}
@@ -198,7 +198,7 @@
     {"rank": 3, "error": "Sending a row to the wrong outside team.", "why": "It costs time, but it happens every day and gets sorted out: the receiving team passes it on."}
   ],
   "agent_rules": [
-    "Never propose Fixed, and never close a row. Every In-house outcome is In review.",
+    "Never propose Fixed, and never close a row. The status follows from the verdict: an In-house outcome is Waiting or In review, never Fixed.",
     "Before routing a row out, check whether it is one the ops team handles In-house.",
     "Place the row by what it shows (the status, the status code, the notes, the dates, the lookups), never by a guess at the cause.",
     "When the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.",
@@ -208,7 +208,7 @@
   "proposal_schema": {
     "row_id": "string",
     "route": "relay | desk_ticket | in_house | needs_human",
-    "status": "one of the statuses with agent_may_propose true",
+    "status": "set by the workflow from the verdict, never written by the agent; always one of the statuses with agent_may_propose true",
     "verdict": "one of the verdicts above",
     "evidence": "list of short strings, each naming a field or a lookup and what it showed",
     "confidence": "low | medium | high",

@@ -27,7 +27,7 @@ TOOLS_DIR = Path(os.environ.get("FTA_TOOLS_DIR", ROOT.parent / "tools"))
 BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
-AGENT_VERSION = "v1.1"  # v1 with rule table v2.1 (rules/rule_decisions_2026-10-17.json)
+AGENT_VERSION = "v1.2"  # v1.1 with rule table v2.2, and the status taken from the verdict in code
 MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
 MAX_ITERATIONS = 10
 
@@ -204,9 +204,9 @@ def system_prompt(rules):
         "Routes:",
     ]
     out += [f"- {r['name']} (route id {r['id']}): {r['action']} When: {r['when']}" for r in rules["routes"]]
-    out += ["", "Statuses you may propose:"]
+    out += ["", "Statuses. Each verdict sets one, and the workflow fills it in from your verdict, so you do not write it:"]
     out += [f"- {s['name']}: {s['meaning']}" for s in rules["statuses"] if s["agent_may_propose"]]
-    out += [f"- Never propose {s['name']}. {s['meaning']}" for s in rules["statuses"] if not s["agent_may_propose"]]
+    out += [f"- Never {s['name']}. {s['meaning']}" for s in rules["statuses"] if not s["agent_may_propose"]]
     out += ["", "Thresholds:"]
     out += [f"- {k} = {t[k]}: {t['notes'][k]}" for k in t if k != "notes"]
     out += ["", "Verdicts (verdict, route id, status, when):"]
@@ -233,7 +233,6 @@ def system_prompt(rules):
         "- row_id: the row's row_id",
         "- verdict: one verdict from the table",
         f"- route: that verdict's route id, one of {', '.join(route_name)}",
-        "- status: that verdict's status, written exactly as in the table",
         "- evidence: a list of short strings, each naming a field or a lookup and what it showed",
         "- confidence: low, medium or high",
         "- message: the comment or ticket text the route needs, or for Needs a human, what you saw. One to three sentences.",
@@ -280,8 +279,8 @@ return [{ json: { valid: true, row, as_of: asOf.toISOString().replace('.000Z', '
 """
 
 CHECK_PROPOSAL_JS = r"""// The agent's last message should be one JSON object. Parse it and check it against
-// the rule table. The rule that matters most is enforced here, in code: the agent never
-// proposes Fixed. The prompt asks for that; this node guarantees it.
+// the rule table. The status is not the agent's to write: it comes from the verdict here,
+// so the agent can never propose Fixed or a status that disagrees with its verdict.
 const VERDICTS = __VERDICTS__;
 const ROUTES = __ROUTES__;
 const ALLOWED_STATUSES = __STATUSES__;
@@ -307,25 +306,24 @@ if (!$json.error) {
 }
 
 if (p) {
+  const v = VERDICTS[p.verdict];
   proposal = {
-    row_id: p.row_id, verdict: p.verdict, route: p.route, status: p.status,
+    row_id: p.row_id, verdict: p.verdict, route: p.route,
+    status: v ? v.status : null,  // the rule table fixes one status per verdict
     evidence: Array.isArray(p.evidence) ? p.evidence : [],
     confidence: p.confidence, message: typeof p.message === 'string' ? p.message : '',
   };
   if (proposal.row_id !== row.row_id) problems.push(`row_id ${proposal.row_id} is not the row's ${row.row_id}`);
   if (!ROUTES.includes(proposal.route)) problems.push(`unknown route ${proposal.route}`);
-  const v = VERDICTS[proposal.verdict];
   if (!v) problems.push(`unknown verdict ${proposal.verdict}`);
-  else {
-    if (v.route !== proposal.route) problems.push(`verdict ${proposal.verdict} goes with route ${v.route}, not ${proposal.route}`);
-    if (v.status !== proposal.status) problems.push(`verdict ${proposal.verdict} goes with status ${v.status}, not ${proposal.status}`);
-  }
+  else if (v.route !== proposal.route) problems.push(`verdict ${proposal.verdict} goes with route ${v.route}, not ${proposal.route}`);
   if (!['low', 'medium', 'high'].includes(proposal.confidence)) problems.push('confidence is not low, medium or high');
   if (proposal.evidence.length === 0) problems.push('no evidence given');
 
-  // Fixed, or any status the agent may not propose: hand the row to a person instead.
-  if (!ALLOWED_STATUSES.includes(proposal.status)) {
-    guard = `the agent proposed status "${proposal.status}"; replaced with Needs a human`;
+  // A second lock. No verdict maps to Fixed (render.py fails the build if one does),
+  // but if one ever did, the row goes to a person instead.
+  if (v && !ALLOWED_STATUSES.includes(proposal.status)) {
+    guard = `verdict ${proposal.verdict} sets status "${proposal.status}"; replaced with Needs a human`;
     problems.push(guard);
     proposal = { ...proposal, verdict: null, route: 'needs_human', status: 'Needs a human', confidence: 'low' };
   }

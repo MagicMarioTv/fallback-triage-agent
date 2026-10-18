@@ -93,7 +93,7 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
 | Row Valid? | Sends a bad row to Reject Row, a `400` with every problem listed | A malformed row is a caller's mistake, not something to spend tokens on |
 | Triage Agent | n8n AI Agent, Claude Haiku 5.5 through the Anthropic Chat Model node, at most 10 iterations. The rule table is its system prompt, rendered from `rules/triage_rules.json` | One source of truth: the prompt cannot drift from the table the labels were settled against |
 | 5 HTTP Request tools | `lookup_status_code`, `get_asset`, `get_asset_history`, `get_schedule_tags`, `get_region_contacts`, each a `GET` to the lookups API | Each mirrors one lookup a person does by hand, so which ones the agent ran is part of its evidence |
-| Check Proposal | Parses the reply, checks the verdict exists and matches its route and status, and replaces any status the agent may not propose (Fixed) with Needs a human | The worst error in the brief is a row wrongly marked fixed. The prompt asks; this node guarantees |
+| Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely |
 | Send Proposal | Returns the proposal, the problems found, the tools called and the execution ID | The scorer reads the execution by its ID for the token counts |
 
 ## Eval first
@@ -104,10 +104,12 @@ The 30 rows were labeled by hand on Thu 10/15, before any prompt was written, so
 
 Agent v1 on Claude Haiku 5.5, all 30 rows once, scored against the settled labels. Executions 330 to 444, every one `success`; the run is `eval/runs/2026-10-17_v1.json`.
 
-| | Agent v1 | v1.1, the same night (below) | Always Desk ticket | Always Needs a human |
-|---|---|---|---|---|
-| **Route** | **28 of 30** | **29 of 30** | 13 of 30 | 5 of 30 |
-| **Verdict** | **28 of 30** | **29 of 30** | | |
+| | v1 | v1.1 (below) | v1.2 (below) | Always Desk ticket | Always Needs a human |
+|---|---|---|---|---|---|
+| **Route** | **28 of 30** | **29 of 30** | **30 of 30** | 13 of 30 | 5 of 30 |
+| **Verdict** | **28 of 30** | **29 of 30** | **30 of 30** | | |
+
+v1.1 and v1.2 came the same night, each after a rule change Mario made on seeing the misses. Read the last section before quoting any of these numbers.
 
 - **Needs a human:** 5 rows labeled, 5 proposed, and they are the same 5. No guess where a person was needed, and no row handed back that the rules could place.
 - **The costly errors, in the brief's order:** Fixed proposed, 0. An In-house row escalated, 0. Sent to the wrong outside team, 2.
@@ -134,13 +136,22 @@ Both workflows were updated in place and read back, and all 30 rows rerun as v1.
 - **Labels moved: 0. Answers moved: 1.** R29, Desk ticket to Relay, now right.
 - **Route 29 of 30, verdict 29 of 30.** 27 answers at high confidence, all right; the one miss was medium.
 - **Cost:** 430,786 input x $0.10/M + 17,321 output x $0.50/M = $0.0517 for 30 rows, $0.00172 a row.
-- **R07 still says Desk ticket.** The new rule fired, but the agent took the Wrong Shape rule's other branch, "it could be the file or the processing": its evidence quotes the job's own error in the history, "worker exited with status 1", and calls the partner's note a possible sync problem. Mario's label says the partner's note is enough. Open, his call.
+- **R07 still says Desk ticket.** The new rule fired, but the agent took the Wrong Shape rule's other branch, "it could be the file or the processing": its evidence quotes the job's own error in the history, "worker exited with status 1", and calls the partner's note a possible sync problem. Mario's label says the partner's note is enough. Settled below.
 - **One proposal flagged, R19:** SPIN-W paired with status In review instead of Waiting. Route and verdict were right, so it scored right, and the proposal check caught the mismatch. The first agent rule still says every In-house outcome is In review, a line older than SPIN-W's status of Waiting, which likely invites it; v1 got R19's status right.
+
+### Then R07 and the status: rule table v2.2, v1.2
+
+Two more answers from Mario, recorded in the same decisions file, no label changed:
+
+- **R07: "Relay, the note decides."** A length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash; that sentence is now in the Wrong Shape kind. The SHAPE-T case among the rows nobody can place now ends "and nobody has named a problem with the file", because as written it read as covering R07. Worth knowing: R07 was written on 10/13 to test the other reading (SHAPE-T); his label has been Relay since 10/15, and his label wins.
+- **The status comes from the verdict, in code.** The first agent rule said every In-house outcome is In review, which SPIN-W (Waiting) contradicts. Now the agent writes no status at all: Check Proposal takes it from the verdict, so a status that disagrees with its verdict, or Fixed, cannot come out. The rule was reworded to match the table.
+
+Both workflows updated and read back; all 30 rows rerun as v1.2 (executions 566 to 683, all `success`; `eval/runs/2026-10-18_v1.2.json`). Against v1.1: **labels moved 0, answers moved 1** (R07, Desk ticket to Relay, now right, at medium confidence). **Route 30 of 30, verdict 30 of 30**, no proposal flagged, no Fixed, Needs a human 5 of 5 with none extra. Cost: 449,809 input x $0.10/M + 17,869 output x $0.50/M = $0.0539 for 30 rows, $0.00180 a row.
 
 ### Read these scores carefully
 
 - **These are the rows the rule table was settled against.** On 10/15 the table moved to the labels wherever they disagreed, and the prompt is that table. So 28 of 30 shows the agent follows the table on rows the table already fits. It does not show what happens on a row nobody has seen. Fresh rows, labeled before the agent sees them, would.
-- **v1.1's change was made after seeing v1's misses.** It follows Whys written before any agent existed, but a score on the same rows moves by construction, so 29 of 30 says no more about unseen rows than 28 did.
+- **v1.1 and v1.2 came from changes made after seeing the misses.** Each follows Mario's own answers (two of them written on 10/15, before any agent existed), but a score on the same rows moves by construction. **30 of 30 means the rules now encode these 30 labels.** It says nothing about a row nobody has seen, and it is not the number to quote. The next measure is fresh rows labeled blind, before any further rule change.
 - **One run.** Nothing is pinned for sampling, so a rerun could move a row. Reruns will say how much.
 - **A known gap:** no row is labeled `SHAPE-T` (a failure that could be the file or the processing), so the answer the agent gave on both misses is one the set never tests as right.
 - **Input is 96% of the tokens.** The rule table prompt and the tool definitions go out again on every model call: R16's first call carried 6,431 prompt tokens before any lookup came back. Prompt caching is not used here yet.
