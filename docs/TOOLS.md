@@ -1,6 +1,6 @@
 # The agent's tools
 
-Written 10/13/2026, before any of them exists. Each tool mirrors one lookup a person on the ops team does by hand today. They are served over MCP from Day 2 (Sat 10/24), using the same endpoint pattern as Project 2: an n8n MCP Server Trigger behind a Bearer token.
+Written 10/13/2026, before any of them exists. Each tool mirrors one lookup a person on the ops team does by hand today. They are served over MCP since Wed 10/21, using the same endpoint pattern as Project 2: an n8n MCP Server Trigger behind a Bearer token. Since v1.3 the agent reaches them that way too (below).
 
 **Every tool is read only.** The agent proposes; it never writes. The write back to the tracker happens in the n8n workflow, after a person approves the proposal in Slack. No tool can set a status, close a row, post a comment, open a ticket or send a message. That boundary is the main security decision in this project, and the security README maps it to NSA's MCP guidance and OWASP ASI04.
 
@@ -22,6 +22,14 @@ Written 10/13/2026, before any of them exists. Each tool mirrors one lookup a pe
 - **Tool 1 is not one of the agent's tools.** The rule table goes into the agent's system prompt instead, rendered from `rules/triage_rules.json` by `scripts/build_workflows.py`. Every row needs all of it, so a tool call would cost a round trip per row and give the model a way to skip the rules; in the prompt it costs the same tokens and cannot be skipped. The API still serves `get_triage_rules`, for the MCP clients on Day 2.
 - **Two numbers are worked out in code, not by the model:** intake computes the days until the start date, and the history tool gives each event's hours before the as of time. The rules hinge on both (24 hours, 3 days), and date arithmetic is deterministic, which is the whole argument of this project: code wherever a rule exists, the model only for judgment.
 - **Not built yet:** the `503` that clears on a retry, and the dead letter path behind it (Mon 10/26 to Wed 10/28). Today a tool still failing after its 3 tries returns its error to the agent.
+
+## As built for Day 2 (Wed 10/21)
+
+- **The tools over MCP** are a third generated workflow, `n8n/mcp_tools.json`: the MCP Server Trigger at `/mcp/fta-tools`, behind a Bearer Auth credential, with all six tools as HTTP Request tools in front of the lookups API. They keep the Day 1 settings: a `400` or `404` comes back as data, and a call gets three tries.
+- **The agent goes through MCP, since v1.3** (Mario, 10/21). Its five HTTP Request tools are gone; one MCP Client Tool node, `FTA`, connects to the endpoint with the same credential and hands the agent tools 2 to 6. So the agent takes the path any outside client takes, the score measures that path, and the security README covers a path in use. Tool 1 stays out of the agent's list, for the Day 1 reason above.
+- **n8n renames the tools it hands the agent.** In 2.35.7 the MCP Client Tool prefixes every tool with its node's name (`buildMcpToolName`), so the agent sees `FTA_lookup_status_code` and so on. The system prompt uses those names, and Check Proposal strips the prefix, so `tools_called` reads as it did in v1.2 and the runs compare row by row.
+- **`get_triage_rules` takes no input.** An HTTP Request tool with no `$fromAI()` parameter is published with an empty input schema. (A Call n8n Workflow Tool with none is not: it gets a required `input` string, which the w11 study measured.)
+- **Checked:** `scripts/probe_mcp.py`, 17 named checks, on a local n8n 2.35.7 twice and then through Caddy on the VPS, all identical (`eval/mcp/`).
 
 **Considered and left out for now: `search_sops`,** Project 2's search over the SOP corpus. Tools 1 and 2 already carry everything the eight kinds need, as exact lookups. Decided on Mon 10/19 whether the agent gains anything from it; if the baseline misses rows because of missing context, it comes back.
 

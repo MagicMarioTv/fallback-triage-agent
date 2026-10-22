@@ -38,9 +38,9 @@ MAX_ITERATIONS = 10
 # without access to the instance. The w7 workflow in the portfolio carries its IDs the same way.
 ANTHROPIC_CRED = {"id": "5otvo0Iyz16H4EWj", "name": "Anthropic account"}
 INTAKE_CRED = {"id": "NzsYGLYCHprsp4bx", "name": "FTA intake token"}
-# Bearer Auth credential for the MCP endpoint. Empty until it is created on the instance;
-# the build warns while it is, and the deploy fills it in.
-MCP_CRED = {"id": "", "name": "FTA MCP token"}
+# Bearer Auth credential for the MCP endpoint, created 10/21/2026. The server checks it and
+# the agent's MCP client sends it, so both workflows name the same credential.
+MCP_CRED = {"id": "frnWX9CxjDdkuIkO", "name": "FTA MCP token"}
 
 # The agent's MCP Client Tool node. n8n 2.35.7 renames every MCP tool it hands the agent to
 # <node name>_<tool name>, with anything not a letter or digit in the node name made an

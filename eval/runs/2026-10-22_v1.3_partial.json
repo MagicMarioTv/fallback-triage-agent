@@ -1,0 +1,79 @@
+{
+ "run": "2026-10-22_v1.3_partial",
+ "when_utc": "2026-10-22T00:19:00Z",
+ "agent_version": "v1.3",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 1,
+  "route_correct": 1,
+  "verdict_correct": 1,
+  "baseline_always_desk_ticket": 1,
+  "baseline_always_needs_human": 0,
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "route_confusion": {
+   "desk_ticket -> desk_ticket": 1
+  },
+  "tokens_in": 14137,
+  "tokens_out": 577,
+  "cost_usd": 0.001702,
+  "cost_per_row_usd": 0.001702,
+  "cost_arithmetic": "14,137 input x $0.1/M + 577 output x $0.5/M = $0.0017 for 1 rows, $0.00170 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 7.6
+ },
+ "rows": [
+  {
+   "row_id": "R01",
+   "label_route": "desk_ticket",
+   "label_verdict": "SHOUT-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "evidence": [
+    "status_code E-1101 found in SOP: 'Transcode job failed', failure true, SOP says desk ticket with exact code and message",
+    "status Failed with generic partner notes 'Job failed. Please contact support.'",
+    "catalog: AS-30711 on main workflow, region HOME, one source on record, tracks complete (video, audio:original, subs:home; none missing)",
+    "history: transcode started 30h before as-of, failed at 27h before as-of with 'E-1101: worker exited with status 1'; delivered false",
+    "no date error, no missing track, no source gap, no schedule tag issue, so it is a plain failure with a status code"
+   ],
+   "message": "Asset AS-30711 (The Long Thaw, partner Aster, region HOME, start date 2026-11-02, 14 days out) failed transcode with status code E-1101, message 'E-1101: worker exited with status 1', at 2026-10-18T11:00:00Z. Source is on record and all expected tracks are present. Please investigate and rerun.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14137,
+   "tokens_out": 577,
+   "cost_usd": 0.001702,
+   "latency_s": 7.6,
+   "execution_id": "737",
+   "execution_status": "success"
+  }
+ ]
+}

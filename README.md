@@ -50,27 +50,36 @@ Every row, status code, verdict, team, partner, region and title in this repo is
 | `rules/RULES.md` | The rule table rendered for reading. Generated; edit the JSON instead. |
 | `data/rows.json` | 30 invented fallback rows, unlabeled, as of Mon 10/19 14:00 UTC. |
 | `data/catalog.json`, `data/contacts.json` | What the agent's lookups return for those rows. |
-| `docs/TOOLS.md` | The agent's six read only tools, and what it never gets. |
+| `docs/TOOLS.md` | The six read only tools, served over MCP, and what the agent never gets. |
 | `eval/labeling_sheet.md` | Each row with its lookups, for labeling by hand before any prompt exists. |
 | `scripts/render.py` | Checks every cross reference in the data, then renders `RULES.md` and the labeling sheet. |
 | `scripts/read_labels.py` | Reads the hand labels out of the sheet, flags anything missing, unknown, unsure or inconsistent with the rule table, and writes `eval/labels.json`. |
-| `scripts/build_workflows.py` | Generates both n8n workflows from the rule table and the data, and fails the build on a dangling node reference, a brace in the system prompt, or the intake token in the output. |
-| `n8n/lookups_api.json` | Generated. The mock systems the agent's tools call: catalog, history, schedule tags, contacts, the SOP's status codes. Real status codes (`200`, `400`, `404`). |
-| `n8n/triage_agent.json` | Generated. Intake, the agent and its five tools, and the check on every proposal. |
+| `scripts/build_workflows.py` | Generates all three n8n workflows from the rule table and the data, and fails the build on a dangling node reference, a brace in the system prompt, or the intake or MCP token in the output. |
+| `n8n/lookups_api.json` | Generated. The mock systems behind the tools: catalog, history, schedule tags, contacts, the SOP's status codes, the rule table. Real status codes (`200`, `400`, `404`). |
+| `n8n/mcp_tools.json` | Generated. The six tools served over MCP at `/mcp/fta-tools`, behind a Bearer token: the path the agent takes, and any outside MCP client. |
+| `n8n/triage_agent.json` | Generated. Intake, the agent and its MCP client for five of the tools, and the check on every proposal. |
+| `scripts/probe_mcp.py` | Named checks against the MCP endpoint (auth, protocol, schemas, every lookup's answers and errors), written to a record; `--compare` checks a run against an earlier record. |
+| `eval/mcp/` | The probe's records: on a local n8n 2.35.7, then through Caddy on the VPS. |
 | `scripts/score.py` | Sends the 30 rows through the live agent, reads each execution's token usage back from n8n, and scores route and verdict against the labels. |
 | `eval/runs/` | One JSON file per scored run, named by its UTC date and the agent version: every row's proposal, evidence, tools, tokens and cost, and the summary. |
 | `scripts/compare_runs.py` | Compares two runs row by row: which labels moved, which answers moved, and the two summaries side by side. |
 
 ## Quick start
 
-Needs an n8n instance (built on 2.35.7) with an Anthropic credential and a Header Auth credential for the intake (header `X-Intake-Token`). Put their IDs, and your instance's base URL, at the top of `scripts/build_workflows.py`.
+Needs an n8n instance (built on 2.35.7) with an Anthropic credential, a Header Auth credential for the intake (header `X-Intake-Token`) and a Bearer Auth credential for the MCP endpoint. Put their IDs, and your instance's base URL, at the top of `scripts/build_workflows.py`.
 
 ```
 python scripts/render.py             # check the data, render rules/RULES.md
-python scripts/build_workflows.py    # write n8n/lookups_api.json and n8n/triage_agent.json
+python scripts/build_workflows.py    # write the three workflows into n8n/
 ```
 
-Import both workflows (or create them through the n8n public API) and activate them, the lookups API first. Then score:
+Import the workflows (or create them through the n8n public API) and activate them in this order: the lookups API, the tools over MCP, the agent. Each one calls the one before it. Check the endpoint, with the Bearer token in a file:
+
+```
+python scripts/probe_mcp.py checks.json --token-file <file> --compare eval/mcp/vps-checks-2026-10-21.json
+```
+
+Then score:
 
 ```
 FTA_INTAKE_TOKEN=... N8N_API_KEY=... python scripts/score.py              # all 30 rows
@@ -84,7 +93,7 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
   -d '{"row": {...one row from data/rows.json...}, "as_of": "2026-10-19T14:00:00Z"}'
 ```
 
-## How it works (v1, Day 1)
+## How it works (v1.3)
 
 | Node | What it does | Why |
 |---|---|---|
@@ -92,9 +101,11 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
 | Check Row | Checks the row has all ten fields as strings, and works out the days until the start date from the as of time | The rules hinge on that number (3 days), and date arithmetic is deterministic, so code does it, not the model |
 | Row Valid? | Sends a bad row to Reject Row, a `400` with every problem listed | A malformed row is a caller's mistake, not something to spend tokens on |
 | Triage Agent | n8n AI Agent, Claude Haiku 5.5 through the Anthropic Chat Model node, at most 10 iterations. The rule table is its system prompt, rendered from `rules/triage_rules.json` | One source of truth: the prompt cannot drift from the table the labels were settled against |
-| 5 HTTP Request tools | `lookup_status_code`, `get_asset`, `get_asset_history`, `get_schedule_tags`, `get_region_contacts`, each a `GET` to the lookups API | Each mirrors one lookup a person does by hand, so which ones the agent ran is part of its evidence |
+| FTA (MCP Client Tool) | Connects to the tools over MCP with the Bearer token and hands the agent five of them: `lookup_status_code`, `get_asset`, `get_asset_history`, `get_schedule_tags`, `get_region_contacts` (since v1.3; up to v1.2 these were five HTTP Request tools of its own) | The agent takes the same path as any outside client, so the score measures the MCP path and the security write up covers a path in use. n8n names the tools `FTA_lookup_status_code` and so on, so the prompt uses those names and Check Proposal records the plain ones |
 | Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely |
 | Send Proposal | Returns the proposal, the problems found, the tools called and the execution ID | The scorer reads the execution by its ID for the token counts |
+
+**The tools over MCP** (`n8n/mcp_tools.json`): n8n's MCP Server Trigger at `/mcp/fta-tools`, behind a Bearer Auth credential, the Project 2 pattern. Six HTTP Request tools sit behind it, one per lookup in `docs/TOOLS.md`, each a `GET` to the lookups API that hands back a `400` or `404` as data rather than an error, with three tries. Tool 1, `get_triage_rules`, is for outside clients: they have no rule table in a prompt.
 
 ## Eval first
 
@@ -104,10 +115,10 @@ The 30 rows were labeled by hand on Thu 10/15, before any prompt was written, so
 
 Agent v1 on Claude Haiku 5.5, all 30 rows once, scored against the settled labels. Executions 330 to 444, every one `success`; the run is `eval/runs/2026-10-17_v1.json`.
 
-| | v1 | v1.1 (below) | v1.2 (below) | Always Desk ticket | Always Needs a human |
-|---|---|---|---|---|---|
-| **Route** | **28 of 30** | **29 of 30** | **30 of 30** | 13 of 30 | 5 of 30 |
-| **Verdict** | **28 of 30** | **29 of 30** | **30 of 30** | | |
+| | v1 | v1.1 (below) | v1.2 (below) | v1.3, through MCP (Day 2) | Always Desk ticket | Always Needs a human |
+|---|---|---|---|---|---|---|
+| **Route** | **28 of 30** | **29 of 30** | **30 of 30** | **30 of 30** | 13 of 30 | 5 of 30 |
+| **Verdict** | **28 of 30** | **29 of 30** | **30 of 30** | **30 of 30** | | |
 
 v1.1 and v1.2 came the same night, each after a rule change Mario made on seeing the misses. Read the last section before quoting any of these numbers.
 
@@ -157,5 +168,16 @@ Both workflows updated and read back; all 30 rows rerun as v1.2 (executions 566 
 - **Input is 96% of the tokens.** The rule table prompt and the tool definitions go out again on every model call: R16's first call carried 6,431 prompt tokens before any lookup came back. Prompt caching is not used here yet.
 
 Nothing broke on deploy. Haiku 5.5 ran through n8n 2.35.7's Anthropic Chat Model node (v1.5) with only the model ID changed and an 8,000 token cap; the one row smoke test before the full run (R16) answered right in 6 seconds.
+
+## Day 2: the tools over MCP (Wed 10/21)
+
+The six lookups are now served over MCP at `/mcp/fta-tools`, behind a Bearer token, and at Mario's word the agent goes through that endpoint too (v1.3): its five HTTP tools are replaced by one MCP Client Tool node. Rule table, prompt text and labels are unchanged, apart from the tool names n8n prefixes (`docs/TOOLS.md`).
+
+- **The endpoint, checked:** `scripts/probe_mcp.py`, 17 named checks (no token and a wrong token both `403`, protocol `2025-11-25` with a session, six tools listed, and each lookup's `200`, `400` and `404` coming back as data; a call missing its argument is refused by the schema). Run on a local n8n 2.35.7 twice, then through Caddy on the VPS: all three identical (`eval/mcp/`).
+- **The score, v1.3:** all 30 rows once (executions 744 to 933, all `success`; `eval/runs/2026-10-22_v1.3.json`, named by its UTC date). Against v1.2: **labels moved 0, answers moved 0.** Route 30 of 30, verdict 30 of 30, no proposal flagged, no Fixed, Needs a human 5 of 5 with none extra.
+- **Every lookup went through MCP:** the run's 83 tool calls match the 83 executions of the MCP endpoint in the same window (748 to 939), all `success`.
+- **Cost:** 449,644 input x $0.10/M + 17,540 output x $0.50/M = $0.0537 for 30 rows, $0.00179 a row, against $0.00180 for v1.2.
+- **Slower by 1.5 seconds a row** (6.7 against 5.2): each lookup is now an MCP call and a second execution on the instance.
+- **Fewer lookups, same answers:** 2.77 tool calls a row against 3.03. Eight rows used fewer lookups, three changed only the order. One run each, so this is not separated from the run to run variation the section above warns about; the input tokens hardly moved (449,644 against 449,809), so the prefixed tool names and the MCP wrapping of each reply likely cost about what the dropped lookups saved. That split was not measured.
 
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
