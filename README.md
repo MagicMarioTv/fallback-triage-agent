@@ -211,4 +211,22 @@ After the run, and not before, the labels were compared with what each row was w
 - **B05 and B07 are the first high confidence answers, in any run, to miss a label** (B05 on the verdict only). The three earlier misses, on Day 1 and in v1.1, were all medium.
 - **B02 is an error the cost counts do not track:** an outside team's row kept In-house (`errors_by_cost` counts only the reverse, an In-house row escalated). The agent's In-house outcome is "In review", so a person sees it before anything is fixed, but no Desk ticket gets opened.
 
+## After the held out run: rule table v2.3 and v1.4 (Thu 10/22, later)
+
+Mario answered the four questions the same day (`rules/rule_decisions_2026-10-22.json`):
+
+- **B04 and B07:** the rule table already said what he answered ("mismatch is not a naming file problem"; "no playlist owner makes the row unclear"), so at his word their labels changed, not the rules.
+- **B05:** "GHOST-RU should be reserved for assets that have a start date within 3 days." A new verdict, `GHOST-RU` (Relay, Relayed urgent), at 3 days or fewer; `GHOST-R` is now 4 or more. No fitted row moves.
+- **B02:** a check in code, not a prompt sentence. v1.4 reads the history before the agent and counts the failures at the step that failed last (Get History, Count Failures), gives the agent that count, and Check Proposal changes a `SIDE-H` at 3 or more to `SIDE-T`.
+
+**The three label changes came after he had seen the agent's answers,** so they live beside his blind labels, not over them: `eval/label_decisions_blind_2026-10-22.json` builds `eval/labels_blind_settled.json` (Desk ticket 3, Relay 2, Needs a human 2, In-house 2), and `eval/labels_blind.json` stays the held out key. **The held out score stays 6 of 9.**
+
+Deployed at his word on 10/22: the live lookups API and agent were saved first as rollbacks, both updated and read back published with every node matching the build. The MCP checks match the morning's record on 16 of 17; the one that differs is `rules`, now v2.3, by design (`eval/mcp/vps-checks-2026-10-22-rules-v2.3.json`).
+
+- **The 30 fitted rows, v1.4** (executions 1058 to 1290, all `success`; `eval/runs/2026-10-22_v1.4.json`): **route 30 of 30, verdict 28 of 30.** Against v1.3, labels moved 0 and **answers moved 2**, both on the right route: R24 (`GHOST-T`, answered `SHOUT-T`, high) and R29 (`SHAPE-R`, answered `VOICE-RU`, medium). In both, the agent's own evidence supports the right verdict: R24's says a source is on record, which makes it `GHOST-T`, not an unknown code; R29's says relay for a corrected file with 7 days left and no urgency, where `VOICE-RU` is an urgent missing track verdict. One run, so whether the v2.3 prompt changes caused the two slips or the run to run variation did is not separated. Cost: 458,089 input x $0.10/M + 17,971 output x $0.50/M = $0.0548, $0.00183 a row; 8.6 seconds a row against 6.7, the history read and the longer prompt.
+- **The nine rows on the settled key, v1.4** (executions 1296 to 1358; `eval/runs/2026-10-22_v1.4_blind.json`): **route 9 of 9, verdict 9 of 9**, B05 answered `GHOST-RU`. **This is fitted, not held out:** the labels and the rules both changed after the agent's answers on these rows were seen. Cost: 138,030 input x $0.10/M + 5,644 output x $0.50/M = $0.0166, $0.00185 a row.
+- **The code check never fired.** With the count in its message, the agent answered `SIDE-T` on B02 and R26 and `SIDE-H` on R13 and B09 by itself; "Corrected in code" is empty in both runs. It stays as the lock.
+- **Every lookup accounted for:** 117 tool calls across the smoke test and both runs, and 117 MCP executions (1055 to 1365), all `success`. The lookups API ran 159: those 117, plus 40 history reads by the workflow (one a row), plus 2 retries.
+- **What broke, mildly:** Get History retried the `404` for R21's unknown asset (AS-00001) twice, though a `404` is meant to come back as data, so R21 took 14.3 seconds. The count came back "unknown", as it should. Not fixed.
+
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.

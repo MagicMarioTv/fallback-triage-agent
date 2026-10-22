@@ -1,0 +1,89 @@
+{
+ "run": "2026-10-22_v1.4_partial",
+ "when_utc": "2026-10-22T18:14:23Z",
+ "agent_version": "v1.4",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 1,
+  "route_correct": 1,
+  "verdict_correct": 1,
+  "baseline_always_desk_ticket": 1,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "desk_ticket": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "desk_ticket -> desk_ticket": 1
+  },
+  "tokens_in": 14920,
+  "tokens_out": 604,
+  "cost_usd": 0.001794,
+  "cost_per_row_usd": 0.001794,
+  "cost_arithmetic": "14,920 input x $0.1/M + 604 output x $0.5/M = $0.0018 for 1 rows, $0.00179 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 8.0
+ },
+ "rows": [
+  {
+   "row_id": "R26",
+   "label_route": "desk_ticket",
+   "label_verdict": "SIDE-T",
+   "route": "desk_ticket",
+   "verdict": "SIDE-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "publish",
+    "count": 3
+   },
+   "evidence": [
+    "status_code SW-PUB-03 is in the SOP: side workflow publish step timed out; failure:true; SOP says In-house first, desk ticket once failed 3 times",
+    "message gives 3 failures at the publish step, which meets the threshold of 3, so the SOP's desk-ticket condition applies",
+    "asset workflow is side (not legacy), region HOME, start date 2026-10-30 (11 days away)",
+    "history: publish failed SW-PUB-03 three times (52h, 45h, 21h before as-of), ops reran publish twice with no success, delivered=false",
+    "source on record and all expected tracks present, so the failure is not a missing-piece or ghost-source case"
+   ],
+   "message": "AS-31306 (Little Comet S1E6, partner Dune, series SR-200, HOME, start 2026-10-30, 11 days out) is on the side workflow and has failed the publish step 3 times with SW-PUB-03 (publish timed out). Ops reran publish twice and it failed again each time, so it has reached the 3-failure limit. Please investigate the publish step. Ops has not restarted it further.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14920,
+   "tokens_out": 604,
+   "cost_usd": 0.001794,
+   "latency_s": 8.0,
+   "execution_id": "1050",
+   "execution_status": "success"
+  }
+ ]
+}
