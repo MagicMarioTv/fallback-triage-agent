@@ -1,11 +1,13 @@
-"""Build the two n8n workflows from the rule table and the invented data.
+"""Build the three n8n workflows from the rule table and the invented data.
 
     python scripts/build_workflows.py
 
 Writes:
   n8n/lookups_api.json    the mock systems the agent's tools call (catalog, history,
                           schedule tags, contacts, the SOP's status codes, the rule table)
-  n8n/triage_agent.json   intake, the agent, and the check on its proposal
+  n8n/triage_agent.json   intake, the agent, and the check on its proposal; since v1.3 the
+                          agent reaches every lookup through the MCP endpoint below
+  n8n/mcp_tools.json      the lookups served over MCP, behind a Bearer token
 
 Generated rather than hand-edited, the w7 lesson: hand-escaping JavaScript and a
 17KB rule table into JSON strings is where bugs come from. Edit the rules or the
@@ -27,7 +29,8 @@ TOOLS_DIR = Path(os.environ.get("FTA_TOOLS_DIR", ROOT.parent / "tools"))
 BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
-AGENT_VERSION = "v1.2"  # v1.1 with rule table v2.2, and the status taken from the verdict in code
+MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
+AGENT_VERSION = "v1.3"  # v1.2 with every lookup made through the MCP endpoint (Mario, 10/21/2026)
 MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
 MAX_ITERATIONS = 10
 
@@ -35,6 +38,16 @@ MAX_ITERATIONS = 10
 # without access to the instance. The w7 workflow in the portfolio carries its IDs the same way.
 ANTHROPIC_CRED = {"id": "5otvo0Iyz16H4EWj", "name": "Anthropic account"}
 INTAKE_CRED = {"id": "NzsYGLYCHprsp4bx", "name": "FTA intake token"}
+# Bearer Auth credential for the MCP endpoint. Empty until it is created on the instance;
+# the build warns while it is, and the deploy fills it in.
+MCP_CRED = {"id": "", "name": "FTA MCP token"}
+
+# The agent's MCP Client Tool node. n8n 2.35.7 renames every MCP tool it hands the agent to
+# <node name>_<tool name>, with anything not a letter or digit in the node name made an
+# underscore (buildMcpToolName). The system prompt has to use those names, and Check
+# Proposal strips the prefix so tools_called stays comparable with the v1.2 runs.
+MCP_CLIENT_NODE = "FTA"
+TOOL_PREFIX = re.sub(r"[^a-zA-Z0-9]", "_", MCP_CLIENT_NODE) + "_"
 
 ROW_FIELDS = ["row_id", "asset_id", "title", "series_id", "partner", "status",
               "status_code", "start_date", "notes", "region"]
@@ -49,9 +62,10 @@ def node_id(name):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "fallback-triage-agent/" + name))
 
 
-def node(name, type_, version, position, parameters, **extra):
+def node(name, type_, version, position, parameters, ns="", **extra):
+    """ns keeps ids distinct when two workflows hold a node of the same name."""
     n = {"parameters": parameters, "type": type_, "typeVersion": version,
-         "position": position, "id": node_id(name), "name": name}
+         "position": position, "id": node_id(ns + name), "name": name}
     n.update(extra)
     return n
 
@@ -183,6 +197,7 @@ def build_lookups(rules, sop, catalog, contacts, as_of):
 def system_prompt(rules):
     route_name = {r["id"]: r["name"] for r in rules["routes"]}
     t = rules["thresholds"]
+    code, asset, history, tags, contacts = (TOOL_PREFIX + name for name, *_ in TOOLS)
     out = [
         "You triage rows from the fallback bucket of a media delivery tracker: the rows its rule engine "
         "could not place. For each row you propose one verdict, which fixes the route and the status, with "
@@ -190,11 +205,11 @@ def system_prompt(rules):
         "anything happens, so an honest Needs a human is better than a guess.",
         "",
         "How to work:",
-        "1. Look up the row's status code with lookup_status_code, every time, using the code exactly as the row has it.",
+        f"1. Look up the row's status code with {code}, every time, using the code exactly as the row has it.",
         "2. Decide which kind of row it is, from the kinds below, and run the lookups its Check line names. "
-        "get_asset gives the workflow, region, source and tracks. get_asset_history gives each event with its "
-        "hours before the as of time, and whether the asset delivered. get_schedule_tags gives pending or present. "
-        "get_region_contacts gives who to contact in a region. A catalog 404 is an answer, not a failure.",
+        f"{asset} gives the workflow, region, source and tracks. {history} gives each event with its "
+        f"hours before the as of time, and whether the asset delivered. {tags} gives pending or present. "
+        f"{contacts} gives who to contact in a region. A catalog 404 is an answer, not a failure.",
         "3. Choose exactly one verdict from the verdict table.",
         "4. Reply with the JSON object described at the end, and nothing else.",
         "",
@@ -329,10 +344,16 @@ if (p) {
   }
 }
 
-const toolsCalled = ($json.intermediateSteps || []).map(s => ({
-  tool: s.action && s.action.tool,
-  input: s.action && s.action.toolInput,
-}));
+// The MCP client hands the agent each tool as PREFIX + its MCP name. Record the MCP name,
+// so tools_called reads the same as it did when the tools were HTTP nodes (v1.2 and before).
+const PREFIX = '__TOOL_PREFIX__';
+const toolsCalled = ($json.intermediateSteps || []).map(s => {
+  const tool = s.action && s.action.tool;
+  return {
+    tool: typeof tool === 'string' && tool.startsWith(PREFIX) ? tool.slice(PREFIX.length) : tool,
+    input: s.action && s.action.toolInput,
+  };
+});
 
 return [{ json: {
   row_id: row.row_id,
@@ -371,6 +392,35 @@ TOOLS = [
      "region", "The region code from the row, for example HOME"),
 ]
 
+# Tool 1 is not one of the agent's tools (its rule table is in the system prompt), but an
+# MCP client has no such prompt, so over MCP it is the first tool to call.
+RULES_TOOL = (
+    "get_triage_rules",
+    "Returns the triage rule table for the fallback bucket of a media delivery tracker: the rows its "
+    "rule engine could not place. It holds the routes, the statuses (including the one a proposal may "
+    "never set), the verdicts with the route and status each one fixes, the thresholds, the eight kinds "
+    "of fallback row with what to check for each, which wrong answers cost most, and the rules for "
+    "proposing. Call it before judging any row: the other tools' answers only mean something against "
+    "these rules. Takes no input.",
+    None, None)
+
+
+def lookup_tool(name, desc, param, hint, position, ns=""):
+    """One lookup as an HTTP Request tool in front of the mock API, as the MCP endpoint
+    serves it. Up to v1.2 these were the agent's own tool nodes; since v1.3 the agent
+    reaches them through the endpoint, so every caller gets the same lookups."""
+    query = [{"name": "tool", "value": name}]
+    if param:
+        query.append({"name": param, "value": "={{ $fromAI('" + param + "', '" + hint + "', 'string') }}"})
+    return node(name, "n8n-nodes-base.httpRequestTool", 4.2, position, {
+        "toolDescription": desc,
+        "url": f"{BASE_URL}/webhook/{LOOKUPS_PATH}",
+        "sendQuery": True,
+        "queryParameters": {"parameters": query},
+        # A 400 or 404 is an answer the caller should read, so the body comes back either way.
+        "options": {"response": {"response": {"neverError": True}}},
+    }, ns=ns, retryOnFail=True, maxTries=3, waitBetweenTries=1000, onError="continueRegularOutput")
+
 
 def build_agent(rules):
     verdicts = {v["verdict"]: {"route": v["route"], "status": v["status"]} for v in rules["verdicts"]}
@@ -382,7 +432,8 @@ def build_agent(rules):
                       .replace("__ROUTES__", json.dumps(routes))
                       .replace("__STATUSES__", json.dumps(allowed))
                       .replace("__AGENT_VERSION__", AGENT_VERSION)
-                      .replace("__MODEL__", MODEL))
+                      .replace("__MODEL__", MODEL)
+                      .replace("__TOOL_PREFIX__", TOOL_PREFIX))
 
     nodes = [
         node("Row Intake", "n8n-nodes-base.webhook", 2, [0, 0],
@@ -415,18 +466,17 @@ def build_agent(rules):
         node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [1280, -20],
              {"respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {}}),
     ]
-    for i, (name, desc, param, hint) in enumerate(TOOLS):
-        nodes.append(node(name, "n8n-nodes-base.httpRequestTool", 4.2, [640 + 140 * i, 260], {
-            "toolDescription": desc,
-            "url": f"{BASE_URL}/webhook/{LOOKUPS_PATH}",
-            "sendQuery": True,
-            "queryParameters": {"parameters": [
-                {"name": "tool", "value": name},
-                {"name": param, "value": "={{ $fromAI('" + param + "', '" + hint + "', 'string') }}"},
-            ]},
-            # A 400 or 404 is an answer the agent should read, so the body comes back either way.
-            "options": {"response": {"response": {"neverError": True}}},
-        }, retryOnFail=True, maxTries=3, waitBetweenTries=1000, onError="continueRegularOutput"))
+    # Every lookup goes through the MCP endpoint, the same path any outside MCP client takes.
+    # Tools 2 to 6 only: the rule table is already in the system prompt, so get_triage_rules
+    # would cost a round trip per row and give the model a way to skip the rules.
+    nodes.append(node(MCP_CLIENT_NODE, "@n8n/n8n-nodes-langchain.mcpClientTool", 1.4, [880, 260], {
+        "endpointUrl": f"{BASE_URL}/mcp/{MCP_PATH}",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [name for name, *_ in TOOLS],
+        "options": {},
+    }, credentials={"httpBearerAuth": MCP_CRED}))
 
     connections = {}
     link(connections, "Row Intake", "Check Row")
@@ -436,9 +486,28 @@ def build_agent(rules):
     link(connections, "Triage Agent", "Check Proposal")
     link(connections, "Check Proposal", "Send Proposal")
     link(connections, "Anthropic Chat Model", "Triage Agent", kind="ai_languageModel")
-    for name, *_ in TOOLS:
-        link(connections, name, "Triage Agent", kind="ai_tool")
+    link(connections, MCP_CLIENT_NODE, "Triage Agent", kind="ai_tool")
     return {"name": f"FTA - Triage Agent {AGENT_VERSION}", "nodes": nodes, "connections": connections,
+            "settings": {"executionOrder": "v1"}}
+
+
+# ---------------------------------------------------------------------------
+# The tools over MCP, the Project 2 pattern: n8n's MCP Server Trigger behind a
+# Bearer token, every tool read only. The triage agent is one of its clients (tools 2
+# to 6); an outside client such as Claude Code gets tool 1, the rule table, as well.
+# ---------------------------------------------------------------------------
+def build_mcp():
+    nodes = [
+        node("MCP Server Trigger", "@n8n/n8n-nodes-langchain.mcpTrigger", 2, [0, 0],
+             {"authentication": "bearerAuth", "path": MCP_PATH},
+             webhookId=node_id("webhook mcp " + MCP_PATH),
+             credentials={"httpBearerAuth": MCP_CRED}),
+    ]
+    connections = {}
+    for i, (name, desc, param, hint) in enumerate([RULES_TOOL] + TOOLS):
+        nodes.append(lookup_tool(name, desc, param, hint, [-350 + 140 * i, 220], ns="mcp "))
+        link(connections, name, "MCP Server Trigger", kind="ai_tool")
+    return {"name": "FTA - Tools over MCP", "nodes": nodes, "connections": connections,
             "settings": {"executionOrder": "v1"}}
 
 
@@ -467,12 +536,13 @@ def check(wf):
         sm = n["parameters"].get("options", {}).get("systemMessage", "")
         if "{" in sm or "}" in sm:
             problems.append(f"{n['name']}: a curly brace in the system prompt would be read as a template variable")
-    # The intake token lives outside the repo; it must never be written into it.
-    token_file = TOOLS_DIR / ".flagship_intake_token"
-    if not token_file.exists():
-        problems.append(f"cannot check for the intake token: {token_file} not found (set FTA_TOOLS_DIR)")
-    elif (token := token_file.read_text(encoding="utf-8").strip()) and token in text:
-        problems.append("the intake token appears in the workflow")
+    # The intake and MCP tokens live outside the repo; neither may ever be written into it.
+    for label, fname in (("intake", ".flagship_intake_token"), ("MCP", ".flagship_mcp_token")):
+        token_file = TOOLS_DIR / fname
+        if not token_file.exists():
+            problems.append(f"cannot check for the {label} token: {token_file} not found (set FTA_TOOLS_DIR)")
+        elif (token := token_file.read_text(encoding="utf-8").strip()) and token in text:
+            problems.append(f"the {label} token appears in the workflow")
     return problems
 
 
@@ -484,6 +554,7 @@ def main():
     workflows = {
         "lookups_api.json": build_lookups(rules, sop, catalog, contacts, rows_doc["as_of"]),
         "triage_agent.json": build_agent(rules),
+        "mcp_tools.json": build_mcp(),
     }
     failed = False
     for fname, wf in workflows.items():
@@ -502,6 +573,8 @@ def main():
     prompt = system_prompt(rules)
     print(f"  system prompt: {len(prompt)} characters, model {MODEL}, at most {MAX_ITERATIONS} iterations")
     print("  all guards passed")
+    if not MCP_CRED["id"]:
+        print("  note: MCP_CRED has no id yet, so neither mcp_tools.json nor triage_agent.json can be deployed until the credential exists")
 
 
 if __name__ == "__main__":

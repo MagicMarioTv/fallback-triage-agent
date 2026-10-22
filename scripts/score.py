@@ -31,7 +31,9 @@ TOOLS_DIR = Path(os.environ.get("FTA_TOOLS_DIR", ROOT.parent / "tools"))
 WEBHOOK_URL = os.environ.get("FTA_WEBHOOK_URL", "https://n8n.mariomoreno.dev/webhook/fta-triage")
 N8N_API_URL = os.environ.get("N8N_API_URL", "https://n8n.mariomoreno.dev/api/v1")
 MODEL_NODE = "Anthropic Chat Model"
-TOOL_NODES = ["lookup_status_code", "get_asset", "get_asset_history", "get_schedule_tags", "get_region_contacts"]
+# Up to v1.2 each lookup was its own node. From v1.3 they all run through one MCP Client Tool
+# node, "FTA", so its count is every lookup together; tools_called still names each one.
+TOOL_NODES = ["lookup_status_code", "get_asset", "get_asset_history", "get_schedule_tags", "get_region_contacts", "FTA"]
 
 # Dollars per million tokens, Anthropic's list prices read 10/17/2026.
 # Haiku 5.5's apply to prompts up to 100K tokens; every call here is far below that.

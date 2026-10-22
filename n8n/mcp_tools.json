@@ -1,0 +1,321 @@
+{
+  "name": "FTA - Tools over MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "fta-tools"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "575b3f93-ffb9-5b7d-881b-2ff2ee706ab9",
+      "name": "MCP Server Trigger",
+      "webhookId": "76ba601d-92ed-5fc9-9eb0-c827ee252f93",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "FTA MCP token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Returns the triage rule table for the fallback bucket of a media delivery tracker: the rows its rule engine could not place. It holds the routes, the statuses (including the one a proposal may never set), the verdicts with the route and status each one fixes, the thresholds, the eight kinds of fallback row with what to check for each, which wrong answers cost most, and the rules for proposing. Call it before judging any row: the other tools' answers only mean something against these rules. Takes no input.",
+        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tool",
+              "value": "get_triage_rules"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -350,
+        220
+      ],
+      "id": "9c749a6b-dadd-5ece-8fe4-e12fcbc4415f",
+      "name": "get_triage_rules",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Looks up a status code in the SOP's list of status codes. Returns found true with what the code means, whether it is a failure and what the SOP says to do, or found false when the SOP does not list it.",
+        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tool",
+              "value": "lookup_status_code"
+            },
+            {
+              "name": "code",
+              "value": "={{ $fromAI('code', 'The status code exactly as it appears on the row, for example E-1101', 'string') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -210,
+        220
+      ],
+      "id": "ec3ac5bb-1c89-55b4-a072-a9ea0012d986",
+      "name": "lookup_status_code",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Looks up an asset in the catalog by its asset ID (format AS- and five digits). Returns the workflow (main, side or legacy), the region, whether a source is on record, and the expected, present and missing tracks. Status 404 means the catalog has no record of the asset.",
+        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tool",
+              "value": "get_asset"
+            },
+            {
+              "name": "asset_id",
+              "value": "={{ $fromAI('asset_id', 'The asset ID from the row, for example AS-30711', 'string') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -70,
+        220
+      ],
+      "id": "da84b274-f1bf-5a25-9208-9b32872db5d5",
+      "name": "get_asset",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Returns an asset's history: every event with its time, its hours before the as of time, the step, the event and its detail, and whether the asset delivered (true, false, or null for unknown).",
+        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tool",
+              "value": "get_asset_history"
+            },
+            {
+              "name": "asset_id",
+              "value": "={{ $fromAI('asset_id', 'The asset ID from the row, for example AS-30711', 'string') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        70,
+        220
+      ],
+      "id": "6e6e122d-2d52-5364-91e2-9d97c4ed4a2a",
+      "name": "get_asset_history",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Returns whether an asset's schedule tags are pending or present.",
+        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tool",
+              "value": "get_schedule_tags"
+            },
+            {
+              "name": "asset_id",
+              "value": "={{ $fromAI('asset_id', 'The asset ID from the row, for example AS-30711', 'string') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        210,
+        220
+      ],
+      "id": "30040d68-408f-59a9-aacb-225527478e54",
+      "name": "get_schedule_tags",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Returns who to contact in a region: the content team, the playlist owner and the scheduling desk, each null when nobody is known. Status 404 means the region has no contacts on record.",
+        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tool",
+              "value": "get_region_contacts"
+            },
+            {
+              "name": "region",
+              "value": "={{ $fromAI('region', 'The region code from the row, for example HOME', 'string') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        350,
+        220
+      ],
+      "id": "4ded8ce5-9eba-50bd-a740-ae11429a5528",
+      "name": "get_region_contacts",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "get_triage_rules": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lookup_status_code": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_asset": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_asset_history": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_schedule_tags": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_region_contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

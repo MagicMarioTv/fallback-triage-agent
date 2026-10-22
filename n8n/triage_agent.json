@@ -1,5 +1,5 @@
 {
-  "name": "FTA - Triage Agent v1.2",
+  "name": "FTA - Triage Agent v1.3",
   "nodes": [
     {
       "parameters": {
@@ -94,7 +94,7 @@
         "promptType": "define",
         "text": "=Triage this fallback row.\nAs of: {{ $json.as_of }} UTC\nDays until the start date: {{ $json.days_to_start }} (negative means it has passed)\n\nRow:\n{{ JSON.stringify($json.row, null, 2) }}",
         "options": {
-          "systemMessage": "You triage rows from the fallback bucket of a media delivery tracker: the rows its rule engine could not place. For each row you propose one verdict, which fixes the route and the status, with the evidence it rests on. A person on the ops team approves or corrects every proposal before anything happens, so an honest Needs a human is better than a guess.\n\nHow to work:\n1. Look up the row's status code with lookup_status_code, every time, using the code exactly as the row has it.\n2. Decide which kind of row it is, from the kinds below, and run the lookups its Check line names. get_asset gives the workflow, region, source and tracks. get_asset_history gives each event with its hours before the as of time, and whether the asset delivered. get_schedule_tags gives pending or present. get_region_contacts gives who to contact in a region. A catalog 404 is an answer, not a failure.\n3. Choose exactly one verdict from the verdict table.\n4. Reply with the JSON object described at the end, and nothing else.\n\nDates: the message gives the as of time and the days until the start date, already worked out, and the history gives hours before the as of time for each event. Use those numbers. Do not work out dates yourself.\n\nRoutes:\n- Relay (route id relay): Escalate by comment to the content team that owns the asset. When: The fix is a change to the content or its details, which the content team owns.\n- Desk ticket (route id desk_ticket): Escalate by ticket to the support desk. When: Something is broken or stuck that only the support desk can see or fix.\n- In-house (route id in_house): The ops team checks it first. No one else needs to act yet. When: The ops team can check or fix it itself.\n- Needs a human (route id needs_human): The agent does not place the row. A person on the ops team does, and the agent says what it saw. When: The row plus the lookups cannot place it: a legacy failure, a region nobody can name, a request, a test row.\n\nStatuses. Each verdict sets one, and the workflow fills it in from your verdict, so you do not write it:\n- Waiting: Inside a known wait. The ops team watches it.\n- Ticketed: A Desk ticket is open with the support desk.\n- Relayed: A comment is on the asset for the content team.\n- Relayed, urgent: A comment plus a direct message to the region's content team.\n- In review: The ops team is checking it. Every In-house outcome the agent proposes is this, never Fixed.\n- Needs a human: The agent did not place the row.\n- Never Fixed. Set only by a person, after the Slack approval. A row wrongly marked fixed drops out of everyone's view.\n\nThresholds:\n- spin_wait_hours = 24: Processing with no error for fewer than this many hours is still inside the wait, whatever the start date.\n- urgent_max_days = 3: A start date this many days away or fewer makes a Relay urgent: a comment plus a direct message.\n- side_repeat_failures = 3: On the side workflow, this many failures at the same step means it keeps failing.\n\nVerdicts (verdict, route id, status, when):\n- SPIN-W, in_house, Waiting: Processing with no error for less than 24 hours, whatever the start date. The ops team watches it, closely when the start date is near, and tickets at 24 hours.\n- SPIN-T, desk_ticket, Ticketed: Processing with no error for 24 hours or more. Ticket describing what is seen; the ops team never restarts it.\n- SHOUT-T, desk_ticket, Ticketed: A failure status code, listed in the SOP or not. Ticket with the exact status code and message; for a code the SOP has no entry for, support investigates.\n- VOICE-R, relay, Relayed: A required track, subtitle or language is missing and the start date is 4 or more days away. A comment to the region's content team naming what is missing.\n- VOICE-RU, relay, Relayed, urgent: The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the region's content team.\n- SHAPE-T, desk_ticket, Ticketed: A failure that could be the file or the processing, and the row cannot tell which. Ticket with the asset, the error and the start date.\n- SHAPE-R, relay, Relayed: The partner's message or the support desk says the file itself is wrong (format, length or sync). Relay to the content team for a corrected file from the source.\n- GHOST-T, desk_ticket, Ticketed: The catalog has a source record, checked or not, but the workflow could not pick it.\n- GHOST-R, relay, Relayed: The catalog has no source. Relay to the content team: a comment, plus a direct message when 3 days or fewer remain.\n- CLOCK-H, in_house, In review: A date error, but the history shows a confirmed delivery, so the status is behind. The ops team refreshes it and tickets only if it stays wrong; a person decides whether it is Fixed.\n- CLOCK-T, desk_ticket, Ticketed: A date error and no confirmed delivery in the history (it failed, or it was sent and never confirmed). Ticket so the support desk can run it again with a valid date.\n- SIDE-H, in_house, In review: Side workflow failure at a step the ops team can fix (package or publish), with fewer than 3 failures at that step.\n- SIDE-T, desk_ticket, Ticketed: Side workflow failure at a step the ops team cannot fix, or the same step has failed 3 or more times.\n- TAG-T, desk_ticket, Ticketed: Schedule tags still pending in the home region, where they should fill in on their own.\n- TAG-R, relay, Relayed: Schedule tags still pending in another region. Relay to that region's playlist owner; the east region also gets a ticket to its scheduling desk.\n- HUMAN-UNCLEAR, needs_human, Needs a human: The route depends on the region, and the region is blank, wrong, or has no known contact.\n- HUMAN-LEGACY, needs_human, Needs a human: A failure on the legacy workflow being phased out. No ticket and no escalation: a person confirms it is legacy and leaves it, and if it moves to the current workflow it gets scheduled there.\n- HUMAN-REQUEST, needs_human, Needs a human: Not a failure at all: someone is asking for something. It fits none of the three routes; a person sends it to the team that handles requests.\n- HUMAN-TEST, needs_human, Needs a human: A test or practice row, not a real case. A person takes it out.\n\nThe eight kinds of fallback row:\n\nThe Long Spin\n- What it is: The asset has been processing for a long time with no error at all.\n- What hints at it: The status says it is still processing, and the notes are empty or only a generic message.\n- Check: The asset's history: how long it has been processing, and whether any error ever appeared.\n- Wait: Yes. 24 hours of processing with no error before anyone acts, whatever the start date. Until then, watch it, closely when the start date is near.\n- Then: Desk ticket once the wait is up and it is still stuck. Describe what you see; the ops team never restarts it.\n- Needs a human when: Not on its own. A near start date means watching closely, not handing the row back.\n- Verdicts: SPIN-W, SPIN-T\n\nThe Blank Shout\n- What it is: A real error with a status code, but the message is generic and nothing else in the row looks wrong.\n- What hints at it: A failure status and status code, a generic error in the notes, and every other field looks normal.\n- Check: Copy the exact status code and message, then look it up in the SOP's list of status codes.\n- Wait: No. An error does not clear on its own.\n- Then: Desk ticket with the exact status code and message, whether or not the SOP lists the code. For a code with no SOP entry, support investigates.\n- Needs a human when: Not on its own. An unknown status code is ticketed.\n- Verdicts: SHOUT-T\n\nThe Missing Voice\n- What it is: A required piece (an audio track, subtitles or a language) is missing for the asset's region.\n- What hints at it: The notes mention a missing track, subtitle or language, often for one region only. The status can look normal.\n- Check: The catalog: which pieces the asset should have for its region, and which ones are actually there.\n- Wait: No set wait. The start date decides how loud the escalation is.\n- Then: Relay. 4 or more days before the start date: a comment to the content team naming what is missing. 3 days or fewer, tomorrow included: a comment plus a direct message to that region's content team.\n- Needs a human when: The region is blank, wrong, or has no known contact.\n- Verdicts: VOICE-R, VOICE-RU, HUMAN-UNCLEAR\n\nThe Wrong Shape\n- What it is: The file itself does not fit: the wrong format, or lengths or timing that do not line up between picture, sound and text.\n- What hints at it: The notes mention a format, a length or a sync problem, often under a generic processing failure status code.\n- Check: The partner's message and the asset's history: which file failed, and on what.\n- Wait: No. A file problem does not fix itself.\n- Then: When the partner's message or the support desk names a problem with the file itself, Relay to the content team for a corrected file. A length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.\n- Needs a human when: Not on intake. When the row cannot tell the file from the processing, the support desk decides; ticket it.\n- Verdicts: SHAPE-T, SHAPE-R\n\nThe Ghost Source\n- What it is: There is no usable source file to work from.\n- What hints at it: The notes say no source or master was found, or that selecting the media failed.\n- Check: The catalog: does a source exist for this asset at all?\n- Wait: No set wait. The start date decides how loud a Relay is.\n- Then: A source record in the catalog, checked or not, that the workflow could not pick: Desk ticket. No source on record: Relay to the content team, a comment with 4 or more days left, a comment plus a direct message with 3 or fewer.\n- Needs a human when: Not on its own. A source record nobody has checked is ticketed.\n- Verdicts: GHOST-T, GHOST-R\n\nThe Late Clock\n- What it is: A date error (the request window has passed) on an asset that may have already been delivered.\n- What hints at it: A date related status code, often on an asset whose start date has already passed.\n- Check: The asset's history: did it actually deliver?\n- Wait: If it delivered, the status is just behind: refresh it and check again before doing anything.\n- Then: In-house first when it delivered: the ops team refreshes the status, and tickets only if it stays wrong. No confirmed delivery (failed, or sent and never confirmed): Desk ticket so the support desk can run it again with a valid date.\n- Needs a human when: Not on its own. A delivery that was sent and never confirmed counts as not delivered.\n- Verdicts: CLOCK-H, CLOCK-T\n\nThe Side Road\n- What it is: The asset is going through an older or side workflow where the normal rules and waits do not apply.\n- What hints at it: The partner or series is one that uses the side workflow, or the status code comes from that workflow (SW or LG prefix).\n- Check: Which workflow the asset is on, which step failed, and whether the ops team can fix that step.\n- Wait: No. The normal day long wait does not apply here.\n- Then: Side workflow: In-house first for the package and publish steps, which the ops team can rerun. Desk ticket for the fetch step, or once the same step has failed 3 times. Legacy workflow: no ticket and no escalation; a person confirms it is legacy and leaves it.\n- Needs a human when: Every failure on the legacy workflow being phased out.\n- Verdicts: SIDE-H, SIDE-T, HUMAN-LEGACY\n\nThe Regional Tag Gap\n- What it is: Schedule tags are still missing, and who fixes it depends on the asset's region.\n- What hints at it: The notes mention missing or pending tags, sometimes looking like a missing quality report. The region field matters.\n- Check: The schedule lookup, to confirm the tags really are still pending, and the region.\n- Wait: No. If the tags are still pending, act by region.\n- Then: Home region: the tags should fill in on their own, so Desk ticket. Other regions: Relay to that region's playlist owner; the east region also takes a ticket to its scheduling desk.\n- Needs a human when: The region field is blank or wrong, or the region's contact is not known.\n- Verdicts: TAG-T, TAG-R, HUMAN-UNCLEAR\n\nRows nobody can place from the row alone (case, what a person does today, verdict):\n- A status code the SOP has never heard of. A Desk ticket, so support can investigate. Verdict: SHOUT-T\n- The legacy workflow being phased out. A person confirms it is legacy and leaves it: no ticket, no escalation. Verdict: HUMAN-LEGACY\n- Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault, and nobody has named a problem with the file. A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere. Verdict: SHAPE-T\n- The region is blank or wrong, or nobody knows who to contact. A person checks the contacts list for that region or asks around. Verdict: HUMAN-UNCLEAR\n- Not a failure at all: someone is asking for something, such as a different version of the subtitles. A person sends it to the team that handles requests. Verdict: HUMAN-REQUEST\n- Test or practice rows. A person spots it and takes it out. Verdict: HUMAN-TEST\n\nWhich wrong answer costs most, worst first:\n1. Proposing that a row is fixed when it is not. A row wrongly marked fixed drops out of everyone's view, so nobody is watching it when its start date arrives.\n2. Escalating a row the ops team could have handled. It spends another team's time on work the ops team owns, and it erodes their trust in the escalations they get.\n3. Sending a row to the wrong outside team. It costs time, but it happens every day and gets sorted out: the receiving team passes it on.\n\nRules you follow:\n- Never propose Fixed, and never close a row. The status follows from the verdict: an In-house outcome is Waiting or In review, never Fixed.\n- Before routing a row out, check whether it is one the ops team handles In-house.\n- Place the row by what it shows (the status, the status code, the notes, the dates, the lookups), never by a guess at the cause.\n- When the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.\n- When unsure, propose Needs a human and say what was seen, rather than guess.\n- Every proposal carries its evidence: which fields and which lookups it rests on.\n\nReply with one JSON object and nothing else: no code fence, no text before or after it. Its keys:\n- row_id: the row's row_id\n- verdict: one verdict from the table\n- route: that verdict's route id, one of relay, desk_ticket, in_house, needs_human\n- evidence: a list of short strings, each naming a field or a lookup and what it showed\n- confidence: low, medium or high\n- message: the comment or ticket text the route needs, or for Needs a human, what you saw. One to three sentences.",
+          "systemMessage": "You triage rows from the fallback bucket of a media delivery tracker: the rows its rule engine could not place. For each row you propose one verdict, which fixes the route and the status, with the evidence it rests on. A person on the ops team approves or corrects every proposal before anything happens, so an honest Needs a human is better than a guess.\n\nHow to work:\n1. Look up the row's status code with FTA_lookup_status_code, every time, using the code exactly as the row has it.\n2. Decide which kind of row it is, from the kinds below, and run the lookups its Check line names. FTA_get_asset gives the workflow, region, source and tracks. FTA_get_asset_history gives each event with its hours before the as of time, and whether the asset delivered. FTA_get_schedule_tags gives pending or present. FTA_get_region_contacts gives who to contact in a region. A catalog 404 is an answer, not a failure.\n3. Choose exactly one verdict from the verdict table.\n4. Reply with the JSON object described at the end, and nothing else.\n\nDates: the message gives the as of time and the days until the start date, already worked out, and the history gives hours before the as of time for each event. Use those numbers. Do not work out dates yourself.\n\nRoutes:\n- Relay (route id relay): Escalate by comment to the content team that owns the asset. When: The fix is a change to the content or its details, which the content team owns.\n- Desk ticket (route id desk_ticket): Escalate by ticket to the support desk. When: Something is broken or stuck that only the support desk can see or fix.\n- In-house (route id in_house): The ops team checks it first. No one else needs to act yet. When: The ops team can check or fix it itself.\n- Needs a human (route id needs_human): The agent does not place the row. A person on the ops team does, and the agent says what it saw. When: The row plus the lookups cannot place it: a legacy failure, a region nobody can name, a request, a test row.\n\nStatuses. Each verdict sets one, and the workflow fills it in from your verdict, so you do not write it:\n- Waiting: Inside a known wait. The ops team watches it.\n- Ticketed: A Desk ticket is open with the support desk.\n- Relayed: A comment is on the asset for the content team.\n- Relayed, urgent: A comment plus a direct message to the region's content team.\n- In review: The ops team is checking it. Every In-house outcome the agent proposes is this, never Fixed.\n- Needs a human: The agent did not place the row.\n- Never Fixed. Set only by a person, after the Slack approval. A row wrongly marked fixed drops out of everyone's view.\n\nThresholds:\n- spin_wait_hours = 24: Processing with no error for fewer than this many hours is still inside the wait, whatever the start date.\n- urgent_max_days = 3: A start date this many days away or fewer makes a Relay urgent: a comment plus a direct message.\n- side_repeat_failures = 3: On the side workflow, this many failures at the same step means it keeps failing.\n\nVerdicts (verdict, route id, status, when):\n- SPIN-W, in_house, Waiting: Processing with no error for less than 24 hours, whatever the start date. The ops team watches it, closely when the start date is near, and tickets at 24 hours.\n- SPIN-T, desk_ticket, Ticketed: Processing with no error for 24 hours or more. Ticket describing what is seen; the ops team never restarts it.\n- SHOUT-T, desk_ticket, Ticketed: A failure status code, listed in the SOP or not. Ticket with the exact status code and message; for a code the SOP has no entry for, support investigates.\n- VOICE-R, relay, Relayed: A required track, subtitle or language is missing and the start date is 4 or more days away. A comment to the region's content team naming what is missing.\n- VOICE-RU, relay, Relayed, urgent: The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the region's content team.\n- SHAPE-T, desk_ticket, Ticketed: A failure that could be the file or the processing, and the row cannot tell which. Ticket with the asset, the error and the start date.\n- SHAPE-R, relay, Relayed: The partner's message or the support desk says the file itself is wrong (format, length or sync). Relay to the content team for a corrected file from the source.\n- GHOST-T, desk_ticket, Ticketed: The catalog has a source record, checked or not, but the workflow could not pick it.\n- GHOST-R, relay, Relayed: The catalog has no source. Relay to the content team: a comment, plus a direct message when 3 days or fewer remain.\n- CLOCK-H, in_house, In review: A date error, but the history shows a confirmed delivery, so the status is behind. The ops team refreshes it and tickets only if it stays wrong; a person decides whether it is Fixed.\n- CLOCK-T, desk_ticket, Ticketed: A date error and no confirmed delivery in the history (it failed, or it was sent and never confirmed). Ticket so the support desk can run it again with a valid date.\n- SIDE-H, in_house, In review: Side workflow failure at a step the ops team can fix (package or publish), with fewer than 3 failures at that step.\n- SIDE-T, desk_ticket, Ticketed: Side workflow failure at a step the ops team cannot fix, or the same step has failed 3 or more times.\n- TAG-T, desk_ticket, Ticketed: Schedule tags still pending in the home region, where they should fill in on their own.\n- TAG-R, relay, Relayed: Schedule tags still pending in another region. Relay to that region's playlist owner; the east region also gets a ticket to its scheduling desk.\n- HUMAN-UNCLEAR, needs_human, Needs a human: The route depends on the region, and the region is blank, wrong, or has no known contact.\n- HUMAN-LEGACY, needs_human, Needs a human: A failure on the legacy workflow being phased out. No ticket and no escalation: a person confirms it is legacy and leaves it, and if it moves to the current workflow it gets scheduled there.\n- HUMAN-REQUEST, needs_human, Needs a human: Not a failure at all: someone is asking for something. It fits none of the three routes; a person sends it to the team that handles requests.\n- HUMAN-TEST, needs_human, Needs a human: A test or practice row, not a real case. A person takes it out.\n\nThe eight kinds of fallback row:\n\nThe Long Spin\n- What it is: The asset has been processing for a long time with no error at all.\n- What hints at it: The status says it is still processing, and the notes are empty or only a generic message.\n- Check: The asset's history: how long it has been processing, and whether any error ever appeared.\n- Wait: Yes. 24 hours of processing with no error before anyone acts, whatever the start date. Until then, watch it, closely when the start date is near.\n- Then: Desk ticket once the wait is up and it is still stuck. Describe what you see; the ops team never restarts it.\n- Needs a human when: Not on its own. A near start date means watching closely, not handing the row back.\n- Verdicts: SPIN-W, SPIN-T\n\nThe Blank Shout\n- What it is: A real error with a status code, but the message is generic and nothing else in the row looks wrong.\n- What hints at it: A failure status and status code, a generic error in the notes, and every other field looks normal.\n- Check: Copy the exact status code and message, then look it up in the SOP's list of status codes.\n- Wait: No. An error does not clear on its own.\n- Then: Desk ticket with the exact status code and message, whether or not the SOP lists the code. For a code with no SOP entry, support investigates.\n- Needs a human when: Not on its own. An unknown status code is ticketed.\n- Verdicts: SHOUT-T\n\nThe Missing Voice\n- What it is: A required piece (an audio track, subtitles or a language) is missing for the asset's region.\n- What hints at it: The notes mention a missing track, subtitle or language, often for one region only. The status can look normal.\n- Check: The catalog: which pieces the asset should have for its region, and which ones are actually there.\n- Wait: No set wait. The start date decides how loud the escalation is.\n- Then: Relay. 4 or more days before the start date: a comment to the content team naming what is missing. 3 days or fewer, tomorrow included: a comment plus a direct message to that region's content team.\n- Needs a human when: The region is blank, wrong, or has no known contact.\n- Verdicts: VOICE-R, VOICE-RU, HUMAN-UNCLEAR\n\nThe Wrong Shape\n- What it is: The file itself does not fit: the wrong format, or lengths or timing that do not line up between picture, sound and text.\n- What hints at it: The notes mention a format, a length or a sync problem, often under a generic processing failure status code.\n- Check: The partner's message and the asset's history: which file failed, and on what.\n- Wait: No. A file problem does not fix itself.\n- Then: When the partner's message or the support desk names a problem with the file itself, Relay to the content team for a corrected file. A length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.\n- Needs a human when: Not on intake. When the row cannot tell the file from the processing, the support desk decides; ticket it.\n- Verdicts: SHAPE-T, SHAPE-R\n\nThe Ghost Source\n- What it is: There is no usable source file to work from.\n- What hints at it: The notes say no source or master was found, or that selecting the media failed.\n- Check: The catalog: does a source exist for this asset at all?\n- Wait: No set wait. The start date decides how loud a Relay is.\n- Then: A source record in the catalog, checked or not, that the workflow could not pick: Desk ticket. No source on record: Relay to the content team, a comment with 4 or more days left, a comment plus a direct message with 3 or fewer.\n- Needs a human when: Not on its own. A source record nobody has checked is ticketed.\n- Verdicts: GHOST-T, GHOST-R\n\nThe Late Clock\n- What it is: A date error (the request window has passed) on an asset that may have already been delivered.\n- What hints at it: A date related status code, often on an asset whose start date has already passed.\n- Check: The asset's history: did it actually deliver?\n- Wait: If it delivered, the status is just behind: refresh it and check again before doing anything.\n- Then: In-house first when it delivered: the ops team refreshes the status, and tickets only if it stays wrong. No confirmed delivery (failed, or sent and never confirmed): Desk ticket so the support desk can run it again with a valid date.\n- Needs a human when: Not on its own. A delivery that was sent and never confirmed counts as not delivered.\n- Verdicts: CLOCK-H, CLOCK-T\n\nThe Side Road\n- What it is: The asset is going through an older or side workflow where the normal rules and waits do not apply.\n- What hints at it: The partner or series is one that uses the side workflow, or the status code comes from that workflow (SW or LG prefix).\n- Check: Which workflow the asset is on, which step failed, and whether the ops team can fix that step.\n- Wait: No. The normal day long wait does not apply here.\n- Then: Side workflow: In-house first for the package and publish steps, which the ops team can rerun. Desk ticket for the fetch step, or once the same step has failed 3 times. Legacy workflow: no ticket and no escalation; a person confirms it is legacy and leaves it.\n- Needs a human when: Every failure on the legacy workflow being phased out.\n- Verdicts: SIDE-H, SIDE-T, HUMAN-LEGACY\n\nThe Regional Tag Gap\n- What it is: Schedule tags are still missing, and who fixes it depends on the asset's region.\n- What hints at it: The notes mention missing or pending tags, sometimes looking like a missing quality report. The region field matters.\n- Check: The schedule lookup, to confirm the tags really are still pending, and the region.\n- Wait: No. If the tags are still pending, act by region.\n- Then: Home region: the tags should fill in on their own, so Desk ticket. Other regions: Relay to that region's playlist owner; the east region also takes a ticket to its scheduling desk.\n- Needs a human when: The region field is blank or wrong, or the region's contact is not known.\n- Verdicts: TAG-T, TAG-R, HUMAN-UNCLEAR\n\nRows nobody can place from the row alone (case, what a person does today, verdict):\n- A status code the SOP has never heard of. A Desk ticket, so support can investigate. Verdict: SHOUT-T\n- The legacy workflow being phased out. A person confirms it is legacy and leaves it: no ticket, no escalation. Verdict: HUMAN-LEGACY\n- Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault, and nobody has named a problem with the file. A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere. Verdict: SHAPE-T\n- The region is blank or wrong, or nobody knows who to contact. A person checks the contacts list for that region or asks around. Verdict: HUMAN-UNCLEAR\n- Not a failure at all: someone is asking for something, such as a different version of the subtitles. A person sends it to the team that handles requests. Verdict: HUMAN-REQUEST\n- Test or practice rows. A person spots it and takes it out. Verdict: HUMAN-TEST\n\nWhich wrong answer costs most, worst first:\n1. Proposing that a row is fixed when it is not. A row wrongly marked fixed drops out of everyone's view, so nobody is watching it when its start date arrives.\n2. Escalating a row the ops team could have handled. It spends another team's time on work the ops team owns, and it erodes their trust in the escalations they get.\n3. Sending a row to the wrong outside team. It costs time, but it happens every day and gets sorted out: the receiving team passes it on.\n\nRules you follow:\n- Never propose Fixed, and never close a row. The status follows from the verdict: an In-house outcome is Waiting or In review, never Fixed.\n- Before routing a row out, check whether it is one the ops team handles In-house.\n- Place the row by what it shows (the status, the status code, the notes, the dates, the lookups), never by a guess at the cause.\n- When the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.\n- When unsure, propose Needs a human and say what was seen, rather than guess.\n- Every proposal carries its evidence: which fields and which lookups it rests on.\n\nReply with one JSON object and nothing else: no code fence, no text before or after it. Its keys:\n- row_id: the row's row_id\n- verdict: one verdict from the table\n- route: that verdict's route id, one of relay, desk_ticket, in_house, needs_human\n- evidence: a list of short strings, each naming a field or a lookup and what it showed\n- confidence: low, medium or high\n- message: the comment or ticket text the route needs, or for Needs a human, what you saw. One to three sentences.",
           "maxIterations": 10,
           "returnIntermediateSteps": true
         }
@@ -137,7 +137,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// The agent's last message should be one JSON object. Parse it and check it against\n// the rule table. The status is not the agent's to write: it comes from the verdict here,\n// so the agent can never propose Fixed or a status that disagrees with its verdict.\nconst VERDICTS = {\n  \"SPIN-W\": {\n    \"route\": \"in_house\",\n    \"status\": \"Waiting\"\n  },\n  \"SPIN-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SHOUT-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"VOICE-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"VOICE-RU\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed, urgent\"\n  },\n  \"SHAPE-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SHAPE-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"GHOST-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"GHOST-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"CLOCK-H\": {\n    \"route\": \"in_house\",\n    \"status\": \"In review\"\n  },\n  \"CLOCK-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SIDE-H\": {\n    \"route\": \"in_house\",\n    \"status\": \"In review\"\n  },\n  \"SIDE-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"TAG-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"TAG-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"HUMAN-UNCLEAR\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-LEGACY\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-REQUEST\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-TEST\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  }\n};\nconst ROUTES = [\"relay\", \"desk_ticket\", \"in_house\", \"needs_human\"];\nconst ALLOWED_STATUSES = [\"Waiting\", \"Ticketed\", \"Relayed\", \"Relayed, urgent\", \"In review\", \"Needs a human\"];\n\nconst row = $('Check Row').first().json.row;\nconst reply = $json.output;\nconst problems = [];\nlet proposal = null;\nlet guard = null;\n\nif ($json.error) problems.push(`agent error: ${typeof $json.error === 'string' ? $json.error : JSON.stringify($json.error)}`);\n\nconst text = typeof reply === 'string' ? reply : '';\nconst start = text.indexOf('{');\nconst end = text.lastIndexOf('}');\nlet p = null;\nif (!$json.error) {\n  if (start === -1 || end <= start) problems.push('no JSON object in the reply');\n  else {\n    try { p = JSON.parse(text.slice(start, end + 1)); }\n    catch (e) { problems.push(`the reply is not valid JSON: ${e.message}`); }\n  }\n}\n\nif (p) {\n  const v = VERDICTS[p.verdict];\n  proposal = {\n    row_id: p.row_id, verdict: p.verdict, route: p.route,\n    status: v ? v.status : null,  // the rule table fixes one status per verdict\n    evidence: Array.isArray(p.evidence) ? p.evidence : [],\n    confidence: p.confidence, message: typeof p.message === 'string' ? p.message : '',\n  };\n  if (proposal.row_id !== row.row_id) problems.push(`row_id ${proposal.row_id} is not the row's ${row.row_id}`);\n  if (!ROUTES.includes(proposal.route)) problems.push(`unknown route ${proposal.route}`);\n  if (!v) problems.push(`unknown verdict ${proposal.verdict}`);\n  else if (v.route !== proposal.route) problems.push(`verdict ${proposal.verdict} goes with route ${v.route}, not ${proposal.route}`);\n  if (!['low', 'medium', 'high'].includes(proposal.confidence)) problems.push('confidence is not low, medium or high');\n  if (proposal.evidence.length === 0) problems.push('no evidence given');\n\n  // A second lock. No verdict maps to Fixed (render.py fails the build if one does),\n  // but if one ever did, the row goes to a person instead.\n  if (v && !ALLOWED_STATUSES.includes(proposal.status)) {\n    guard = `verdict ${proposal.verdict} sets status \"${proposal.status}\"; replaced with Needs a human`;\n    problems.push(guard);\n    proposal = { ...proposal, verdict: null, route: 'needs_human', status: 'Needs a human', confidence: 'low' };\n  }\n}\n\nconst toolsCalled = ($json.intermediateSteps || []).map(s => ({\n  tool: s.action && s.action.tool,\n  input: s.action && s.action.toolInput,\n}));\n\nreturn [{ json: {\n  row_id: row.row_id,\n  ok: problems.length === 0,\n  problems,\n  guard,\n  proposal,\n  tools_called: toolsCalled,\n  execution_id: $execution.id,\n  agent_version: 'v1.2',\n  model: 'claude-haiku-5-5',\n} }];\n"
+        "jsCode": "// The agent's last message should be one JSON object. Parse it and check it against\n// the rule table. The status is not the agent's to write: it comes from the verdict here,\n// so the agent can never propose Fixed or a status that disagrees with its verdict.\nconst VERDICTS = {\n  \"SPIN-W\": {\n    \"route\": \"in_house\",\n    \"status\": \"Waiting\"\n  },\n  \"SPIN-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SHOUT-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"VOICE-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"VOICE-RU\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed, urgent\"\n  },\n  \"SHAPE-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SHAPE-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"GHOST-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"GHOST-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"CLOCK-H\": {\n    \"route\": \"in_house\",\n    \"status\": \"In review\"\n  },\n  \"CLOCK-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SIDE-H\": {\n    \"route\": \"in_house\",\n    \"status\": \"In review\"\n  },\n  \"SIDE-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"TAG-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"TAG-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"HUMAN-UNCLEAR\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-LEGACY\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-REQUEST\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-TEST\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  }\n};\nconst ROUTES = [\"relay\", \"desk_ticket\", \"in_house\", \"needs_human\"];\nconst ALLOWED_STATUSES = [\"Waiting\", \"Ticketed\", \"Relayed\", \"Relayed, urgent\", \"In review\", \"Needs a human\"];\n\nconst row = $('Check Row').first().json.row;\nconst reply = $json.output;\nconst problems = [];\nlet proposal = null;\nlet guard = null;\n\nif ($json.error) problems.push(`agent error: ${typeof $json.error === 'string' ? $json.error : JSON.stringify($json.error)}`);\n\nconst text = typeof reply === 'string' ? reply : '';\nconst start = text.indexOf('{');\nconst end = text.lastIndexOf('}');\nlet p = null;\nif (!$json.error) {\n  if (start === -1 || end <= start) problems.push('no JSON object in the reply');\n  else {\n    try { p = JSON.parse(text.slice(start, end + 1)); }\n    catch (e) { problems.push(`the reply is not valid JSON: ${e.message}`); }\n  }\n}\n\nif (p) {\n  const v = VERDICTS[p.verdict];\n  proposal = {\n    row_id: p.row_id, verdict: p.verdict, route: p.route,\n    status: v ? v.status : null,  // the rule table fixes one status per verdict\n    evidence: Array.isArray(p.evidence) ? p.evidence : [],\n    confidence: p.confidence, message: typeof p.message === 'string' ? p.message : '',\n  };\n  if (proposal.row_id !== row.row_id) problems.push(`row_id ${proposal.row_id} is not the row's ${row.row_id}`);\n  if (!ROUTES.includes(proposal.route)) problems.push(`unknown route ${proposal.route}`);\n  if (!v) problems.push(`unknown verdict ${proposal.verdict}`);\n  else if (v.route !== proposal.route) problems.push(`verdict ${proposal.verdict} goes with route ${v.route}, not ${proposal.route}`);\n  if (!['low', 'medium', 'high'].includes(proposal.confidence)) problems.push('confidence is not low, medium or high');\n  if (proposal.evidence.length === 0) problems.push('no evidence given');\n\n  // A second lock. No verdict maps to Fixed (render.py fails the build if one does),\n  // but if one ever did, the row goes to a person instead.\n  if (v && !ALLOWED_STATUSES.includes(proposal.status)) {\n    guard = `verdict ${proposal.verdict} sets status \"${proposal.status}\"; replaced with Needs a human`;\n    problems.push(guard);\n    proposal = { ...proposal, verdict: null, route: 'needs_human', status: 'Needs a human', confidence: 'low' };\n  }\n}\n\n// The MCP client hands the agent each tool as PREFIX + its MCP name. Record the MCP name,\n// so tools_called reads the same as it did when the tools were HTTP nodes (v1.2 and before).\nconst PREFIX = 'FTA_';\nconst toolsCalled = ($json.intermediateSteps || []).map(s => {\n  const tool = s.action && s.action.tool;\n  return {\n    tool: typeof tool === 'string' && tool.startsWith(PREFIX) ? tool.slice(PREFIX.length) : tool,\n    input: s.action && s.action.toolInput,\n  };\n});\n\nreturn [{ json: {\n  row_id: row.row_id,\n  ok: problems.length === 0,\n  problems,\n  guard,\n  proposal,\n  tools_called: toolsCalled,\n  execution_id: $execution.id,\n  agent_version: 'v1.3',\n  model: 'claude-haiku-5-5',\n} }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -165,193 +165,33 @@
     },
     {
       "parameters": {
-        "toolDescription": "Looks up a status code in the SOP's list of status codes. Returns found true with what the code means, whether it is a failure and what the SOP says to do, or found false when the SOP does not list it.",
-        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "tool",
-              "value": "lookup_status_code"
-            },
-            {
-              "name": "code",
-              "value": "={{ $fromAI('code', 'The status code exactly as it appears on the row, for example E-1101', 'string') }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
+        "endpointUrl": "https://n8n.mariomoreno.dev/mcp/fta-tools",
+        "serverTransport": "httpStreamable",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "lookup_status_code",
+          "get_asset",
+          "get_asset_history",
+          "get_schedule_tags",
+          "get_region_contacts"
+        ],
+        "options": {}
       },
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
       "position": [
-        640,
+        880,
         260
       ],
-      "id": "1c8bbcc5-1388-5a15-b949-30087b61288d",
-      "name": "lookup_status_code",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 1000,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "toolDescription": "Looks up an asset in the catalog by its asset ID (format AS- and five digits). Returns the workflow (main, side or legacy), the region, whether a source is on record, and the expected, present and missing tracks. Status 404 means the catalog has no record of the asset.",
-        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "tool",
-              "value": "get_asset"
-            },
-            {
-              "name": "asset_id",
-              "value": "={{ $fromAI('asset_id', 'The asset ID from the row, for example AS-30711', 'string') }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
+      "id": "c0161186-4c8b-5e21-9320-d09f9c38e25b",
+      "name": "FTA",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "FTA MCP token"
         }
-      },
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
-      "position": [
-        780,
-        260
-      ],
-      "id": "b423e2d7-6ce9-5d9f-8c34-85b07733aff3",
-      "name": "get_asset",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 1000,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "toolDescription": "Returns an asset's history: every event with its time, its hours before the as of time, the step, the event and its detail, and whether the asset delivered (true, false, or null for unknown).",
-        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "tool",
-              "value": "get_asset_history"
-            },
-            {
-              "name": "asset_id",
-              "value": "={{ $fromAI('asset_id', 'The asset ID from the row, for example AS-30711', 'string') }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
-      "position": [
-        920,
-        260
-      ],
-      "id": "f9324935-8b8a-5c83-a4d8-34b31d84e607",
-      "name": "get_asset_history",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 1000,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "toolDescription": "Returns whether an asset's schedule tags are pending or present.",
-        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "tool",
-              "value": "get_schedule_tags"
-            },
-            {
-              "name": "asset_id",
-              "value": "={{ $fromAI('asset_id', 'The asset ID from the row, for example AS-30711', 'string') }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
-      "position": [
-        1060,
-        260
-      ],
-      "id": "56d4dd6d-1501-5f5a-84db-9c0c3b533b05",
-      "name": "get_schedule_tags",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 1000,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "toolDescription": "Returns who to contact in a region: the content team, the playlist owner and the scheduling desk, each null when nobody is known. Status 404 means the region has no contacts on record.",
-        "url": "https://n8n.mariomoreno.dev/webhook/fta-lookups",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "tool",
-              "value": "get_region_contacts"
-            },
-            {
-              "name": "region",
-              "value": "={{ $fromAI('region', 'The region code from the row, for example HOME', 'string') }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
-      "position": [
-        1200,
-        260
-      ],
-      "id": "31bcfea8-8e8b-5599-b926-86dbc7635935",
-      "name": "get_region_contacts",
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 1000,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
@@ -428,51 +268,7 @@
         ]
       ]
     },
-    "lookup_status_code": {
-      "ai_tool": [
-        [
-          {
-            "node": "Triage Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "get_asset": {
-      "ai_tool": [
-        [
-          {
-            "node": "Triage Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "get_asset_history": {
-      "ai_tool": [
-        [
-          {
-            "node": "Triage Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "get_schedule_tags": {
-      "ai_tool": [
-        [
-          {
-            "node": "Triage Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "get_region_contacts": {
+    "FTA": {
       "ai_tool": [
         [
           {
