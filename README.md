@@ -84,6 +84,8 @@ Then score:
 ```
 FTA_INTAKE_TOKEN=... N8N_API_KEY=... python scripts/score.py              # all 30 rows
 FTA_INTAKE_TOKEN=... N8N_API_KEY=... python scripts/score.py --rows R16   # one row, a smoke test
+FTA_INTAKE_TOKEN=... N8N_API_KEY=... python scripts/score.py --rows-file data/rows_blind.json --labels eval/labels_blind.json
+                                                                          # the nine held out rows; the run file's name says blind
 ```
 
 One row through the intake by hand:
@@ -179,5 +181,32 @@ The six lookups are now served over MCP at `/mcp/fta-tools`, behind a Bearer tok
 - **Cost:** 449,644 input x $0.10/M + 17,540 output x $0.50/M = $0.0537 for 30 rows, $0.00179 a row, against $0.00180 for v1.2.
 - **Slower by 1.5 seconds a row** (6.7 against 5.2): each lookup is now an MCP call and a second execution on the instance.
 - **Fewer lookups, same answers:** 2.77 tool calls a row against 3.03. Eight rows used fewer lookups, three changed only the order. One run each, so this is not separated from the run to run variation the section above warns about; the input tokens hardly moved (449,644 against 449,809), so the prefixed tool names and the MCP wrapping of each reply likely cost about what the dropped lookups saved. That split was not measured.
+
+## The held out run (Thu 10/22)
+
+Nine rows the agent had never seen, B01 to B09 (`data/rows_blind.json`), written on 10/21 from the brief and rule table v2.2 only, and labeled by Mario the same night before any run (`eval/labels_blind.json`; B06, marked unsure, was settled at his word in `eval/label_decisions_blind_2026-10-21.json`). The lookups API was redeployed first with their nine catalog records, the only change (the 17 MCP checks still match the 10/21 record, `eval/mcp/vps-checks-2026-10-22.json`). Then one run of v1.3, with nothing in the agent or the rule table changed: executions 966 to 1018, all `success`; `eval/runs/2026-10-22_v1.3_blind.json`.
+
+- **Route 6 of 9, verdict 5 of 9. This is the number to quote.** Baselines on these nine: always Relay 4 (the most common label), always Desk ticket 2, always Needs a human 1.
+- No proposal flagged, no Fixed. Needs a human: labeled 1, proposed 2, both 1.
+- **Every lookup went through MCP:** the run's 25 tool calls match 25 executions of the MCP endpoint in the same window (969 to 1024), all `success`.
+- **Cost:** 141,031 input x $0.10/M + 5,393 output x $0.50/M = $0.0168 for 9 rows, $0.00187 a row. 7.5 seconds and 2.78 lookups a row.
+
+### The four misses
+
+| Row | Mario's label | The agent's answer | Confidence |
+|---|---|---|---|
+| B02 | Desk ticket, `SIDE-T` | In-house, `SIDE-H` | medium |
+| B04 | Relay, `SHAPE-R` | Desk ticket, `SHAPE-T` | medium |
+| B05 | Relay, `VOICE-RU` | Relay, `GHOST-R` (route right) | high |
+| B07 | Relay, `VOICE-R` | Needs a human, `HUMAN-UNCLEAR` | high |
+
+After the run, and not before, the labels were compared with what each row was written to test (kept outside the repo). **On B04, B05 and B07 the agent gave the answer the row was written to test,** so there Mario's reading and rule table v2.2 part ways and the agent followed the table: B04 was written as a shape code where nobody names a file problem, which Mario read as the partner naming one; B05 as a Ghost Source, which has no urgent code; B07 as a tag gap in a region with no playlist owner on record. Against the rows' intent the agent has route 8 of 9 and verdict 8 of 9. **Only B02 misses both:** a side workflow row that the label and the intent both send to a Desk ticket, kept In-house.
+
+### Read this score carefully
+
+- **His label wins, so 6 of 9 is the score.** The three rows where the agent matched the intent are questions for Mario about the row's wording or the table, not grounds to rescore. Any rule change that follows them is fitted to these nine too, and the next held out measure would need fresh rows again.
+- **Nine rows, one run.** One row is 11 points, and a rerun could move a row.
+- **B05 and B07 are the first high confidence answers, in any run, to miss a label** (B05 on the verdict only). The three earlier misses, on Day 1 and in v1.1, were all medium.
+- **B02 is an error the cost counts do not track:** an outside team's row kept In-house (`errors_by_cost` counts only the reverse, an In-house row escalated). The agent's In-house outcome is "In review", so a person sees it before anything is fixed, but no Desk ticket gets opened.
 
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
