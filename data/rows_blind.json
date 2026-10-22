@@ -1,0 +1,114 @@
+{
+  "source": "Invented fallback rows, held out: written 10/21/2026 from the brief and the settled rule table, to be labeled before the agent sees them. Nothing here is copied from a real tracker.",
+  "as_of": "2026-10-19T14:00:00Z",
+  "rows": [
+    {
+      "row_id": "B01",
+      "asset_id": "AS-32210",
+      "title": "Winter Ledger S1E5",
+      "series_id": "SR-316",
+      "partner": "Birch",
+      "status": "Failed",
+      "status_code": "E-5108",
+      "start_date": "2026-10-25",
+      "notes": "[partner] Packaging stopped: a subtitle track is missing.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "B02",
+      "asset_id": "AS-32234",
+      "title": "Ridgeline Notes S3E1",
+      "series_id": "SR-313",
+      "partner": "Dune",
+      "status": "Failed",
+      "status_code": "SW-PUB-03",
+      "start_date": "2026-10-26",
+      "notes": "[ops] Reran publish twice; it timed out again.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "B03",
+      "asset_id": "AS-32251",
+      "title": "The Long Orchard",
+      "series_id": "SR-318",
+      "partner": "Elm",
+      "status": "Complete",
+      "status_code": "C-200",
+      "start_date": "2026-10-16",
+      "notes": "[content team] Viewers asked for the forced narrative subtitles as a separate track in the North region. Can we get a version with that?",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "B04",
+      "asset_id": "AS-32267",
+      "title": "The Copper Hollow S2E4",
+      "series_id": "SR-310",
+      "partner": "Birch",
+      "status": "Failed",
+      "status_code": "E-2310",
+      "start_date": "2026-10-28",
+      "notes": "[partner] Transcode did not complete. Please contact support.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "B05",
+      "asset_id": "AS-32283",
+      "title": "The Quiet Millpond",
+      "series_id": "SR-315",
+      "partner": "Aster",
+      "status": "Failed",
+      "status_code": "E-3105",
+      "start_date": "2026-10-21",
+      "notes": "[partner] No master found for this title.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "B06",
+      "asset_id": "AS-32296",
+      "title": "Northbound Kitchen S1E7",
+      "series_id": "SR-311",
+      "partner": "Aster",
+      "status": "Processing",
+      "status_code": "P-100",
+      "start_date": "2026-10-20",
+      "notes": "[partner] Sent on time from our side.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "B07",
+      "asset_id": "AS-32305",
+      "title": "Morning Tide Market S1E3",
+      "series_id": "SR-314",
+      "partner": "Cedar",
+      "status": "Failed",
+      "status_code": "E-6001",
+      "start_date": "2026-10-30",
+      "notes": "[partner] Schedule tags missing; the quality report never arrived.",
+      "region": "SOUTH"
+    },
+    {
+      "row_id": "B08",
+      "asset_id": "AS-32318",
+      "title": "A Field of Lamps",
+      "series_id": "SR-312",
+      "partner": "Elm",
+      "status": "Failed",
+      "status_code": "E-4401",
+      "start_date": "2026-10-12",
+      "notes": "[partner] Request window has passed.",
+      "region": "EAST"
+    },
+    {
+      "row_id": "B09",
+      "asset_id": "AS-32326",
+      "title": "Paper Kite Harbor S2E2",
+      "series_id": "SR-317",
+      "partner": "Dune",
+      "status": "Failed",
+      "status_code": "SW-PKG-01",
+      "start_date": "2026-10-27",
+      "notes": "[partner] Package step failed.",
+      "region": "EAST"
+    }
+  ]
+}

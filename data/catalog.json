@@ -1449,6 +1449,458 @@
           "detail": "E-5108: subtitle track for region not found"
         }
       ]
+    },
+    "AS-32210": {
+      "asset_id": "AS-32210",
+      "title": "Winter Ledger S1E5",
+      "series_id": "SR-316",
+      "partner": "Birch",
+      "region": "NORTH",
+      "start_date": "2026-10-25",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T06:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T07:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T10:30:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T11:00:00Z",
+          "step": "package",
+          "event": "failed",
+          "detail": "E-5108: required subtitle track missing for NORTH"
+        }
+      ]
+    },
+    "AS-32234": {
+      "asset_id": "AS-32234",
+      "title": "Ridgeline Notes S3E1",
+      "series_id": "SR-313",
+      "partner": "Dune",
+      "region": "HOME",
+      "start_date": "2026-10-26",
+      "workflow": "side",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-16T20:00:00Z",
+          "step": "fetch",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-16T23:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T09:00:00Z",
+          "step": "publish",
+          "event": "failed",
+          "detail": "SW-PUB-03: publish step timed out"
+        },
+        {
+          "at": "2026-10-17T15:00:00Z",
+          "step": "publish",
+          "event": "rerun",
+          "detail": "by ops"
+        },
+        {
+          "at": "2026-10-17T15:30:00Z",
+          "step": "publish",
+          "event": "failed",
+          "detail": "SW-PUB-03: publish step timed out"
+        },
+        {
+          "at": "2026-10-18T09:00:00Z",
+          "step": "publish",
+          "event": "rerun",
+          "detail": "by ops"
+        },
+        {
+          "at": "2026-10-18T09:40:00Z",
+          "step": "publish",
+          "event": "failed",
+          "detail": "SW-PUB-03: publish step timed out"
+        }
+      ]
+    },
+    "AS-32251": {
+      "asset_id": "AS-32251",
+      "title": "The Long Orchard",
+      "series_id": "SR-318",
+      "partner": "Elm",
+      "region": "NORTH",
+      "start_date": "2026-10-16",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:north"
+        ]
+      },
+      "delivered": true,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-13T08:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-14T02:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-15T08:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-15T09:00:00Z",
+          "step": "deliver",
+          "event": "confirmed",
+          "detail": ""
+        }
+      ]
+    },
+    "AS-32267": {
+      "asset_id": "AS-32267",
+      "title": "The Copper Hollow S2E4",
+      "series_id": "SR-310",
+      "partner": "Birch",
+      "region": "NORTH",
+      "start_date": "2026-10-28",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:north"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T09:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T10:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T12:40:00Z",
+          "step": "transcode",
+          "event": "failed",
+          "detail": "E-2310: duration check failed"
+        }
+      ]
+    },
+    "AS-32283": {
+      "asset_id": "AS-32283",
+      "title": "The Quiet Millpond",
+      "series_id": "SR-315",
+      "partner": "Aster",
+      "region": "HOME",
+      "start_date": "2026-10-21",
+      "workflow": "main",
+      "source": {
+        "on_record": false,
+        "note": "No source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": []
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-19T05:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T05:10:00Z",
+          "step": "source select",
+          "event": "failed",
+          "detail": "E-3105: no source found for the asset"
+        }
+      ]
+    },
+    "AS-32296": {
+      "asset_id": "AS-32296",
+      "title": "Northbound Kitchen S1E7",
+      "series_id": "SR-311",
+      "partner": "Aster",
+      "region": "HOME",
+      "start_date": "2026-10-20",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T22:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T23:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        }
+      ]
+    },
+    "AS-32305": {
+      "asset_id": "AS-32305",
+      "title": "Morning Tide Market S1E3",
+      "series_id": "SR-314",
+      "partner": "Cedar",
+      "region": "SOUTH",
+      "start_date": "2026-10-30",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original"
+        ],
+        "present": [
+          "video",
+          "audio:original"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "pending",
+      "history": [
+        {
+          "at": "2026-10-17T09:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T15:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T18:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T08:00:00Z",
+          "step": "publish",
+          "event": "held",
+          "detail": "E-6001: schedule tags pending"
+        }
+      ]
+    },
+    "AS-32318": {
+      "asset_id": "AS-32318",
+      "title": "A Field of Lamps",
+      "series_id": "SR-312",
+      "partner": "Elm",
+      "region": "EAST",
+      "start_date": "2026-10-12",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:east"
+        ]
+      },
+      "delivered": null,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-09T10:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-10T02:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-11T06:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-12T06:00:00Z",
+          "step": "deliver",
+          "event": "no confirmation",
+          "detail": "No receipt from the platform after 24 hours"
+        },
+        {
+          "at": "2026-10-13T06:00:00Z",
+          "step": "request",
+          "event": "failed",
+          "detail": "E-4401: request window has passed"
+        }
+      ]
+    },
+    "AS-32326": {
+      "asset_id": "AS-32326",
+      "title": "Paper Kite Harbor S2E2",
+      "series_id": "SR-317",
+      "partner": "Dune",
+      "region": "EAST",
+      "start_date": "2026-10-27",
+      "workflow": "side",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:east"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T20:00:00Z",
+          "step": "fetch",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T08:00:00Z",
+          "step": "package",
+          "event": "failed",
+          "detail": "SW-PKG-01: package step failed"
+        }
+      ]
     }
   }
 }
