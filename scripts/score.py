@@ -2,6 +2,8 @@
 
     python scripts/score.py                   # all 30 rows, writes eval/runs/<date>_<version>.json
     python scripts/score.py --rows R01,R21    # a subset, for a smoke test (the file name says partial)
+    python scripts/score.py --rows-file data/rows_blind.json --labels eval/labels_blind.json
+                                              # the held out rows (the file name says blind)
 
 Sends each row to the agent's intake webhook, one request per row, so every row
 gets its own n8n execution. Reads that execution back through the n8n public API
@@ -136,6 +138,7 @@ def summarize(scored, model):
         "verdict_correct": sum(s["verdict_ok"] for s in scored),
         "baseline_always_desk_ticket": routes["desk_ticket"],
         "baseline_always_needs_human": routes["needs_human"],
+        "label_routes": dict(routes.most_common()),
         "needs_human": {"labeled": len(nh_label), "proposed": len(nh_agent), "both": len(nh_both)},
         "errors_by_cost": {
             "fixed_proposed": sum(1 for s in scored if s["guard"]),
@@ -161,14 +164,22 @@ def main():
     only = None
     if "--rows" in args:
         only = set(args[args.index("--rows") + 1].split(","))
+    # Paths are relative to the repo. Any other rows or labels than the 30 row defaults put
+    # "blind" in the run's name, so a held out run never lands on or reads as the baseline.
+    rows_file = args[args.index("--rows-file") + 1] if "--rows-file" in args else "data/rows.json"
+    labels_file = args[args.index("--labels") + 1] if "--labels" in args else "eval/labels.json"
+    blind = (rows_file, labels_file) != ("data/rows.json", "eval/labels.json")
     token = secret("FTA_INTAKE_TOKEN", ".flagship_intake_token")
     api_key = secret("N8N_API_KEY", ".n8n_api_key")
 
-    rows_doc = json.loads((ROOT / "data/rows.json").read_text(encoding="utf-8"))
-    labels = {x["row_id"]: x for x in json.loads((ROOT / "eval/labels.json").read_text(encoding="utf-8"))["labels"]}
+    rows_doc = json.loads((ROOT / rows_file).read_text(encoding="utf-8"))
+    labels = {x["row_id"]: x for x in json.loads((ROOT / labels_file).read_text(encoding="utf-8"))["labels"]}
     rows = [r for r in rows_doc["rows"] if only is None or r["row_id"] in only]
     if only and len(rows) != len(only):
         sys.exit(f"unknown row ids: {sorted(only - {r['row_id'] for r in rows})}")
+    unlabeled = [r["row_id"] for r in rows if r["row_id"] not in labels]
+    if unlabeled:
+        sys.exit(f"no label in {labels_file} for: {', '.join(unlabeled)}")
 
     scored, model, version = [], None, None
     for r in rows:
@@ -197,7 +208,7 @@ def main():
     model = model or "claude-haiku-5-5"
     summary = summarize(scored, model)
     stamp = datetime.now(timezone.utc)
-    name = f"{stamp:%Y-%m-%d}_{version or 'unknown'}" + ("_partial" if only else "")
+    name = f"{stamp:%Y-%m-%d}_{version or 'unknown'}" + ("_blind" if blind else "") + ("_partial" if only else "")
     out = ROOT / "eval" / "runs" / f"{name}.json"
     n = 2
     while out.exists():
@@ -206,13 +217,14 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     record = {"run": out.stem, "when_utc": stamp.strftime("%Y-%m-%dT%H:%M:%SZ"), "agent_version": version,
               "model": model, "prices_per_million_usd": dict(zip(("input", "output"), PRICES[model])),
-              "labels": "eval/labels.json", "summary": summary, "rows": scored}
+              "rows_file": rows_file, "labels": labels_file, "summary": summary, "rows": scored}
     out.write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     sm = summary
     print()
     print(f"Route:   {sm['route_correct']} of {sm['rows']}   (baselines: always Desk ticket {sm['baseline_always_desk_ticket']}, "
           f"always Needs a human {sm['baseline_always_needs_human']})")
+    print(f"Labeled routes: {sm['label_routes']}")
     print(f"Verdict: {sm['verdict_correct']} of {sm['rows']}")
     nh = sm["needs_human"]
     print(f"Needs a human: labeled {nh['labeled']}, proposed {nh['proposed']}, both {nh['both']}")
