@@ -1,0 +1,96 @@
+{
+  "source": "labels_blind_export_2026-10-21.json",
+  "decisions": null,
+  "labels": [
+    {
+      "row_id": "B01",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "The partner said it\u2019s missing the caption file or subtitles and it\u2019s confirmed in the system and it\u2019s six days from start date so this is a voice missing voice the urgency being low",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B02",
+      "route": "desk_ticket",
+      "verdict": "SIDE-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SIDE-T",
+      "why": "Operator has tried to rerun the job twice and continues to fail so a ticket is needed for engineering to investigate",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B03",
+      "route": "needs_human",
+      "verdict": "HUMAN-REQUEST",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-REQUEST",
+      "why": "As of right now, when it comes to requesting specific forced narrative or any components, we would reach out to somebody on the content team to see if they can fulfill this request",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B04",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
+      "why": "There seems to be a mismatch with the audio and video we would reach out to content team to re-ingest a corrected version of whichever one is wrong",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B05",
+      "route": "relay",
+      "verdict": "VOICE-RU",
+      "route_written": "relay",
+      "verdict_written": "VOICE-RU",
+      "why": "There is no source file on record so we need to reach out to the content team to to ingest a source file and do it soon since it\u2019s within three days so The urgency is high",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B06",
+      "route": "in_house",
+      "verdict": null,
+      "route_written": "in_house",
+      "verdict_written": "unsure",
+      "why": "This asset is still under the 24 hour stall processing window rule. It\u2019s been processing for 15 hours so ops would monitor this asset. There is no verdict for monitoring and in-house so I labeled it unsure",
+      "state": "unsure",
+      "note": "This asset is still under the 24 hour stall processing window rule. It\u2019s been processing for 15 hours so ops would monitor this asset. There is no verdict for monitoring and in-house so I labeled it unsure"
+    },
+    {
+      "row_id": "B07",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "The schedule tags are still pending, so we will reach out to the content team to see if they can provide an ETA as to when the schedule tags will be scheduled",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B08",
+      "route": "desk_ticket",
+      "verdict": "CLOCK-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "CLOCK-T",
+      "why": "The asset missed its start date, so a ticket will be made to Desk support to investigate us to what happened in Transcode for it not to make its start date",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B09",
+      "route": "in_house",
+      "verdict": "SIDE-H",
+      "route_written": "in_house",
+      "verdict_written": "SIDE-H",
+      "why": "The package step failed so this is something ops can rerun themselves to hopefully have a successful Transcode the second time",
+      "state": "ok",
+      "note": ""
+    }
+  ]
+}

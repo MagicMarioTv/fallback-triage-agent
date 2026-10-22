@@ -1,0 +1,68 @@
+{
+  "source": "Fresh Row Labels page (claude.ai/artifact/Qu61KJ3ZkL4BVtw5ZHbmqA), db collection labels, read back 10/21/2026. Mario's labels as given, unedited.",
+  "labels": [
+    {
+      "route": "relay",
+      "row_id": "B01",
+      "updatedAt": "2026-10-22T00:40:53.982Z",
+      "verdict": "VOICE-R",
+      "why": "The partner said it’s missing the caption file or subtitles and it’s confirmed in the system and it’s six days from start date so this is a voice missing voice the urgency being low"
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "B02",
+      "updatedAt": "2026-10-22T00:42:06.814Z",
+      "verdict": "SIDE-T",
+      "why": "Operator has tried to rerun the job twice and continues to fail so a ticket is needed for engineering to investigate"
+    },
+    {
+      "route": "needs_human",
+      "row_id": "B03",
+      "updatedAt": "2026-10-22T00:44:31.660Z",
+      "verdict": "HUMAN-REQUEST",
+      "why": "As of right now, when it comes to requesting specific forced narrative or any components, we would reach out to somebody on the content team to see if they can fulfill this request"
+    },
+    {
+      "route": "relay",
+      "row_id": "B04",
+      "updatedAt": "2026-10-22T00:46:04.926Z",
+      "verdict": "SHAPE-R",
+      "why": "There seems to be a mismatch with the audio and video we would reach out to content team to re-ingest a corrected version of whichever one is wrong"
+    },
+    {
+      "route": "relay",
+      "row_id": "B05",
+      "updatedAt": "2026-10-22T00:47:26.665Z",
+      "verdict": "VOICE-RU",
+      "why": "There is no source file on record so we need to reach out to the content team to to ingest a source file and do it soon since it’s within three days so The urgency is high"
+    },
+    {
+      "route": "in_house",
+      "row_id": "B06",
+      "updatedAt": "2026-10-22T00:50:06.897Z",
+      "verdict": "unsure",
+      "why": "This asset is still under the 24 hour stall processing window rule. It’s been processing for 15 hours so ops would monitor this asset. There is no verdict for monitoring and in-house so I labeled it unsure"
+    },
+    {
+      "route": "relay",
+      "row_id": "B07",
+      "updatedAt": "2026-10-22T00:51:16.362Z",
+      "verdict": "VOICE-R",
+      "why": "The schedule tags are still pending, so we will reach out to the content team to see if they can provide an ETA as to when the schedule tags will be scheduled"
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "B08",
+      "updatedAt": "2026-10-22T00:52:31.429Z",
+      "verdict": "CLOCK-T",
+      "why": "The asset missed its start date, so a ticket will be made to Desk support to investigate us to what happened in Transcode for it not to make its start date"
+    },
+    {
+      "route": "in_house",
+      "row_id": "B09",
+      "updatedAt": "2026-10-22T00:53:26.459Z",
+      "verdict": "SIDE-H",
+      "why": "The package step failed so this is something ops can rerun themselves to hopefully have a successful Transcode the second time"
+    }
+  ]
+}
