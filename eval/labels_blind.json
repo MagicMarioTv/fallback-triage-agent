@@ -1,6 +1,6 @@
 {
   "source": "labels_blind_export_2026-10-21.json",
-  "decisions": null,
+  "decisions": "label_decisions_blind_2026-10-21.json",
   "labels": [
     {
       "row_id": "B01",
@@ -55,12 +55,17 @@
     {
       "row_id": "B06",
       "route": "in_house",
-      "verdict": null,
+      "verdict": "SPIN-W",
       "route_written": "in_house",
-      "verdict_written": "unsure",
+      "verdict_written": "SPIN-W",
       "why": "This asset is still under the 24 hour stall processing window rule. It\u2019s been processing for 15 hours so ops would monitor this asset. There is no verdict for monitoring and in-house so I labeled it unsure",
-      "state": "unsure",
-      "note": "This asset is still under the 24 hour stall processing window rule. It\u2019s been processing for 15 hours so ops would monitor this asset. There is no verdict for monitoring and in-house so I labeled it unsure"
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "in_house",
+        "verdict": "unsure"
+      },
+      "decision": "His Why already said it: 15 hours of processing is inside the 24 hour wait, so the ops team watches it. He marked it unsure because he did not find a monitoring verdict; SPIN-W is that verdict, listed on the page as 'Long Spin, still inside the wait'."
     },
     {
       "row_id": "B07",

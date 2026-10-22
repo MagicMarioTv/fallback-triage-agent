@@ -1,0 +1,7 @@
+{
+  "note": "One label Mario settled on 10/21, after reading his held out labels back and before the agent ran on these rows. Its label as first given (unsure) is in labels_blind_export_2026-10-21.json, unedited.",
+  "decisions": [
+    {"row_id": "B06", "route": "in_house", "verdict": "SPIN-W",
+     "reason": "His Why already said it: 15 hours of processing is inside the 24 hour wait, so the ops team watches it. He marked it unsure because he did not find a monitoring verdict; SPIN-W is that verdict, listed on the page as 'Long Spin, still inside the wait'."}
+  ]
+}
