@@ -1,0 +1,126 @@
+{
+  "source": "Invented fallback rows, held out set 2: written 10/22/2026 from the brief and rule table v2.3, to be labeled before the agent sees them. Nothing here is copied from a real tracker.",
+  "as_of": "2026-10-19T14:00:00Z",
+  "rows": [
+    {
+      "row_id": "C01",
+      "asset_id": "AS-32410",
+      "title": "The Lantern Orchard S2E4",
+      "series_id": "SR-319",
+      "partner": "Birch",
+      "status": "Failed",
+      "status_code": "E-5102",
+      "start_date": "2026-10-22",
+      "notes": "[partner] Rejected: the north audio track is missing.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "C02",
+      "asset_id": "AS-32424",
+      "title": "Saltmarsh Diaries",
+      "series_id": "SR-320",
+      "partner": "Elm",
+      "status": "Failed",
+      "status_code": "E-3105",
+      "start_date": "2026-10-23",
+      "notes": "[partner] No source file found for this asset.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "C03",
+      "asset_id": "AS-32437",
+      "title": "Windmere Crossing S1E2",
+      "series_id": "SR-321",
+      "partner": "Dune",
+      "status": "Failed",
+      "status_code": "SW-PKG-01",
+      "start_date": "2026-10-29",
+      "notes": "[ops] Reran package once; it failed again.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "C04",
+      "asset_id": "AS-32443",
+      "title": "Northbound Kitchen S3E7",
+      "series_id": "SR-322",
+      "partner": "Aster",
+      "status": "Processing",
+      "status_code": "P-100",
+      "start_date": "2026-10-27",
+      "notes": "[partner] In progress.",
+      "region": "EAST"
+    },
+    {
+      "row_id": "C05",
+      "asset_id": "AS-32456",
+      "title": "Tidewater Signals S1E1",
+      "series_id": "SR-323",
+      "partner": "Cedar",
+      "status": "Failed",
+      "status_code": "E-4401",
+      "start_date": "2026-10-15",
+      "notes": "[partner] Request window has passed.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "C06",
+      "asset_id": "AS-32462",
+      "title": "Ironbridge Fields S2E9",
+      "series_id": "SR-324",
+      "partner": "Birch",
+      "status": "Processing",
+      "status_code": "E-6001",
+      "start_date": "2026-10-30",
+      "notes": "[partner] Schedule tags still pending.",
+      "region": "EAST"
+    },
+    {
+      "row_id": "C07",
+      "asset_id": "AS-32478",
+      "title": "Fernhill Market S1E5",
+      "series_id": "SR-325",
+      "partner": "Elm",
+      "status": "Failed",
+      "status_code": "E-2320",
+      "start_date": "2026-10-28",
+      "notes": "[partner] We sent the subtitle file for the wrong cut; it runs longer than the program.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "C08",
+      "asset_id": "AS-32481",
+      "title": "Quarry Road S4E2",
+      "series_id": "SR-326",
+      "partner": "Cedar",
+      "status": "Failed",
+      "status_code": "E-1204",
+      "start_date": "2026-10-31",
+      "notes": "[partner] Processing error.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "C09",
+      "asset_id": "AS-32495",
+      "title": "Lowland Ferry S1E8",
+      "series_id": "SR-327",
+      "partner": "Dune",
+      "status": "Failed",
+      "status_code": "LG-ERR-11",
+      "start_date": "2026-11-02",
+      "notes": "[partner] Handoff error.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "C10",
+      "asset_id": "AS-32503",
+      "title": "Bramble Point S2E3",
+      "series_id": "SR-328",
+      "partner": "Aster",
+      "status": "Failed",
+      "status_code": "E-3101",
+      "start_date": "2026-10-21",
+      "notes": "[partner] Media selection failed.",
+      "region": "HOME"
+    }
+  ]
+}

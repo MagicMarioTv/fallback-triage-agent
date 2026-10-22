@@ -1901,6 +1901,489 @@
           "detail": "SW-PKG-01: package step failed"
         }
       ]
+    },
+    "AS-32410": {
+      "asset_id": "AS-32410",
+      "title": "The Lantern Orchard S2E4",
+      "series_id": "SR-319",
+      "partner": "Birch",
+      "region": "NORTH",
+      "start_date": "2026-10-22",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:north"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T06:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T12:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T14:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T20:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T03:00:00Z",
+          "step": "deliver",
+          "event": "rejected",
+          "detail": "E-5102: audio:north missing"
+        }
+      ]
+    },
+    "AS-32424": {
+      "asset_id": "AS-32424",
+      "title": "Saltmarsh Diaries",
+      "series_id": "SR-320",
+      "partner": "Elm",
+      "region": "HOME",
+      "start_date": "2026-10-23",
+      "workflow": "main",
+      "source": {
+        "on_record": false,
+        "note": "No source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": []
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-19T08:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T08:05:00Z",
+          "step": "source select",
+          "event": "failed",
+          "detail": "E-3105: no source found for the asset"
+        }
+      ]
+    },
+    "AS-32437": {
+      "asset_id": "AS-32437",
+      "title": "Windmere Crossing S1E2",
+      "series_id": "SR-321",
+      "partner": "Dune",
+      "region": "HOME",
+      "start_date": "2026-10-29",
+      "workflow": "side",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T10:00:00Z",
+          "step": "fetch",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T13:00:00Z",
+          "step": "package",
+          "event": "failed",
+          "detail": "SW-PKG-01: package step failed"
+        },
+        {
+          "at": "2026-10-19T08:00:00Z",
+          "step": "package",
+          "event": "rerun",
+          "detail": "by ops"
+        },
+        {
+          "at": "2026-10-19T08:30:00Z",
+          "step": "package",
+          "event": "failed",
+          "detail": "SW-PKG-01: package step failed"
+        }
+      ]
+    },
+    "AS-32443": {
+      "asset_id": "AS-32443",
+      "title": "Northbound Kitchen S3E7",
+      "series_id": "SR-322",
+      "partner": "Aster",
+      "region": "EAST",
+      "start_date": "2026-10-27",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T06:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T08:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        }
+      ]
+    },
+    "AS-32456": {
+      "asset_id": "AS-32456",
+      "title": "Tidewater Signals S1E1",
+      "series_id": "SR-323",
+      "partner": "Cedar",
+      "region": "NORTH",
+      "start_date": "2026-10-15",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ]
+      },
+      "delivered": true,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-14T09:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-14T18:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-15T01:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-15T03:00:00Z",
+          "step": "deliver",
+          "event": "confirmed",
+          "detail": "partner confirmed receipt"
+        },
+        {
+          "at": "2026-10-18T07:00:00Z",
+          "step": "request",
+          "event": "failed",
+          "detail": "E-4401: request window has passed (retry)"
+        }
+      ]
+    },
+    "AS-32462": {
+      "asset_id": "AS-32462",
+      "title": "Ironbridge Fields S2E9",
+      "series_id": "SR-324",
+      "partner": "Birch",
+      "region": "EAST",
+      "start_date": "2026-10-30",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "pending",
+      "history": [
+        {
+          "at": "2026-10-17T09:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T15:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T18:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T08:00:00Z",
+          "step": "publish",
+          "event": "held",
+          "detail": "E-6001: schedule tags pending"
+        }
+      ]
+    },
+    "AS-32478": {
+      "asset_id": "AS-32478",
+      "title": "Fernhill Market S1E5",
+      "series_id": "SR-325",
+      "partner": "Elm",
+      "region": "HOME",
+      "start_date": "2026-10-28",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T09:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T15:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T16:00:00Z",
+          "step": "package",
+          "event": "failed",
+          "detail": "E-2320: subtitle timing runs past the end of the program"
+        }
+      ]
+    },
+    "AS-32481": {
+      "asset_id": "AS-32481",
+      "title": "Quarry Road S4E2",
+      "series_id": "SR-326",
+      "partner": "Cedar",
+      "region": "NORTH",
+      "start_date": "2026-10-31",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T11:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T19:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T21:00:00Z",
+          "step": "package",
+          "event": "failed",
+          "detail": "E-1204: packaging step failed"
+        }
+      ]
+    },
+    "AS-32495": {
+      "asset_id": "AS-32495",
+      "title": "Lowland Ferry S1E8",
+      "series_id": "SR-327",
+      "partner": "Dune",
+      "region": "HOME",
+      "start_date": "2026-11-02",
+      "workflow": "legacy",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T20:00:00Z",
+          "step": "job",
+          "event": "started",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T23:00:00Z",
+          "step": "handoff",
+          "event": "failed",
+          "detail": "LG-ERR-11"
+        }
+      ]
+    },
+    "AS-32503": {
+      "asset_id": "AS-32503",
+      "title": "Bramble Point S2E3",
+      "series_id": "SR-328",
+      "partner": "Aster",
+      "region": "HOME",
+      "start_date": "2026-10-21",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record, last checked 2026-10-12."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": []
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-19T06:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T06:10:00Z",
+          "step": "source select",
+          "event": "failed",
+          "detail": "E-3101: selection rule returned no match"
+        }
+      ]
     }
   }
 }
