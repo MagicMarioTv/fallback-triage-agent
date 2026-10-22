@@ -1,0 +1,133 @@
+{
+ "run": "2026-10-22_v1.4_partial_4",
+ "when_utc": "2026-10-22T18:32:34Z",
+ "agent_version": "v1.4",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 2,
+  "route_correct": 2,
+  "verdict_correct": 1,
+  "baseline_always_desk_ticket": 1,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "desk_ticket": 1,
+   "relay": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "desk_ticket -> desk_ticket": 1,
+   "relay -> relay": 1
+  },
+  "tokens_in": 29102,
+  "tokens_out": 1084,
+  "cost_usd": 0.003452,
+  "cost_per_row_usd": 0.001726,
+  "cost_arithmetic": "29,102 input x $0.1/M + 1,084 output x $0.5/M = $0.0035 for 2 rows, $0.00173 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 7.9
+ },
+ "rows": [
+  {
+   "row_id": "R24",
+   "label_route": "desk_ticket",
+   "label_verdict": "GHOST-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": false,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "source select",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-3101 is in the SOP: 'Source selection failed', failure true; SOP says a source on record means Desk ticket",
+    "catalog: source on record (one file, last checked 2026-10-15), so the source exists but the workflow could not pick it",
+    "history: one failure at source select at 2026-10-18T23:00Z (15h before as of), detail 'selection rule returned no match'; delivered false",
+    "workflow main, region HOME, start date 2026-11-01 is 13 days away, so not urgent",
+    "tracks expected and present all match, none missing"
+   ],
+   "message": "AS-31107 (Thimble Island, partner Birch, series SR-180, region HOME) fails with E-3101 Source selection failed at the source select step: 'selection rule returned no match'. The catalog shows one source file on record, last checked 2026-10-15, so the source exists but the workflow cannot pick it. Start date 2026-11-01 (13 days). Please investigate the selection rule for this asset.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14487,
+   "tokens_out": 563,
+   "cost_usd": 0.00173,
+   "latency_s": 7.3,
+   "execution_id": "1394",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R29",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "SHAPE-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "Status code E-2301 in SOP: \"Container format not accepted\", failure true; SOP says relay for a corrected file when the partner or support desk names the file itself as wrong",
+    "Notes: \"[partner] File rejected: format not accepted.\" - partner names a format problem with the file itself",
+    "History: transcode failed at 9 hours before as of with E-2301 \"container not accepted\"; delivered false",
+    "Catalog: source on record (one source file), workflow main, region EAST, tracks expected and present match, none missing",
+    "Start date 2026-10-26 is 7 days away, so not urgent"
+   ],
+   "message": "Partner Elm rejected the file for Ember Lane S1E6 (AS-31033): container format not accepted (E-2301). Please obtain a corrected file in an accepted container format from the source for the 2026-10-26 start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14615,
+   "tokens_out": 521,
+   "cost_usd": 0.001722,
+   "latency_s": 8.5,
+   "execution_id": "1402",
+   "execution_status": "success"
+  }
+ ]
+}

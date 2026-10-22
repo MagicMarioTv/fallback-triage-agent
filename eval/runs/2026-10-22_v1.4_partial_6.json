@@ -1,0 +1,129 @@
+{
+ "run": "2026-10-22_v1.4_partial_6",
+ "when_utc": "2026-10-22T18:33:08Z",
+ "agent_version": "v1.4",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 2,
+  "route_correct": 1,
+  "verdict_correct": 0,
+  "baseline_always_desk_ticket": 1,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "desk_ticket": 1,
+   "relay": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 1,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "desk_ticket -> desk_ticket": 1,
+   "relay -> None": 1
+  },
+  "tokens_in": 29099,
+  "tokens_out": 1575,
+  "cost_usd": 0.003697,
+  "cost_per_row_usd": 0.001849,
+  "cost_arithmetic": "29,099 input x $0.1/M + 1,575 output x $0.5/M = $0.0037 for 2 rows, $0.00185 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 8.2
+ },
+ "rows": [
+  {
+   "row_id": "R24",
+   "label_route": "desk_ticket",
+   "label_verdict": "GHOST-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": false,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "source select",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-3101 found in SOP: 'Source selection failed', failure true; SOP says source on record -> Desk ticket",
+    "catalog: source on record, one file, last checked 2026-10-15 (checked, so not an unchecked-source case but a source the workflow could not pick)",
+    "catalog: workflow main, region HOME, tracks complete (no missing voice), start date 2026-11-01 is 13 days away",
+    "history: failed once at source select 15 hours before as of, detail 'E-3101: selection rule returned no match', delivered false",
+    "failures at last-failing step: 1, below the side-workflow threshold (not applicable, main workflow)"
+   ],
+   "message": "Asset AS-31107 (Thimble Island, partner Birch, series SR-180, region HOME, start 2026-11-01, 13 days out) failed at source select with E-3101 'selection rule returned no match'. The catalog shows one source file on record, last checked 2026-10-15, and all expected tracks present. Please investigate why the workflow could not select the source.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14487,
+   "tokens_out": 590,
+   "cost_usd": 0.001744,
+   "latency_s": 7.2,
+   "execution_id": "1424",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R29",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": null,
+   "verdict": null,
+   "status": null,
+   "confidence": null,
+   "route_ok": false,
+   "verdict_ok": false,
+   "ok": false,
+   "problems": [
+    "the reply is not valid JSON: Unexpected non-whitespace character after JSON at position 1131 (line 3 column 1)"
+   ],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [],
+   "message": "",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14612,
+   "tokens_out": 985,
+   "cost_usd": 0.001954,
+   "latency_s": 9.2,
+   "execution_id": "1432",
+   "execution_status": "success"
+  }
+ ]
+}

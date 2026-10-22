@@ -1,0 +1,84 @@
+{
+ "run": "2026-10-22_v1.4.1_partial",
+ "when_utc": "2026-10-22T18:34:32Z",
+ "agent_version": "v1.4.1",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 1,
+  "route_correct": 1,
+  "verdict_correct": 1,
+  "baseline_always_desk_ticket": 0,
+  "baseline_always_needs_human": 1,
+  "label_routes": {
+   "needs_human": 1
+  },
+  "needs_human": {
+   "labeled": 1,
+   "proposed": 1,
+   "both": 1
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "needs_human -> needs_human": 1
+  },
+  "tokens_in": 13994,
+  "tokens_out": 516,
+  "cost_usd": 0.001657,
+  "cost_per_row_usd": 0.001657,
+  "cost_arithmetic": "13,994 input x $0.1/M + 516 output x $0.5/M = $0.0017 for 1 rows, $0.00166 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 2.0,
+  "mean_latency_s": 9.1
+ },
+ "rows": [
+  {
+   "row_id": "R21",
+   "label_route": "needs_human",
+   "label_verdict": "HUMAN-TEST",
+   "route": "needs_human",
+   "verdict": "HUMAN-TEST",
+   "status": "Needs a human",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": null,
+   "evidence": [
+    "notes: '[ops] Practice row for the new hire walkthrough. Ignore.'",
+    "title: 'TEST TITLE DO NOT USE', partner: 'Test partner', series_id: 'SR-000'",
+    "FTA_get_asset AS-00001: 404, no catalog record",
+    "FTA_lookup_status_code E-1101: found, failure, 'Transcode job failed', SOP says desk ticket (not applied, because the row is a test)"
+   ],
+   "message": "Practice row for the new hire walkthrough, with a test title, a test partner and no catalog record for AS-00001. Not a real failure, so no ticket or escalation is proposed. A person should take it out of the fallback bucket.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "FTA": 2
+   },
+   "llm_calls": 2,
+   "tokens_in": 13994,
+   "tokens_out": 516,
+   "cost_usd": 0.001657,
+   "latency_s": 9.1,
+   "execution_id": "1454",
+   "execution_status": "success"
+  }
+ ]
+}

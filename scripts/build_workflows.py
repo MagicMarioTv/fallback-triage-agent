@@ -31,7 +31,8 @@ BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
 MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
-AGENT_VERSION = "v1.4"  # v1.3 with the side workflow's failures counted in code (Mario, 10/22/2026)
+AGENT_VERSION = "v1.4.1"  # v1.3 with the side workflow's failures counted in code (Mario, 10/22/2026);
+# .1: Get History without retries, which re-asked on a 404 (Mario, 10/22/2026)
 MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
 MAX_ITERATIONS = 10
 
@@ -507,7 +508,9 @@ def build_agent(rules):
                 {"name": "asset_id", "value": "={{ $json.row.asset_id }}"}]},
             # A 404 (an asset the catalog does not know) comes back as a body, and the count says unknown.
             "options": {"response": {"response": {"neverError": True}}},
-        }, retryOnFail=True, maxTries=3, waitBetweenTries=1000, onError="continueRegularOutput"),
+        # No retries: with them on, n8n 2.35.7 asked again on a 404 despite neverError (R21, 10/22).
+        # A failed read leaves the count unknown, which the agent and Check Proposal both handle.
+        }, onError="continueRegularOutput"),
         node("Count Failures", "n8n-nodes-base.code", 2, [880, 0], {"jsCode": COUNT_FAILURES_JS}),
         node("Triage Agent", "@n8n/n8n-nodes-langchain.agent", 2, [1100, -20],
              {"promptType": "define", "text": USER_PROMPT,
