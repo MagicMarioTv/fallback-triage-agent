@@ -108,6 +108,10 @@ def score_row(row, label, result, exec_info, model, latency):
         "ok": (result or {}).get("ok", False),
         "problems": (result or {}).get("problems", ["no proposal came back"]),
         "guard": (result or {}).get("guard"),
+        # From v1.4: what Check Proposal changed by rule (a SIDE-H at the failure threshold),
+        # and the failure count it worked from. Absent before v1.4.
+        "corrections": (result or {}).get("corrections", []),
+        "failures": (result or {}).get("failures"),
         "evidence": p.get("evidence", []),
         "message": p.get("message", ""),
         "tools_called": [t["tool"] for t in (result or {}).get("tools_called", [])],
@@ -147,6 +151,7 @@ def summarize(scored, model):
                                       and s["route"] != s["label_route"]),
         },
         "proposals_with_problems": sum(1 for s in scored if not s["ok"]),
+        "corrected_in_code": [s["row_id"] for s in scored if s["corrections"]],
         "route_confusion": dict(Counter(f"{s['label_route']} -> {s['route']}" for s in scored).most_common()),
         "tokens_in": tokens_in, "tokens_out": tokens_out,
         "cost_usd": round(cost, 6),
@@ -203,7 +208,8 @@ def main():
         print(f"{mark} {s['row_id']}: label {s['label_route']}/{s['label_verdict']} | agent {s['route']}/{s['verdict']} "
               f"({s['confidence']}) | {len(s['tools_called'])} tools, {s['llm_calls']} calls, "
               f"{s['tokens_in']}+{s['tokens_out']} tok, {s['latency_s']}s"
-              + (f" | problems: {s['problems']}" if s["problems"] else ""))
+              + (f" | problems: {s['problems']}" if s["problems"] else "")
+              + (f" | corrected: {s['corrections']}" if s["corrections"] else ""))
 
     model = model or "claude-haiku-5-5"
     summary = summarize(scored, model)
@@ -230,6 +236,7 @@ def main():
     print(f"Needs a human: labeled {nh['labeled']}, proposed {nh['proposed']}, both {nh['both']}")
     print(f"Costly errors: {sm['errors_by_cost']}")
     print(f"Proposals with problems: {sm['proposals_with_problems']}")
+    print(f"Corrected in code: {sm['corrected_in_code'] or 'none'}")
     print(f"Cost: {sm['cost_arithmetic']}")
     print(f"Mean per row: {sm['mean_tool_calls']} tool calls, {sm['mean_llm_calls']} model calls, {sm['mean_latency_s']}s")
     print(f"Saved {out.relative_to(ROOT)}")

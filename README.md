@@ -95,16 +95,18 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
   -d '{"row": {...one row from data/rows.json...}, "as_of": "2026-10-19T14:00:00Z"}'
 ```
 
-## How it works (v1.3)
+## How it works (v1.4)
 
 | Node | What it does | Why |
 |---|---|---|
 | Row Intake | Webhook, `POST /webhook/fta-triage`, behind a Header Auth credential | A public webhook that calls a model is a bill anyone can run up |
 | Check Row | Checks the row has all ten fields as strings, and works out the days until the start date from the as of time | The rules hinge on that number (3 days), and date arithmetic is deterministic, so code does it, not the model |
 | Row Valid? | Sends a bad row to Reject Row, a `400` with every problem listed | A malformed row is a caller's mistake, not something to spend tokens on |
+| Get History | `GET` the asset's history from the lookups API, straight rather than through MCP, with three tries; a `404` comes back as data (since v1.4) | The workflow's own check needs the history whatever the agent decides to look up |
+| Count Failures | Counts the failures at the step that failed last, and puts that number in the agent's message (since v1.4) | The side workflow's threshold (3 failures) is a count, and on B02 the model had the count right and still answered In-house. Code counts, the same reason Check Row does the dates |
 | Triage Agent | n8n AI Agent, Claude Haiku 5.5 through the Anthropic Chat Model node, at most 10 iterations. The rule table is its system prompt, rendered from `rules/triage_rules.json` | One source of truth: the prompt cannot drift from the table the labels were settled against |
 | FTA (MCP Client Tool) | Connects to the tools over MCP with the Bearer token and hands the agent five of them: `lookup_status_code`, `get_asset`, `get_asset_history`, `get_schedule_tags`, `get_region_contacts` (since v1.3; up to v1.2 these were five HTTP Request tools of its own) | The agent takes the same path as any outside client, so the score measures the MCP path and the security write up covers a path in use. n8n names the tools `FTA_lookup_status_code` and so on, so the prompt uses those names and Check Proposal records the plain ones |
-| Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely |
+| Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human. Since v1.4, a `SIDE-H` proposed at 3 failures or more is changed to `SIDE-T` and the change recorded in `corrections` | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely. The side workflow rule is a threshold on a count, so code enforces it; the agent's message is left as written, so the approver sees both |
 | Send Proposal | Returns the proposal, the problems found, the tools called and the execution ID | The scorer reads the execution by its ID for the token counts |
 
 **The tools over MCP** (`n8n/mcp_tools.json`): n8n's MCP Server Trigger at `/mcp/fta-tools`, behind a Bearer Auth credential, the Project 2 pattern. Six HTTP Request tools sit behind it, one per lookup in `docs/TOOLS.md`, each a `GET` to the lookups API that hands back a `400` or `404` as data rather than an error, with three tries. Tool 1, `get_triage_rules`, is for outside clients: they have no rule table in a prompt.

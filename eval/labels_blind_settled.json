@@ -1,0 +1,119 @@
+{
+  "source": "labels_blind_export_2026-10-21.json",
+  "decisions": [
+    "label_decisions_blind_2026-10-21.json",
+    "label_decisions_blind_2026-10-22.json"
+  ],
+  "labels": [
+    {
+      "row_id": "B01",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "The partner said it\u2019s missing the caption file or subtitles and it\u2019s confirmed in the system and it\u2019s six days from start date so this is a voice missing voice the urgency being low",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B02",
+      "route": "desk_ticket",
+      "verdict": "SIDE-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SIDE-T",
+      "why": "Operator has tried to rerun the job twice and continues to fail so a ticket is needed for engineering to investigate",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B03",
+      "route": "needs_human",
+      "verdict": "HUMAN-REQUEST",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-REQUEST",
+      "why": "As of right now, when it comes to requesting specific forced narrative or any components, we would reach out to somebody on the content team to see if they can fulfill this request",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B04",
+      "route": "desk_ticket",
+      "verdict": "SHAPE-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHAPE-T",
+      "why": "There seems to be a mismatch with the audio and video we would reach out to content team to re-ingest a corrected version of whichever one is wrong",
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "relay",
+        "verdict": "SHAPE-R"
+      },
+      "decision": "His answer, 10/22: 'B04 mismatch is not a naming file problem.' The partner reported an audio and video mismatch without saying the file is wrong, so it could be the file or the processing: SHAPE-T, as the row was written to test. First labeled Relay SHAPE-R."
+    },
+    {
+      "row_id": "B05",
+      "route": "relay",
+      "verdict": "GHOST-RU",
+      "route_written": "relay",
+      "verdict_written": "GHOST-RU",
+      "why": "There is no source file on record so we need to reach out to the content team to to ingest a source file and do it soon since it\u2019s within three days so The urgency is high",
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "relay",
+        "verdict": "VOICE-RU"
+      },
+      "decision": "His answer, 10/22: 'GHOST-RU should be reserved for assets that have a start date within 3 days.' B05 has no source on record and 2 days to its start date. GHOST-RU is new in rule table v2.3 (rules/rule_decisions_2026-10-22.json). First labeled Relay VOICE-RU; the row was written as GHOST-R under v2.2, which had no urgent Ghost code."
+    },
+    {
+      "row_id": "B06",
+      "route": "in_house",
+      "verdict": "SPIN-W",
+      "route_written": "in_house",
+      "verdict_written": "SPIN-W",
+      "why": "This asset is still under the 24 hour stall processing window rule. It\u2019s been processing for 15 hours so ops would monitor this asset. There is no verdict for monitoring and in-house so I labeled it unsure",
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "in_house",
+        "verdict": "unsure"
+      },
+      "decision": "His Why already said it: 15 hours of processing is inside the 24 hour wait, so the ops team watches it. He marked it unsure because he did not find a monitoring verdict; SPIN-W is that verdict, listed on the page as 'Long Spin, still inside the wait'."
+    },
+    {
+      "row_id": "B07",
+      "route": "needs_human",
+      "verdict": "HUMAN-UNCLEAR",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-UNCLEAR",
+      "why": "The schedule tags are still pending, so we will reach out to the content team to see if they can provide an ETA as to when the schedule tags will be scheduled",
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "relay",
+        "verdict": "VOICE-R"
+      },
+      "decision": "His answer, 10/22: 'yes not playlist owner makes the row unclear.' Schedule tags pending outside HOME, and SOUTH has no playlist owner on record: HUMAN-UNCLEAR, as the row was written to test. First labeled Relay VOICE-R."
+    },
+    {
+      "row_id": "B08",
+      "route": "desk_ticket",
+      "verdict": "CLOCK-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "CLOCK-T",
+      "why": "The asset missed its start date, so a ticket will be made to Desk support to investigate us to what happened in Transcode for it not to make its start date",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "B09",
+      "route": "in_house",
+      "verdict": "SIDE-H",
+      "route_written": "in_house",
+      "verdict_written": "SIDE-H",
+      "why": "The package step failed so this is something ops can rerun themselves to hopefully have a successful Transcode the second time",
+      "state": "ok",
+      "note": ""
+    }
+  ]
+}

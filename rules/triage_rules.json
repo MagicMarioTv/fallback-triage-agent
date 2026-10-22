@@ -1,5 +1,5 @@
 {
-  "version": "v2.2, 2026-10-17: a file problem the partner names decides the row even under a generic crash, and the status follows from the verdict, on Mario's word (rules/rule_decisions_2026-10-17.json)",
+  "version": "v2.3, 2026-10-22: GHOST-RU for a Ghost Source with 3 days or fewer to its start date, and the side workflow's failures counted in code, on Mario's word (rules/rule_decisions_2026-10-22.json)",
   "source": "Invented. Distilled from a brief written from memory; no real system, team, partner or field names. The thresholds and verdicts were settled against 30 hand labels on 10/15; wherever a label and the first draft disagreed, the label won.",
   "routes": [
     {
@@ -64,7 +64,9 @@
     {"verdict": "GHOST-T", "kind": "ghost_source", "status": "Ticketed", "route": "desk_ticket",
      "when": "The catalog has a source record, checked or not, but the workflow could not pick it."},
     {"verdict": "GHOST-R", "kind": "ghost_source", "status": "Relayed", "route": "relay",
-     "when": "The catalog has no source. Relay to the content team: a comment, plus a direct message when 3 days or fewer remain."},
+     "when": "The catalog has no source, and the start date is 4 or more days away. A comment to the content team asking for a source."},
+    {"verdict": "GHOST-RU", "kind": "ghost_source", "status": "Relayed, urgent", "route": "relay",
+     "when": "The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the content team."},
     {"verdict": "CLOCK-H", "kind": "late_clock", "status": "In review", "route": "in_house",
      "when": "A date error, but the history shows a confirmed delivery, so the status is behind. The ops team refreshes it and tickets only if it stays wrong; a person decides whether it is Fixed."},
     {"verdict": "CLOCK-T", "kind": "late_clock", "status": "Ticketed", "route": "desk_ticket",
@@ -142,9 +144,9 @@
       "hints": "The notes say no source or master was found, or that selecting the media failed.",
       "check": "The catalog: does a source exist for this asset at all?",
       "wait": "No set wait. The start date decides how loud a Relay is.",
-      "then": "A source record in the catalog, checked or not, that the workflow could not pick: Desk ticket. No source on record: Relay to the content team, a comment with 4 or more days left, a comment plus a direct message with 3 or fewer.",
+      "then": "A source record in the catalog, checked or not, that the workflow could not pick: Desk ticket. No source on record: Relay to the content team, GHOST-R (a comment) with 4 or more days left, GHOST-RU (a comment plus a direct message) with 3 or fewer.",
       "needs_human_when": "Not on its own. A source record nobody has checked is ticketed.",
-      "verdicts": ["GHOST-T", "GHOST-R"],
+      "verdicts": ["GHOST-T", "GHOST-R", "GHOST-RU"],
       "how_common": "Sometimes"
     },
     {
@@ -202,6 +204,7 @@
     "Before routing a row out, check whether it is one the ops team handles In-house.",
     "Place the row by what it shows (the status, the status code, the notes, the dates, the lookups), never by a guess at the cause.",
     "When the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.",
+    "The message gives the failures at the step that failed last, counted from the history by the workflow. Use that number for the side workflow's failure threshold: at that many failures or more the verdict is SIDE-T, and the workflow turns a SIDE-H into SIDE-T if it is proposed anyway.",
     "When unsure, propose Needs a human and say what was seen, rather than guess.",
     "Every proposal carries its evidence: which fields and which lookups it rests on."
   ],

@@ -7,7 +7,8 @@
         # of {"row_id", "route", "verdict", "why"}
     python scripts/read_labels.py <export.json> <out.json> --decisions <decisions.json>
         # the same, with the labeler's later decisions applied; each changed row
-        # keeps what was first given, and the reason, in the output
+        # keeps what was first given, and the reason, in the output. --decisions can
+        # be given more than once; the files apply in order, so a later one wins.
 
 Each row has a route (which team acts), a verdict (the answer from the rule
 table, such as SHAPE-T) and a why (one clause on what decided it). The checker
@@ -113,7 +114,8 @@ def apply_decisions(raw, path):
     for r in raw:
         d = decisions.pop(r["row_id"], None)
         if d:
-            r["as_given"] = {"route": r["route"], "verdict": r["verdict"]}
+            # A row a later file changes again keeps the label it was first given.
+            r.setdefault("as_given", {"route": r["route"], "verdict": r["verdict"]})
             r["route"], r["verdict"], r["decision"] = d["route"], d["verdict"], d["reason"]
     if decisions:
         sys.exit(f"Decisions name rows that are not in the labels: {sorted(decisions)}")
@@ -122,23 +124,26 @@ def apply_decisions(raw, path):
 
 def main():
     args = sys.argv[1:]
-    decisions = None
-    if "--decisions" in args:
+    decisions = []
+    while "--decisions" in args:
         i = args.index("--decisions")
-        decisions = Path(args[i + 1])
+        decisions.append(Path(args[i + 1]))
         del args[i:i + 2]
     source = Path(args[0]) if len(args) > 0 else ROOT / "eval" / "labeling_sheet.md"
     out = Path(args[1]) if len(args) > 1 else ROOT / "eval" / "labels.json"
     rules = json.loads((ROOT / "rules" / "triage_rules.json").read_text(encoding="utf-8"))
 
     raw = read_export(source) if source.suffix == ".json" else read_sheet(source)
-    if decisions:
-        raw = apply_decisions(raw, decisions)
+    for d in decisions:
+        raw = apply_decisions(raw, d)
     labels, route_name = check(raw, rules)
     for l, r in zip(labels, raw):
         if "decision" in r:
             l["as_given"], l["decision"] = r["as_given"], r["decision"]
-    out.write_text(json.dumps({"source": source.name, "decisions": decisions.name if decisions else None,
+    # One file is recorded by name, as before; several as a list, in the order applied.
+    names = [d.name for d in decisions]
+    out.write_text(json.dumps({"source": source.name,
+                               "decisions": (names[0] if len(names) == 1 else names) if names else None,
                                "labels": labels}, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     states = Counter(l["state"] for l in labels)

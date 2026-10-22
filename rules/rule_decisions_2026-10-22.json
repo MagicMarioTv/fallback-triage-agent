@@ -1,0 +1,34 @@
+{
+  "note": "Rule changes Mario made on 10/22, after the held out run on B01 to B09 (eval/runs/2026-10-22_v1.3_blind.json, route 6 of 9 on his blind labels). Each reason is his answer. Rule table v2.2 is flagship commit 8e1ae98. Both changes follow misses on the nine held out rows, so a score on those rows after them is no longer a held out score.",
+  "decisions": [
+    {
+      "question": "B05: no source on record, 2 days to the start date. Rule table v2.2 had no urgent Ghost code (kept on 10/15); a Ghost relay only added a direct message. Does it want GHOST-RU, or is this row a Missing Voice?",
+      "answer": "GHOST-RU should be reserved for assets that have a start date within 3 days.",
+      "rows": ["B05"],
+      "changes": [
+        "rules/triage_rules.json, verdicts: GHOST-R is now 'The catalog has no source, and the start date is 4 or more days away. A comment to the content team asking for a source.' A new verdict, GHOST-RU (Relay, Relayed, urgent): 'The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the content team.' The same cut as VOICE-R and VOICE-RU, the urgent_max_days threshold of 3.",
+        "rules/triage_rules.json, the Ghost Source kind: its Then names GHOST-R and GHOST-RU, and its verdicts list GHOST-RU.",
+        "Reverses the 10/15 decision 5 ('No urgent Ghost code: stands'). No fitted row moves: the only GHOST-R row among the 30, R08, is 10 days out."
+      ],
+      "labels_changed": "B05, in eval/label_decisions_blind_2026-10-22.json"
+    },
+    {
+      "question": "B02: the agent counted 3 publish failures, quoted the rule (Desk ticket after 3), and still proposed In-house SIDE-H, calling it a judgment call. The rule table was not ambiguous. Fix it with a check in code, or one more prompt sentence?",
+      "answer": "The code check",
+      "rows": ["B02"],
+      "changes": [
+        "scripts/build_workflows.py, agent v1.4: before the agent, the workflow fetches the asset's history from the lookups API (Get History, straight to the API, not through MCP) and counts the failures at the step that failed last (Count Failures). The number goes into the agent's message.",
+        "Check Proposal: a SIDE-H proposed with that count at the side_repeat_failures threshold (3) or more is changed to SIDE-T, with its route and status, and the change is recorded in the output's corrections for the approver. The agent's message text is left as written.",
+        "rules/triage_rules.json, agent_rules: a rule saying the message carries that count, to use it for the side workflow threshold, and that the workflow turns a SIDE-H into SIDE-T at the threshold."
+      ],
+      "labels_changed": "none"
+    },
+    {
+      "question": "B04 and B07: on both, the agent gave the answer the row was written to test, against his blind label. Is the row or the rule table off?",
+      "answer": "B04: 'mismatch is not a naming file problem.' B07: 'yes not playlist owner makes the row unclear.'",
+      "rows": ["B04", "B07"],
+      "changes": [],
+      "labels_changed": "B04 and B07, in eval/label_decisions_blind_2026-10-22.json; the rule table already said what he answered"
+    }
+  ]
+}

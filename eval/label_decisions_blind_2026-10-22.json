@@ -1,0 +1,11 @@
+{
+  "note": "Three labels Mario changed on 10/22, AFTER the held out run (eval/runs/2026-10-22_v1.3_blind.json) and after the comparison with the rows' intent, so after he had seen the agent's answers. The held out score stays the one on his blind labels (eval/labels_blind.json, 6 of 9 on route); this file builds a settled key beside it (eval/labels_blind_settled.json). His labels as first given are in labels_blind_export_2026-10-21.json, unedited. Asked whether to change all three, he answered 'Yes'.",
+  "decisions": [
+    {"row_id": "B04", "route": "desk_ticket", "verdict": "SHAPE-T",
+     "reason": "His answer, 10/22: 'B04 mismatch is not a naming file problem.' The partner reported an audio and video mismatch without saying the file is wrong, so it could be the file or the processing: SHAPE-T, as the row was written to test. First labeled Relay SHAPE-R."},
+    {"row_id": "B05", "route": "relay", "verdict": "GHOST-RU",
+     "reason": "His answer, 10/22: 'GHOST-RU should be reserved for assets that have a start date within 3 days.' B05 has no source on record and 2 days to its start date. GHOST-RU is new in rule table v2.3 (rules/rule_decisions_2026-10-22.json). First labeled Relay VOICE-RU; the row was written as GHOST-R under v2.2, which had no urgent Ghost code."},
+    {"row_id": "B07", "route": "needs_human", "verdict": "HUMAN-UNCLEAR",
+     "reason": "His answer, 10/22: 'yes not playlist owner makes the row unclear.' Schedule tags pending outside HOME, and SOUTH has no playlist owner on record: HUMAN-UNCLEAR, as the row was written to test. First labeled Relay VOICE-R."}
+  ]
+}

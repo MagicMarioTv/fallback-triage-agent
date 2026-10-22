@@ -6,7 +6,8 @@ Writes:
   n8n/lookups_api.json    the mock systems the agent's tools call (catalog, history,
                           schedule tags, contacts, the SOP's status codes, the rule table)
   n8n/triage_agent.json   intake, the agent, and the check on its proposal; since v1.3 the
-                          agent reaches every lookup through the MCP endpoint below
+                          agent reaches every lookup through the MCP endpoint below, and
+                          since v1.4 the workflow counts the history's failures before it
   n8n/mcp_tools.json      the lookups served over MCP, behind a Bearer token
 
 Generated rather than hand-edited, the w7 lesson: hand-escaping JavaScript and a
@@ -30,7 +31,7 @@ BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
 MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
-AGENT_VERSION = "v1.3"  # v1.2 with every lookup made through the MCP endpoint (Mario, 10/21/2026)
+AGENT_VERSION = "v1.4"  # v1.3 with the side workflow's failures counted in code (Mario, 10/22/2026)
 MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
 MAX_ITERATIONS = 10
 
@@ -258,6 +259,7 @@ def system_prompt(rules):
 USER_PROMPT = """=Triage this fallback row.
 As of: {{ $json.as_of }} UTC
 Days until the start date: {{ $json.days_to_start }} (negative means it has passed)
+Failures at the step that failed last, counted from the history: {{ $json.failures_text }}
 
 Row:
 {{ JSON.stringify($json.row, null, 2) }}"""
@@ -293,16 +295,42 @@ const daysToStart = Math.round((Date.parse(row.start_date + 'T00:00:00Z') - asOf
 return [{ json: { valid: true, row, as_of: asOf.toISOString().replace('.000Z', 'Z'), days_to_start: daysToStart } }];
 """
 
+COUNT_FAILURES_JS = r"""// Counts the failures at the step that failed last, from the asset's history, so the
+// side workflow's failure threshold rests on a number worked out here, not by the model
+// (Mario, 10/22/2026). The input is the lookups API's get_asset_history answer.
+const intake = $('Check Row').first().json;
+const events = Array.isArray($json.events) ? $json.events : null;
+let failures = null;
+let failuresText = 'unknown: the history lookup gave no events';
+
+if (events) {
+  const failed = events.filter(e => e.event === 'failed');
+  if (failed.length === 0) {
+    failures = { step: null, count: 0 };
+    failuresText = 'none, no failure in the history';
+  } else {
+    const last = failed.reduce((a, b) => (Date.parse(b.at) > Date.parse(a.at) ? b : a));
+    failures = { step: last.step, count: failed.filter(e => e.step === last.step).length };
+    failuresText = `${failures.count} at the ${failures.step} step`;
+  }
+}
+
+return [{ json: { ...intake, failures, failures_text: failuresText } }];
+"""
+
 CHECK_PROPOSAL_JS = r"""// The agent's last message should be one JSON object. Parse it and check it against
 // the rule table. The status is not the agent's to write: it comes from the verdict here,
 // so the agent can never propose Fixed or a status that disagrees with its verdict.
 const VERDICTS = __VERDICTS__;
 const ROUTES = __ROUTES__;
 const ALLOWED_STATUSES = __STATUSES__;
+const SIDE_REPEAT = __SIDE_REPEAT__;
 
 const row = $('Check Row').first().json.row;
+const failures = $('Count Failures').first().json.failures;
 const reply = $json.output;
 const problems = [];
+const corrections = [];
 let proposal = null;
 let guard = null;
 
@@ -335,6 +363,16 @@ if (p) {
   if (!['low', 'medium', 'high'].includes(proposal.confidence)) problems.push('confidence is not low, medium or high');
   if (proposal.evidence.length === 0) problems.push('no evidence given');
 
+  // The side workflow's failure threshold, checked here (rule table v2.3). SIDE-H means
+  // fewer than SIDE_REPEAT failures at the failing step; at that many or more the table
+  // says SIDE-T, so the proposal is corrected and the correction is recorded for the approver.
+  if (proposal.verdict === 'SIDE-H' && failures && failures.count >= SIDE_REPEAT) {
+    const t = VERDICTS['SIDE-T'];
+    corrections.push(`SIDE-H proposed with ${failures.count} failures at the ${failures.step} step; `
+      + `the rule table says SIDE-T at ${SIDE_REPEAT} or more, so it was changed to SIDE-T`);
+    proposal = { ...proposal, verdict: 'SIDE-T', route: t.route, status: t.status };
+  }
+
   // A second lock. No verdict maps to Fixed (render.py fails the build if one does),
   // but if one ever did, the row goes to a person instead.
   if (v && !ALLOWED_STATUSES.includes(proposal.status)) {
@@ -360,6 +398,8 @@ return [{ json: {
   ok: problems.length === 0,
   problems,
   guard,
+  corrections,
+  failures,
   proposal,
   tools_called: toolsCalled,
   execution_id: $execution.id,
@@ -426,11 +466,15 @@ def build_agent(rules):
     verdicts = {v["verdict"]: {"route": v["route"], "status": v["status"]} for v in rules["verdicts"]}
     routes = [r["id"] for r in rules["routes"]]
     allowed = [s["name"] for s in rules["statuses"] if s["agent_may_propose"]]
+    for v in ("SIDE-H", "SIDE-T"):
+        if v not in verdicts:
+            sys.exit(f"Check Proposal names {v}, which the rule table no longer has")
     check_row = CHECK_ROW_JS.replace("__FIELDS__", json.dumps(ROW_FIELDS))
     check_proposal = (CHECK_PROPOSAL_JS
                       .replace("__VERDICTS__", json.dumps(verdicts, indent=2))
                       .replace("__ROUTES__", json.dumps(routes))
                       .replace("__STATUSES__", json.dumps(allowed))
+                      .replace("__SIDE_REPEAT__", str(int(rules["thresholds"]["side_repeat_failures"])))
                       .replace("__AGENT_VERSION__", AGENT_VERSION)
                       .replace("__MODEL__", MODEL)
                       .replace("__TOOL_PREFIX__", TOOL_PREFIX))
@@ -453,23 +497,35 @@ def build_agent(rules):
              {"respondWith": "json",
               "responseBody": "={{ JSON.stringify({ error: 'invalid row', problems: $json.problems }) }}",
               "options": {"responseCode": 400}}),
-        node("Triage Agent", "@n8n/n8n-nodes-langchain.agent", 2, [700, -20],
+        # Straight to the lookups API, not through MCP: this is the workflow reading the
+        # history for its own check, not one of the agent's lookups.
+        node("Get History", "n8n-nodes-base.httpRequest", 4.2, [660, 0], {
+            "url": f"{BASE_URL}/webhook/{LOOKUPS_PATH}",
+            "sendQuery": True,
+            "queryParameters": {"parameters": [
+                {"name": "tool", "value": "get_asset_history"},
+                {"name": "asset_id", "value": "={{ $json.row.asset_id }}"}]},
+            # A 404 (an asset the catalog does not know) comes back as a body, and the count says unknown.
+            "options": {"response": {"response": {"neverError": True}}},
+        }, retryOnFail=True, maxTries=3, waitBetweenTries=1000, onError="continueRegularOutput"),
+        node("Count Failures", "n8n-nodes-base.code", 2, [880, 0], {"jsCode": COUNT_FAILURES_JS}),
+        node("Triage Agent", "@n8n/n8n-nodes-langchain.agent", 2, [1100, -20],
              {"promptType": "define", "text": USER_PROMPT,
               "options": {"systemMessage": system_prompt(rules), "maxIterations": MAX_ITERATIONS,
                           "returnIntermediateSteps": True}},
              onError="continueRegularOutput"),
-        node("Anthropic Chat Model", "@n8n/n8n-nodes-langchain.lmChatAnthropic", 1.5, [480, 260],
+        node("Anthropic Chat Model", "@n8n/n8n-nodes-langchain.lmChatAnthropic", 1.5, [900, 260],
              {"model": {"__rl": True, "mode": "id", "value": MODEL},
               "options": {"maxTokensToSample": 8000}},
              credentials={"anthropicApi": ANTHROPIC_CRED}),
-        node("Check Proposal", "n8n-nodes-base.code", 2, [1060, -20], {"jsCode": check_proposal}),
-        node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [1280, -20],
+        node("Check Proposal", "n8n-nodes-base.code", 2, [1460, -20], {"jsCode": check_proposal}),
+        node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [1680, -20],
              {"respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {}}),
     ]
     # Every lookup goes through the MCP endpoint, the same path any outside MCP client takes.
     # Tools 2 to 6 only: the rule table is already in the system prompt, so get_triage_rules
     # would cost a round trip per row and give the model a way to skip the rules.
-    nodes.append(node(MCP_CLIENT_NODE, "@n8n/n8n-nodes-langchain.mcpClientTool", 1.4, [880, 260], {
+    nodes.append(node(MCP_CLIENT_NODE, "@n8n/n8n-nodes-langchain.mcpClientTool", 1.4, [1280, 260], {
         "endpointUrl": f"{BASE_URL}/mcp/{MCP_PATH}",
         "serverTransport": "httpStreamable",
         "authentication": "bearerAuth",
@@ -481,7 +537,9 @@ def build_agent(rules):
     connections = {}
     link(connections, "Row Intake", "Check Row")
     link(connections, "Check Row", "Row Valid?")
-    link(connections, "Row Valid?", "Triage Agent", out_index=0)
+    link(connections, "Row Valid?", "Get History", out_index=0)
+    link(connections, "Get History", "Count Failures")
+    link(connections, "Count Failures", "Triage Agent")
     link(connections, "Row Valid?", "Reject Row", out_index=1)
     link(connections, "Triage Agent", "Check Proposal")
     link(connections, "Check Proposal", "Send Proposal")
