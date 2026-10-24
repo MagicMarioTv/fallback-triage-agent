@@ -95,7 +95,7 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
   -d '{"row": {...one row from data/rows.json...}, "as_of": "2026-10-19T14:00:00Z"}'
 ```
 
-## How it works (v1.5)
+## How it works (v1.6)
 
 | Node | What it does | Why |
 |---|---|---|
@@ -103,10 +103,11 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
 | Check Row | Checks the row has all ten fields as strings, and works out the days until the start date from the as of time | The rules hinge on that number (3 days), and date arithmetic is deterministic, so code does it, not the model |
 | Row Valid? | Sends a bad row to Reject Row, a `400` with every problem listed | A malformed row is a caller's mistake, not something to spend tokens on |
 | Get History | `GET` the asset's history from the lookups API, straight rather than through MCP, with three tries; a `404` comes back as data (since v1.4) | The workflow's own check needs the history whatever the agent decides to look up |
+| Get Asset, Read Catalog | `GET` the asset's catalog record the same way, and put its missing tracks in the agent's message (since v1.6) | A Missing Voice verdict rests on a missing track, so code reads that fact and Check Proposal tests the verdict against it |
 | Count Failures | Counts the failures at the step that failed last, and puts that number in the agent's message (since v1.4) | The side workflow's threshold (3 failures) is a count, and on B02 the model had the count right and still answered In-house. Code counts, the same reason Check Row does the dates |
 | Triage Agent | n8n AI Agent, Claude Haiku 5.5 through the Anthropic Chat Model node, at most 10 iterations. The rule table is its system prompt, rendered from `rules/triage_rules.json` | One source of truth: the prompt cannot drift from the table the labels were settled against |
 | FTA (MCP Client Tool) | Connects to the tools over MCP with the Bearer token and hands the agent five of them: `lookup_status_code`, `get_asset`, `get_asset_history`, `get_schedule_tags`, `get_region_contacts` (since v1.3; up to v1.2 these were five HTTP Request tools of its own) | The agent takes the same path as any outside client, so the score measures the MCP path and the security write up covers a path in use. n8n names the tools `FTA_lookup_status_code` and so on, so the prompt uses those names and Check Proposal records the plain ones |
-| Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human. Since v1.4, a `SIDE-H` proposed at 3 failures or more is changed to `SIDE-T` and the change recorded in `corrections`; since v1.5, a plain or urgent Relay code on the wrong side of the 3 day cut moves to the other code of its pair, recorded the same way | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely. The side workflow rule is a threshold on a count, so code enforces it; the agent's message is left as written, so the approver sees both |
+| Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human. Since v1.4, a `SIDE-H` proposed at 3 failures or more is changed to `SIDE-T` and the change recorded in `corrections`; since v1.5, a plain or urgent Relay code on the wrong side of the 3 day cut moves to the other code of its pair, recorded the same way; since v1.6, a Missing Voice verdict with no missing track, and a message under five words or a stock word, are flagged as problems | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely. The side workflow rule is a threshold on a count, so code enforces it; the agent's message is left as written, so the approver sees both |
 | Send Proposal | Returns the proposal, the problems found, the tools called and the execution ID | The scorer reads the execution by its ID for the token counts |
 
 **The tools over MCP** (`n8n/mcp_tools.json`): n8n's MCP Server Trigger at `/mcp/fta-tools`, behind a Bearer Auth credential, the Project 2 pattern. Six HTTP Request tools sit behind it, one per lookup in `docs/TOOLS.md`, each a `GET` to the lookups API that hands back a `400` or `404` as data rather than an error, with three tries. Tool 1, `get_triage_rules`, is for outside clients: they have no rule table in a prompt.
@@ -272,5 +273,21 @@ At Mario's word ("Do both"), the two ideas left from the R24 and R29 reruns:
 - **Every lookup accounted for:** 110 tool calls, 110 MCP executions (1569 to 1855); the lookups API ran 146, those plus one history read for each of the 36 rows.
 
 **Still fitted rows.** v1.5 changed after misses on rows already seen, so neither number is a held out score; the next one needs fresh rows labeled blind.
+
+## v1.6: the catalog read before the agent, a kind check, a message check (Sat 10/24)
+
+At Mario's word, after R29's v1.5 slip (`VOICE-R` with the message "placeholder" on a row with no track missing):
+
+- **Get Asset and Read Catalog,** before the agent, straight to the lookups API and without retries, like Get History. The catalog's missing tracks go into the agent's message, as the failure count does.
+- **The kind check, in Check Proposal:** a Missing Voice verdict when the catalog shows no missing track is flagged as a problem, not changed, since the right kind cannot be known in code. A no source row shows every track missing, so a Missing Voice code on a Ghost Source row is not caught.
+- **The message check:** a message under five words, or a stock word such as "placeholder", is flagged. Across all 229 earlier messages the shortest real one is 23 words.
+
+21 unit checks passed in Node. Against every answer key, the kind check flags only B07 and C06 as first labeled blind, both relabeled at Mario's word since. Deployed with v1.5 saved first; read back published, every node matching the build, Get Asset with no retry setting.
+
+- **The 30 fitted rows, v1.6** (executions 1856 to 2124; `eval/runs/2026-10-24_v1.6.json`): **route 29 of 30, verdict 29 of 30.** One answer moved: **R07** (`SHAPE-R`) answered Desk ticket `SHAPE-T` at medium confidence, a wrong outside team. Nothing flagged, nothing corrected. Cost: 464,996 input x $0.10/M + 18,226 output x $0.50/M = $0.0556, $0.00185 a row; 7.6 seconds a row.
+- **R07 three more times:** `SHAPE-R` all three (`eval/runs/2026-10-24_v1.6_partial*.json`), so 3 of 4. R07 has answered at medium confidence in every run since Day 1, the row written to sit on the Wrong Shape line; four runs cannot separate v1.6 from that.
+- **Every lookup accounted for:** 100 tool calls, 100 MCP executions (1862 to 2154); the lookups API ran 166, those plus two direct reads for each of the 33 rows.
+
+Still fitted rows: the next held out score is held out set 3, below.
 
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.

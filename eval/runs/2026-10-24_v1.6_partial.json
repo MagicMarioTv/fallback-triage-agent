@@ -1,0 +1,89 @@
+{
+ "run": "2026-10-24_v1.6_partial",
+ "when_utc": "2026-10-24T12:52:50Z",
+ "agent_version": "v1.6",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 1,
+  "route_correct": 1,
+  "verdict_correct": 1,
+  "baseline_always_desk_ticket": 0,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "relay": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "relay -> relay": 1
+  },
+  "tokens_in": 14773,
+  "tokens_out": 519,
+  "cost_usd": 0.001737,
+  "cost_per_row_usd": 0.001737,
+  "cost_arithmetic": "14,773 input x $0.1/M + 519 output x $0.5/M = $0.0017 for 1 rows, $0.00174 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 6.9
+ },
+ "rows": [
+  {
+   "row_id": "R07",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "SHAPE-R",
+   "status": "Relayed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-1101: SOP lists it as 'Transcode job failed', a failure, and says to desk ticket with the exact code and message",
+    "notes: partner (Birch) names a problem with the file itself: audio runs 41 seconds longer than picture (a sync problem)",
+    "asset catalog: main workflow, NORTH region, one source on record, no tracks missing (video, audio:original, audio:north, subs:north all present)",
+    "history: one transcode failure 19 hours before as of time, delivered=false, failures at transcode step = 1 (below threshold)",
+    "start date is 10 days away, not urgent"
+   ],
+   "message": "Copy Sky S1E4 (AS-31004, Birch) failed transcode with E-1101 because the audio runs 41 seconds longer than the picture. Please supply a corrected file from the source with audio and picture in sync. Start date is 2026-10-29.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14773,
+   "tokens_out": 519,
+   "cost_usd": 0.001737,
+   "latency_s": 6.9,
+   "execution_id": "2128",
+   "execution_status": "success"
+  }
+ ]
+}

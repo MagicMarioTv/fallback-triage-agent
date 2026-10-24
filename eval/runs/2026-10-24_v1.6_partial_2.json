@@ -1,0 +1,91 @@
+{
+ "run": "2026-10-24_v1.6_partial_2",
+ "when_utc": "2026-10-24T12:52:58Z",
+ "agent_version": "v1.6",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 1,
+  "route_correct": 1,
+  "verdict_correct": 1,
+  "baseline_always_desk_ticket": 0,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "relay": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "relay -> relay": 1
+  },
+  "tokens_in": 14774,
+  "tokens_out": 553,
+  "cost_usd": 0.001754,
+  "cost_per_row_usd": 0.001754,
+  "cost_arithmetic": "14,774 input x $0.1/M + 553 output x $0.5/M = $0.0018 for 1 rows, $0.00175 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 6.9
+ },
+ "rows": [
+  {
+   "row_id": "R07",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "SHAPE-R",
+   "status": "Relayed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "status: Failed, status_code E-1101",
+    "SOP lookup E-1101: found, failure true, 'Transcode job failed', SOP says desk ticket with exact code and message",
+    "notes: partner says audio runs 41 seconds longer than picture (a length/sync problem named by the partner)",
+    "catalog: main workflow, source on record, no missing tracks, all expected tracks present",
+    "history: transcode started 21h before as-of, failed at 19h with E-1101 'worker exited with status 1'; delivered false",
+    "failures at transcode step: 1, below side-workflow threshold (not relevant on main workflow)",
+    "start date 10 days away"
+   ],
+   "message": "Copy the Birch partner message to the content team: Copper Sky S1E4 (AS-31004) failed transcode with E-1101 because the audio runs 41 seconds longer than the picture. Please supply a corrected file from the source, for the 2026-10-29 start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14774,
+   "tokens_out": 553,
+   "cost_usd": 0.001754,
+   "latency_s": 6.9,
+   "execution_id": "2137",
+   "execution_status": "success"
+  }
+ ]
+}
