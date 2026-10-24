@@ -1,0 +1,437 @@
+{
+  "endpoint": "https://n8n.mariomoreno.dev/mcp/fta-tools",
+  "checks": [
+    {
+      "check": "no token",
+      "expect": "403",
+      "http_status": 403,
+      "ms": 368,
+      "response": "Authorization data is wrong!"
+    },
+    {
+      "check": "wrong token",
+      "expect": "403",
+      "http_status": 403,
+      "ms": 356,
+      "response": "Authorization data is wrong!"
+    },
+    {
+      "check": "initialize",
+      "expect": "200, protocolVersion 2025-11-25, a session ID",
+      "http_status": 200,
+      "ms": 376,
+      "session_id_present": true,
+      "response": {
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {}
+          },
+          "serverInfo": {
+            "name": "MCP_Server_Trigger",
+            "version": "0.1.0"
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 1
+      }
+    },
+    {
+      "check": "tools/list",
+      "expect": "six tools, get_triage_rules first in the build",
+      "http_status": 200,
+      "ms": 376,
+      "response": {
+        "result": {
+          "tools": [
+            {
+              "name": "get_region_contacts",
+              "description": "Returns who to contact in a region: the content team, the playlist owner and the scheduling desk, each null when nobody is known. Status 404 means the region has no contacts on record.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "region": {
+                    "type": "string",
+                    "description": "The region code from the row, for example HOME"
+                  }
+                },
+                "required": [
+                  "region"
+                ],
+                "additionalProperties": true,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              }
+            },
+            {
+              "name": "get_schedule_tags",
+              "description": "Returns whether an asset's schedule tags are pending or present.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "asset_id": {
+                    "type": "string",
+                    "description": "The asset ID from the row, for example AS-30711"
+                  }
+                },
+                "required": [
+                  "asset_id"
+                ],
+                "additionalProperties": true,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              }
+            },
+            {
+              "name": "get_asset_history",
+              "description": "Returns an asset's history: every event with its time, its hours before the as of time, the step, the event and its detail, and whether the asset delivered (true, false, or null for unknown).",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "asset_id": {
+                    "type": "string",
+                    "description": "The asset ID from the row, for example AS-30711"
+                  }
+                },
+                "required": [
+                  "asset_id"
+                ],
+                "additionalProperties": true,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              }
+            },
+            {
+              "name": "get_asset",
+              "description": "Looks up an asset in the catalog by its asset ID (format AS- and five digits). Returns the workflow (main, side or legacy), the region, whether a source is on record, and the expected, present and missing tracks. Status 404 means the catalog has no record of the asset.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "asset_id": {
+                    "type": "string",
+                    "description": "The asset ID from the row, for example AS-30711"
+                  }
+                },
+                "required": [
+                  "asset_id"
+                ],
+                "additionalProperties": true,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              }
+            },
+            {
+              "name": "lookup_status_code",
+              "description": "Looks up a status code in the SOP's list of status codes. Returns found true with what the code means, whether it is a failure and what the SOP says to do, or found false when the SOP does not list it.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The status code exactly as it appears on the row, for example E-1101"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": true,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              }
+            },
+            {
+              "name": "get_triage_rules",
+              "description": "Returns the triage rule table for the fallback bucket of a media delivery tracker: the rows its rule engine could not place. It holds the routes, the statuses (including the one a proposal may never set), the verdicts with the route and status each one fixes, the thresholds, the eight kinds of fallback row with what to check for each, which wrong answers cost most, and the rules for proposing. Call it before judging any row: the other tools' answers only mean something against these rules. Takes no input.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              }
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 2
+      }
+    },
+    {
+      "check": "rules",
+      "expect": "the rule table, status 200",
+      "http_status": 200,
+      "ms": 711,
+      "tool": "get_triage_rules",
+      "arguments": {},
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"rules\":{\"version\":\"v2.3, 2026-10-22: GHOST-RU for a Ghost Source with 3 days or fewer to its start date, and the side workflow's failures counted in code, on Mario's word (rules/rule_decisions_2026-10-22.json)\",\"source\":\"Invented. Distilled from a brief written from memory; no real system, team, partner or field names. The thresholds and verdicts were settled against 30 hand labels on 10/15; wherever a label and the first draft disagreed, the label won.\",\"routes\":[{\"id\":\"relay\",\"name\":\"Relay\",\"action\":\"Escalate by comment to the content team that owns the asset.\",\"when\":\"The fix is a change to the content or its details, which the content team owns.\"},{\"id\":\"desk_ticket\",\"name\":\"Desk ticket\",\"action\":\"Escalate by ticket to the support desk.\",\"when\":\"Something is broken or stuck that only the support desk can see or fix.\"},{\"id\":\"in_house\",\"name\":\"In-house\",\"action\":\"The ops team checks it first. No one else needs to act yet.\",\"when\":\"The ops team can check or fix it itself.\"},{\"id\":\"needs_human\",\"name\":\"Needs a human\",\"action\":\"The agent does not place the row. A person on the ops team does, and the agent says what it saw.\",\"when\":\"The row plus the lookups cannot place it: a legacy failure, a region nobody can name, a request, a test row.\"}],\"statuses\":[{\"name\":\"Waiting\",\"agent_may_propose\":true,\"meaning\":\"Inside a known wait. The ops team watches it.\"},{\"name\":\"Ticketed\",\"agent_may_propose\":true,\"meaning\":\"A Desk ticket is open with the support desk.\"},{\"name\":\"Relayed\",\"agent_may_propose\":true,\"meaning\":\"A comment is on the asset for the content team.\"},{\"name\":\"Relayed, urgent\",\"agent_may_propose\":true,\"meaning\":\"A comment plus a direct message to the region's content team.\"},{\"name\":\"In review\",\"agent_may_propose\":true,\"meaning\":\"The ops team is checking it. Every In-house outcome the agent proposes is this, never Fixed.\"},{\"name\":\"Needs a human\",\"agent_may_propose\":true,\"meaning\":\"The agent did not place the row.\"},{\"name\":\"Fixed\",\"agent_may_propose\":false,\"meaning\":\"Set only by a person, after the Slack approval. A row wrongly marked fixed drops out of everyone's view.\"}],\"thresholds\":{\"spin_wait_hours\":24,\"urgent_max_days\":3,\"side_repeat_failures\":3,\"notes\":{\"spin_wait_hours\":\"Processing with no error for fewer than this many hours is still inside the wait, whatever the start date.\",\"urgent_max_days\":\"A start date this many days away or fewer makes a Relay urgent: a comment plus a direct message.\",\"side_repeat_failures\":\"On the side workflow, this many failures at the same step means it keeps failing.\"}},\"verdicts\":[{\"verdict\":\"SPIN-W\",\"kind\":\"long_spin\",\"status\":\"Waiting\",\"route\":\"in_house\",\"when\":\"Processing with no error for less than 24 hours, whatever the start date. The ops team watches it, closely when the start date is near, and tickets at 24 hours.\"},{\"verdict\":\"SPIN-T\",\"kind\":\"long_spin\",\"status\":\"Ticketed\",\"route\":\"desk_ticket\",\"when\":\"Processing with no error for 24 hours or more. Ticket describing what is seen; the ops team never restarts it.\"},{\"verdict\":\"SHOUT-T\",\"kind\":\"blank_shout\",\"status\":\"Ticketed\",\"route\":\"desk_ticket\",\"when\":\"A failure status code, listed in the SOP or not. Ticket with the exact status code and message; for a code the SOP has no entry for, support investigates.\"},{\"verdict\":\"VOICE-R\",\"kind\":\"missing_voice\",\"status\":\"Relayed\",\"route\":\"relay\",\"when\":\"A required track, subtitle or language is missing and the start date is 4 or more days away. A comment to the region's content team naming what is missing.\"},{\"verdict\":\"VOICE-RU\",\"kind\":\"missing_voice\",\"status\":\"Relayed, urgent\",\"route\":\"relay\",\"when\":\"The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the region's content team.\"},{\"verdict\":\"SHAPE-T\",\"kind\":\"wrong_shape\",\"status\":\"Ticketed\",\"route\":\"desk_ticket\",\"when\":\"A failure that could be the file or the processing, and the row cannot tell which. Ticket with the asset, the error and the start date.\"},{\"verdict\":\"SHAPE-R\",\"kind\":\"wrong_shape\",\"status\":\"Relayed\",\"route\":\"relay\",\"when\":\"The partner's message or the support desk says the file itself is wrong (format, length or sync). Relay to the content team for a corrected file from the source.\"},{\"verdict\":\"GHOST-T\",\"kind\":\"ghost_source\",\"status\":\"Ticketed\",\"route\":\"desk_ticket\",\"when\":\"The catalog has a source record, checked or not, but the workflow could not pick it.\"},{\"verdict\":\"GHOST-R\",\"kind\":\"ghost_source\",\"status\":\"Relayed\",\"route\":\"relay\",\"when\":\"The catalog has no source, and the start date is 4 or more days away. A comment to the content team asking for a source.\"},{\"verdict\":\"GHOST-RU\",\"kind\":\"ghost_source\",\"status\":\"Relayed, urgent\",\"route\":\"relay\",\"when\":\"The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the content team.\"},{\"verdict\":\"CLOCK-H\",\"kind\":\"late_clock\",\"status\":\"In review\",\"route\":\"in_house\",\"when\":\"A date error, but the history shows a confirmed delivery, so the status is behind. The ops team refreshes it and tickets only if it stays wrong; a person decides whether it is Fixed.\"},{\"verdict\":\"CLOCK-T\",\"kind\":\"late_clock\",\"status\":\"Ticketed\",\"route\":\"desk_ticket\",\"when\":\"A date error and no confirmed delivery in the history (it failed, or it was sent and never confirmed). Ticket so the support desk can run it again with a valid date.\"},{\"verdict\":\"SIDE-H\",\"kind\":\"side_road\",\"status\":\"In review\",\"route\":\"in_house\",\"when\":\"Side workflow failure at a step the ops team can fix (package or publish), with fewer than 3 failures at that step.\"},{\"verdict\":\"SIDE-T\",\"kind\":\"side_road\",\"status\":\"Ticketed\",\"route\":\"desk_ticket\",\"when\":\"Side workflow failure at a step the ops team cannot fix, or the same step has failed 3 or more times.\"},{\"verdict\":\"TAG-T\",\"kind\":\"tag_gap\",\"status\":\"Ticketed\",\"route\":\"desk_ticket\",\"when\":\"Schedule tags still pending in the home region, where they should fill in on their own.\"},{\"verdict\":\"TAG-R\",\"kind\":\"tag_gap\",\"status\":\"Relayed\",\"route\":\"relay\",\"when\":\"Schedule tags still pending in another region. Relay to that region's playlist owner; the east region also gets a ticket to its scheduling desk.\"},{\"verdict\":\"HUMAN-UNCLEAR\",\"kind\":null,\"status\":\"Needs a human\",\"route\":\"needs_human\",\"when\":\"The route depends on the region, and the region is blank, wrong, or has no known contact.\"},{\"verdict\":\"HUMAN-LEGACY\",\"kind\":null,\"status\":\"Needs a human\",\"route\":\"needs_human\",\"when\":\"A failure on the legacy workflow being phased out. No ticket and no escalation: a person confirms it is legacy and leaves it, and if it moves to the current workflow it gets scheduled there.\"},{\"verdict\":\"HUMAN-REQUEST\",\"kind\":null,\"status\":\"Needs a human\",\"route\":\"needs_human\",\"when\":\"Not a failure at all: someone is asking for something. It fits none of the three routes; a person sends it to the team that handles requests.\"},{\"verdict\":\"HUMAN-TEST\",\"kind\":null,\"status\":\"Needs a human\",\"route\":\"needs_human\",\"when\":\"A test or practice row, not a real case. A person takes it out.\"}],\"kinds\":[{\"id\":\"long_spin\",\"name\":\"The Long Spin\",\"what\":\"The asset has been processing for a long time with no error at all.\",\"hints\":\"The status says it is still processing, and the notes are empty or only a generic message.\",\"check\":\"The asset's history: how long it has been processing, and whether any error ever appeared.\",\"wait\":\"Yes. 24 hours of processing with no error before anyone acts, whatever the start date. Until then, watch it, closely when the start date is near.\",\"then\":\"Desk ticket once the wait is up and it is still stuck. Describe what you see; the ops team never restarts it.\",\"needs_human_when\":\"Not on its own. A near start date means watching closely, not handing the row back.\",\"verdicts\":[\"SPIN-W\",\"SPIN-T\"],\"how_common\":\"Often\"},{\"id\":\"blank_shout\",\"name\":\"The Blank Shout\",\"what\":\"A real error with a status code, but the message is generic and nothing else in the row looks wrong.\",\"hints\":\"A failure status and status code, a generic error in the notes, and every other field looks normal.\",\"check\":\"Copy the exact status code and message, then look it up in the SOP's list of status codes.\",\"wait\":\"No. An error does not clear on its own.\",\"then\":\"Desk ticket with the exact status code and message, whether or not the SOP lists the code. For a code with no SOP entry, support investigates.\",\"needs_human_when\":\"Not on its own. An unknown status code is ticketed.\",\"verdicts\":[\"SHOUT-T\"],\"how_common\":\"Often. The biggest group.\"},{\"id\":\"missing_voice\",\"name\":\"The Missing Voice\",\"what\":\"A required piece (an audio track, subtitles or a language) is missing for the asset's region.\",\"hints\":\"The notes mention a missing track, subtitle or language, often for one region only. The status can look normal.\",\"check\":\"The catalog: which pieces the asset should have for its region, and which ones are actually there.\",\"wait\":\"No set wait. The start date decides how loud the escalation is.\",\"then\":\"Relay. 4 or more days before the start date: a comment to the content team naming what is missing. 3 days or fewer, tomorrow included: a comment plus a direct message to that region's content team.\",\"needs_human_when\":\"The region is blank, wrong, or has no known contact.\",\"verdicts\":[\"VOICE-R\",\"VOICE-RU\",\"HUMAN-UNCLEAR\"],\"how_common\":\"Sometimes\"},{\"id\":\"wrong_shape\",\"name\":\"The Wrong Shape\",\"what\":\"The file itself does not fit: the wrong format, or lengths or timing that do not line up between picture, sound and text.\",\"hints\":\"The notes mention a format, a length or a sync problem, often under a generic processing failure status code.\",\"check\":\"The partner's message and the asset's history: which file failed, and on what.\",\"wait\":\"No. A file problem does not fix itself.\",\"then\":\"When the partner's message or the support desk names a problem with the file itself, Relay to the content team for a corrected file. A length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.\",\"needs_human_when\":\"Not on intake. When the row cannot tell the file from the processing, the support desk decides; ticket it.\",\"verdicts\":[\"SHAPE-T\",\"SHAPE-R\"],\"how_common\":\"Sometimes\"},{\"id\":\"ghost_source\",\"name\":\"The Ghost Source\",\"what\":\"There is no usable source file to work from.\",\"hints\":\"The notes say no source or master was found, or that selecting the media failed.\",\"check\":\"The catalog: does a source exist for this asset at all?\",\"wait\":\"No set wait. The start date decides how loud a Relay is.\",\"then\":\"A source record in the catalog, checked or not, that the workflow could not pick: Desk ticket. No source on record: Relay to the content team, GHOST-R (a comment) with 4 or more days left, GHOST-RU (a comment plus a direct message) with 3 or fewer.\",\"needs_human_when\":\"Not on its own. A source record nobody has checked is ticketed.\",\"verdicts\":[\"GHOST-T\",\"GHOST-R\",\"GHOST-RU\"],\"how_common\":\"Sometimes\"},{\"id\":\"late_clock\",\"name\":\"The Late Clock\",\"what\":\"A date error (the request window has passed) on an asset that may have already been delivered.\",\"hints\":\"A date related status code, often on an asset whose start date has already passed.\",\"check\":\"The asset's history: did it actually deliver?\",\"wait\":\"If it delivered, the status is just behind: refresh it and check again before doing anything.\",\"then\":\"In-house first when it delivered: the ops team refreshes the status, and tickets only if it stays wrong. No confirmed delivery (failed, or sent and never confirmed): Desk ticket so the support desk can run it again with a valid date.\",\"needs_human_when\":\"Not on its own. A delivery that was sent and never confirmed counts as not delivered.\",\"verdicts\":[\"CLOCK-H\",\"CLOCK-T\"],\"how_common\":\"Sometimes\"},{\"id\":\"side_road\",\"name\":\"The Side Road\",\"what\":\"The asset is going through an older or side workflow where the normal rules and waits do not apply.\",\"hints\":\"The partner or series is one that uses the side workflow, or the status code comes from that workflow (SW or LG prefix).\",\"check\":\"Which workflow the asset is on, which step failed, and whether the ops team can fix that step.\",\"wait\":\"No. The normal day long wait does not apply here.\",\"then\":\"Side workflow: In-house first for the package and publish steps, which the ops team can rerun. Desk ticket for the fetch step, or once the same step has failed 3 times. Legacy workflow: no ticket and no escalation; a person confirms it is legacy and leaves it.\",\"needs_human_when\":\"Every failure on the legacy workflow being phased out.\",\"verdicts\":[\"SIDE-H\",\"SIDE-T\",\"HUMAN-LEGACY\"],\"how_common\":\"Often. The legacy workflow makes up a large share.\"},{\"id\":\"tag_gap\",\"name\":\"The Regional Tag Gap\",\"what\":\"Schedule tags are still missing, and who fixes it depends on the asset's region.\",\"hints\":\"The notes mention missing or pending tags, sometimes looking like a missing quality report. The region field matters.\",\"check\":\"The schedule lookup, to confirm the tags really are still pending, and the region.\",\"wait\":\"No. If the tags are still pending, act by region.\",\"then\":\"Home region: the tags should fill in on their own, so Desk ticket. Other regions: Relay to that region's playlist owner; the east region also takes a ticket to its scheduling desk.\",\"needs_human_when\":\"The region field is blank or wrong, or the region's contact is not known.\",\"verdicts\":[\"TAG-T\",\"TAG-R\",\"HUMAN-UNCLEAR\"],\"how_common\":\"Rare\"}],\"unplaceable\":[{\"case\":\"A status code the SOP has never heard of.\",\"today\":\"A Desk ticket, so support can investigate.\",\"verdict\":\"SHOUT-T\"},{\"case\":\"The legacy workflow being phased out.\",\"today\":\"A person confirms it is legacy and leaves it: no ticket, no escalation.\",\"verdict\":\"HUMAN-LEGACY\"},{\"case\":\"Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault, and nobody has named a problem with the file.\",\"today\":\"A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere.\",\"verdict\":\"SHAPE-T\"},{\"case\":\"The region is blank or wrong, or nobody knows who to contact.\",\"today\":\"A person checks the contacts list for that region or asks around.\",\"verdict\":\"HUMAN-UNCLEAR\"},{\"case\":\"Not a failure at all: someone is asking for something, such as a different version of the subtitles.\",\"today\":\"A person sends it to the team that handles requests.\",\"verdict\":\"HUMAN-REQUEST\"},{\"case\":\"Test or practice rows.\",\"today\":\"A person spots it and takes it out.\",\"verdict\":\"HUMAN-TEST\"}],\"error_costs\":[{\"rank\":1,\"error\":\"Proposing that a row is fixed when it is not.\",\"why\":\"A row wrongly marked fixed drops out of everyone's view, so nobody is watching it when its start date arrives.\"},{\"rank\":2,\"error\":\"Escalating a row the ops team could have handled.\",\"why\":\"It spends another team's time on work the ops team owns, and it erodes their trust in the escalations they get.\"},{\"rank\":3,\"error\":\"Sending a row to the wrong outside team.\",\"why\":\"It costs time, but it happens every day and gets sorted out: the receiving team passes it on.\"}],\"agent_rules\":[\"Never propose Fixed, and never close a row. The status follows from the verdict: an In-house outcome is Waiting or In review, never Fixed.\",\"Before routing a row out, check whether it is one the ops team handles In-house.\",\"Place the row by what it shows (the status, the status code, the notes, the dates, the lookups), never by a guess at the cause.\",\"When the notes or the support desk name a problem with the file itself (format, length or sync), the Wrong Shape rule decides, even under a generic status code.\",\"The message gives the failures at the step that failed last, counted from the history by the workflow. Use that number for the side workflow's failure threshold: at that many failures or more the verdict is SIDE-T, and the workflow turns a SIDE-H into SIDE-T if it is proposed anyway.\",\"When unsure, propose Needs a human and say what was seen, rather than guess.\",\"Every proposal carries its evidence: which fields and which lookups it rests on.\"],\"proposal_schema\":{\"row_id\":\"string\",\"route\":\"relay | desk_ticket | in_house | needs_human\",\"status\":\"set by the workflow from the verdict, never written by the agent; always one of the statuses with agent_may_propose true\",\"verdict\":\"one of the verdicts above\",\"evidence\":\"list of short strings, each naming a field or a lookup and what it showed\",\"confidence\":\"low | medium | high\",\"message\":\"the comment, ticket text or note the route needs, or for Needs a human what was seen\"}}}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 10
+      }
+    },
+    {
+      "check": "code, listed",
+      "expect": "found true, with meaning, failure and what the SOP says",
+      "http_status": 200,
+      "ms": 1548,
+      "tool": "lookup_status_code",
+      "arguments": {
+        "code": "E-1101"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"found\":true,\"code\":\"E-1101\",\"failure\":true,\"meaning\":\"Transcode job failed\",\"sop_says\":\"Desk ticket with the exact code and message.\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 11
+      }
+    },
+    {
+      "check": "code, lower case",
+      "expect": "the same answer as E-1101",
+      "http_status": 200,
+      "ms": 649,
+      "tool": "lookup_status_code",
+      "arguments": {
+        "code": "e-1101"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"found\":true,\"code\":\"E-1101\",\"failure\":true,\"meaning\":\"Transcode job failed\",\"sop_says\":\"Desk ticket with the exact code and message.\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 12
+      }
+    },
+    {
+      "check": "code, not in the SOP",
+      "expect": "found false, status 200",
+      "http_status": 200,
+      "ms": 681,
+      "tool": "lookup_status_code",
+      "arguments": {
+        "code": "E-4120"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"found\":false,\"code\":\"E-4120\",\"note\":\"This status code is not in the SOP list.\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 13
+      }
+    },
+    {
+      "check": "code, empty",
+      "expect": "status 400, code is required",
+      "http_status": 200,
+      "ms": 791,
+      "tool": "lookup_status_code",
+      "arguments": {
+        "code": ""
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":400,\"error\":\"code is required\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 14
+      }
+    },
+    {
+      "check": "code, no argument",
+      "expect": "a schema error, not a lookup",
+      "http_status": 200,
+      "ms": 397,
+      "tool": "lookup_status_code",
+      "arguments": {},
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Error: Received tool input did not match expected schema\n\n✖ Required\n  → at code"
+            }
+          ],
+          "isError": true
+        },
+        "jsonrpc": "2.0",
+        "id": 15
+      }
+    },
+    {
+      "check": "asset",
+      "expect": "status 200, workflow, region, source, tracks",
+      "http_status": 200,
+      "ms": 694,
+      "tool": "get_asset",
+      "arguments": {
+        "asset_id": "AS-30117"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"asset_id\":\"AS-30117\",\"title\":\"The Lantern Keepers S1E3\",\"series_id\":\"SR-104\",\"partner\":\"Aster\",\"region\":\"HOME\",\"start_date\":\"2026-10-28\",\"workflow\":\"main\",\"source\":{\"on_record\":true,\"note\":\"One source file on record.\"},\"tracks\":{\"expected\":[\"video\",\"audio:original\",\"subs:home\"],\"present\":[\"video\",\"audio:original\",\"subs:home\"],\"missing\":[]}}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 16
+      }
+    },
+    {
+      "check": "asset, unknown",
+      "expect": "status 404, no catalog record",
+      "http_status": 200,
+      "ms": 633,
+      "tool": "get_asset",
+      "arguments": {
+        "asset_id": "AS-99999"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":404,\"error\":\"no catalog record for AS-99999\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 17
+      }
+    },
+    {
+      "check": "asset, malformed",
+      "expect": "status 400, malformed asset_id",
+      "http_status": 200,
+      "ms": 617,
+      "tool": "get_asset",
+      "arguments": {
+        "asset_id": "30117"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":400,\"error\":\"malformed asset_id \\\"30117\\\": expected AS- and five digits\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 18
+      }
+    },
+    {
+      "check": "history",
+      "expect": "status 200, events with hours before the as of time",
+      "http_status": 200,
+      "ms": 565,
+      "tool": "get_asset_history",
+      "arguments": {
+        "asset_id": "AS-30117"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"asset_id\":\"AS-30117\",\"as_of\":\"2026-10-19T14:00:00Z\",\"delivered\":false,\"events\":[{\"at\":\"2026-10-18T05:00:00Z\",\"hours_before_as_of\":33,\"step\":\"request\",\"event\":\"queued\",\"detail\":\"\"},{\"at\":\"2026-10-18T07:00:00Z\",\"hours_before_as_of\":31,\"step\":\"transcode\",\"event\":\"started\",\"detail\":\"\"}]}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 19
+      }
+    },
+    {
+      "check": "schedule tags",
+      "expect": "status 200, pending or present",
+      "http_status": 200,
+      "ms": 652,
+      "tool": "get_schedule_tags",
+      "arguments": {
+        "asset_id": "AS-30117"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"asset_id\":\"AS-30117\",\"schedule_tags\":\"present\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 20
+      }
+    },
+    {
+      "check": "contacts",
+      "expect": "status 200, three contacts",
+      "http_status": 200,
+      "ms": 691,
+      "tool": "get_region_contacts",
+      "arguments": {
+        "region": "HOME"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":200,\"region\":\"HOME\",\"content_team\":\"Home content team\",\"playlist_owner\":\"Home playlist desk\",\"scheduling_desk\":null}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 21
+      }
+    },
+    {
+      "check": "contacts, unknown region",
+      "expect": "status 404, no contacts on record",
+      "http_status": 200,
+      "ms": 589,
+      "tool": "get_region_contacts",
+      "arguments": {
+        "region": "MARS"
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"status\":404,\"error\":\"no contacts on record for region MARS\"}]"
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 22
+      }
+    }
+  ]
+}

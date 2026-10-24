@@ -235,4 +235,25 @@ Deployed at his word on 10/22: the live lookups API and agent were saved first a
 - **v1.4.1, at Mario's word:** Get History has no retries. On a `404` it had asked three times. Deployed with v1.4 saved first; the live node reads back with no retry setting; R21 once: one history read, 9.1 seconds against 14.3, the same answer.
 - **Held out set 2:** ten rows, C01 to C10 (`data/rows_blind_2.json`), written 10/22 from the brief and rule table v2.3 only, with their catalog records. What each was written to test is kept outside the repo until Mario's labels exist. The catalog records are committed and built into `n8n/lookups_api.json`, but not deployed: the live lookups API gets them, with Mario's go-ahead, just before the run.
 
+## The second held out run (Sat 10/24)
+
+Ten rows the agent had never seen, C01 to C10, written 10/22 on rule table v2.3 and labeled by Mario on 10/24 before any run (`eval/labels_blind_2_export_2026-10-24.json`, unedited; `eval/labels_blind_2.json`, all ten ok, no decisions). At his go-ahead the lookups API was redeployed with their ten catalog records and nothing else (the live copy saved first; `get_asset` for AS-32410 `200`; the 17 MCP checks match the 10/22 v2.3 record, `eval/mcp/vps-checks-2026-10-24.json`). Then one run of v1.4.1, unchanged: executions 1486 to 1558, all `success`; `eval/runs/2026-10-24_v1.4.1_blind.json`.
+
+- **Route 10 of 10, verdict 8 of 10. This is the number to quote.** Baselines on these ten: always Relay 4, always Desk ticket 3, always Needs a human 1.
+- No proposal flagged, no Fixed, no costly error; Needs a human labeled 1, proposed 1, both 1. The code check did not fire; the side workflow row (2 failures at package) came back `SIDE-H`.
+- **Every lookup accounted for:** 29 tool calls, 29 MCP executions (1491 to 1563); the lookups API ran 39, those plus one history read a row, no retries.
+- **Cost:** 144,812 input x $0.10/M + 5,975 output x $0.50/M = $0.0175 for 10 rows, $0.00175 a row. 6.9 seconds a row.
+
+| Row | Mario's label | The agent's answer | Confidence |
+|---|---|---|---|
+| C06 | Relay, `VOICE-R` | Relay, `TAG-R` | high |
+| C10 | Desk ticket, `SHOUT-T` | Desk ticket, `GHOST-T` | high |
+
+After the run the labels were compared with the rows' intent: route 10 of 10 and verdict 8 of 10, and **on both misses the agent gave the answer the row was written to test** (10 of 10 against the intent). His label wins, so 8 of 10 stands. Both are questions for him: in each, his Why describes the kind the agent named (schedule tags pending on C06; a source on file that was not selected on C10) under another kind's code, on the same route. C10 is the same pair of codes as the R24 slip (`GHOST-T` and `SHOUT-T`), the other way round.
+
+### Read this score carefully
+
+- **Two held out sets so far:** 6 of 9 on route (B, v1.3, rule table v2.2) and 10 of 10 (C, v1.4.1, v2.3). They are different rows on different rules and versions, so they are not a trend. Ten rows, one run: one row is 10 points.
+- **On set C both verdict misses kept the route:** the codes that differ share a route, so the team the row goes to was right on all ten. On set B, three of the four misses were on the route.
+
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
