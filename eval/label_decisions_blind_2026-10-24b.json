@@ -1,0 +1,7 @@
+{
+  "note": "One more held out row of set B relabeled at Mario's word on 10/24, after rule table v2.4. Applied after label_decisions_blind_2026-10-21.json, label_decisions_blind_2026-10-22.json and label_decisions_blind_2026-10-24.json; builds eval/labels_blind_settled.json. The blind key, eval/labels_blind.json, stays the held out one.",
+  "decisions": [
+    {"row_id": "B03", "route": "relay", "verdict": "VOICE-R",
+     "reason": "His answer, 10/24: '1. Move to VOICE-R', asked whether B03 (a request for a forced narrative subtitle version) should move to the partner and VOICE-R under rule table v2.4, where a partner asking for a version is a Missing Voice relay. B03's note moved from the content team to the partner the same day. First labeled Needs a human HUMAN-REQUEST (10/21, blind). Raised with him: B03's start date (10/16) had passed by the as of time, so the urgency cut makes it VOICE-RU, and v1.7's urgency check would turn VOICE-R into VOICE-RU; his label stands as given until he says otherwise."}
+  ]
+}

@@ -3,7 +3,8 @@
   "decisions": [
     "label_decisions_blind_2026-10-21.json",
     "label_decisions_blind_2026-10-22.json",
-    "label_decisions_blind_2026-10-24.json"
+    "label_decisions_blind_2026-10-24.json",
+    "label_decisions_blind_2026-10-24b.json"
   ],
   "labels": [
     {
@@ -28,13 +29,18 @@
     },
     {
       "row_id": "B03",
-      "route": "needs_human",
-      "verdict": "HUMAN-REQUEST",
-      "route_written": "needs_human",
-      "verdict_written": "HUMAN-REQUEST",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
       "why": "As of right now, when it comes to requesting specific forced narrative or any components, we would reach out to somebody on the content team to see if they can fulfill this request",
       "state": "ok",
-      "note": ""
+      "note": "",
+      "as_given": {
+        "route": "needs_human",
+        "verdict": "HUMAN-REQUEST"
+      },
+      "decision": "His answer, 10/24: '1. Move to VOICE-R', asked whether B03 (a request for a forced narrative subtitle version) should move to the partner and VOICE-R under rule table v2.4, where a partner asking for a version is a Missing Voice relay. B03's note moved from the content team to the partner the same day. First labeled Needs a human HUMAN-REQUEST (10/21, blind). Raised with him: B03's start date (10/16) had passed by the as of time, so the urgency cut makes it VOICE-RU, and v1.7's urgency check would turn VOICE-R into VOICE-RU; his label stands as given until he says otherwise."
     },
     {
       "row_id": "B04",
