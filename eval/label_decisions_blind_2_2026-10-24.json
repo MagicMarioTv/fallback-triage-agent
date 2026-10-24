@@ -1,0 +1,9 @@
+{
+  "note": "Two labels Mario changed on 10/24, AFTER the held out run on C01 to C10 (eval/runs/2026-10-24_v1.4.1_blind.json) and after reading the intent comparison, so after he had seen the agent's answers. The held out score stays the one on his blind labels (eval/labels_blind_2.json, verdict 8 of 10); this file builds a settled key beside it (eval/labels_blind_2_settled.json). His labels as first given are in labels_blind_2_export_2026-10-24.json, unedited. No rule changed.",
+  "decisions": [
+    {"row_id": "C06", "route": "relay", "verdict": "TAG-R",
+     "reason": "His answer, 10/24: 'After reading the intent results TAG-R and GHOST-T are the correct labels.' His Why already described the pending schedule tags; EAST has a playlist owner on record, so the Regional Tag Gap relay, TAG-R. First labeled Relay VOICE-R. The route does not change."},
+    {"row_id": "C10", "route": "desk_ticket", "verdict": "GHOST-T",
+     "reason": "His answer, 10/24: 'After reading the intent results TAG-R and GHOST-T are the correct labels.' His Why already said a source is on file but was not selected: the Ghost Source with a source on record, GHOST-T. First labeled Desk ticket SHOUT-T. The route does not change."}
+  ]
+}

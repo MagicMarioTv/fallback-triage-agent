@@ -251,6 +251,8 @@ Ten rows the agent had never seen, C01 to C10, written 10/22 on rule table v2.3 
 
 After the run the labels were compared with the rows' intent: route 10 of 10 and verdict 8 of 10, and **on both misses the agent gave the answer the row was written to test** (10 of 10 against the intent). His label wins, so 8 of 10 stands. Both are questions for him: in each, his Why describes the kind the agent named (schedule tags pending on C06; a source on file that was not selected on C10) under another kind's code, on the same route. C10 is the same pair of codes as the R24 slip (`GHOST-T` and `SHOUT-T`), the other way round.
 
+**Settled the same day:** after reading the intent results, Mario answered "TAG-R and GHOST-T are the correct labels." Both changes are in `eval/label_decisions_blind_2_2026-10-24.json` and build `eval/labels_blind_2_settled.json`; his blind labels stay the held out key, so **8 of 10 stays the score to quote.** Against the settled key the same run reads 10 of 10 on both, which is fitted, not held out. No rule changed.
+
 ### Read this score carefully
 
 - **Two held out sets so far:** 6 of 9 on route (B, v1.3, rule table v2.2) and 10 of 10 (C, v1.4.1, v2.3). They are different rows on different rules and versions, so they are not a trend. Ten rows, one run: one row is 10 points.
