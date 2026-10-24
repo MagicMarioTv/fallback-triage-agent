@@ -292,4 +292,28 @@ Still fitted rows: the next held out score is held out set 3.
 
 **Held out set 3,** written the same day at Mario's word: ten rows, D01 to D10 (`data/rows_blind_3.json`), from the brief and rule table v2.3 only, with their catalog records (committed and built into `n8n/lookups_api.json`, not deployed). What each tests is kept outside the repo until his labels exist. After he labels, the lookups API takes their records with his go-ahead, and v1.6 runs once on them: the score to quote.
 
+## The third held out run (Sat 10/24, night)
+
+D01 to D10, labeled by Mario before any run (`eval/labels_blind_3_export_2026-10-24.json`, unedited, built by script from the page's stored documents; `eval/labels_blind_3.json`, all ten ok, no decisions). At his go-ahead the lookups API took their ten catalog records and nothing else (live copy saved first; `get_asset` for AS-32610 `200`; MCP checks 17 of 17, `eval/mcp/vps-checks-2026-10-24-set3.json`). Then one run of v1.6, unchanged: executions 2181 to 2258, all `success`; `eval/runs/2026-10-24_v1.6_blind.json`.
+
+- **Route 6 of 10, verdict 5 of 10. This is the number to quote, and it only ties the baseline:** his labels put six rows on Relay, so always Relay also scores 6 of 10. Always Desk ticket 3, always Needs a human 0.
+- Two answers went to the wrong outside team (D02, D04); the agent proposed Needs a human twice where he labeled none. No Fixed, nothing flagged, nothing corrected.
+- **Every lookup accounted for:** 28 tool calls, 28 MCP executions; 48 lookups, two direct reads a row.
+- **Cost:** 145,976 input x $0.10/M + 5,769 output x $0.50/M = $0.0175 for 10 rows, $0.00175 a row.
+
+| Row | Mario's label | The agent's answer, and the row's intent |
+|---|---|---|
+| D02 | Relay, `SHAPE-R` | Desk ticket, `SHAPE-T` |
+| D04 | Relay, `TAG-R` | Desk ticket, `TAG-T` |
+| D05 | Relay, `VOICE-R` | Needs a human, `HUMAN-UNCLEAR` |
+| D08 | Relay, `VOICE-RU` | Relay, `GHOST-RU` |
+| D09 | Relay, `VOICE-R` | Needs a human, `HUMAN-REQUEST` |
+
+**On all five misses the agent gave the answer the row was written to test** (10 of 10 against the intent). His label wins, so 6 of 10 stands; the five are questions for him. Four sit against his own earlier answers: D02 is a mismatch reported under a generic note, which he ruled on 10/22 does not name a file problem (B04); D08 has no source on record and starts tomorrow, `GHOST-RU`, the code he added on 10/22, which his Why describes; D04 is a tag gap in the home region, which his brief's Kind 8 sends to a Desk ticket; D05 has a blank region, which his brief makes a human's call, and his Why does not mention the region. D09 is a fair point about the row: he says a request would come from the partner, not the content team, so the row's wording is off.
+
+### What three held out sets say
+
+- **6 of 9, 10 of 10, 6 of 10 on route,** on different rows, rules and versions, ten rows or fewer each. Not a trend.
+- **Of the 11 times the agent and his blind label disagreed across the three sets, the agent gave the row's intended answer 10 times;** the eleventh, B02, was its own miss, now under a check in code. So these scores now mostly measure the distance between his labels and the rule table he settled, not the agent's reading of that table. A label disagreement is still a question for him, never a mark against him: some led to rule changes (`GHOST-RU`), some to relabels (B04, B07, C06, C10).
+
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
