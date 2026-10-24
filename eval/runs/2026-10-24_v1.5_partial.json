@@ -1,0 +1,133 @@
+{
+ "run": "2026-10-24_v1.5_partial",
+ "when_utc": "2026-10-24T12:36:35Z",
+ "agent_version": "v1.5",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 2,
+  "route_correct": 2,
+  "verdict_correct": 2,
+  "baseline_always_desk_ticket": 1,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "desk_ticket": 1,
+   "relay": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "desk_ticket -> desk_ticket": 1,
+   "relay -> relay": 1
+  },
+  "tokens_in": 29373,
+  "tokens_out": 1109,
+  "cost_usd": 0.003492,
+  "cost_per_row_usd": 0.001746,
+  "cost_arithmetic": "29,373 input x $0.1/M + 1,109 output x $0.5/M = $0.0035 for 2 rows, $0.00175 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 6.9
+ },
+ "rows": [
+  {
+   "row_id": "R24",
+   "label_route": "desk_ticket",
+   "label_verdict": "GHOST-T",
+   "route": "desk_ticket",
+   "verdict": "GHOST-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "source select",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-3101 looked up in SOP: found, failure true, meaning 'Source selection failed', SOP says: source on record means Desk ticket",
+    "catalog AS-31107: source on record (one source file, last checked 2026-10-15), workflow main, region HOME, start date 2026-11-01 (13 days away)",
+    "catalog tracks: expected video, audio:original, subs:home; present all; none missing",
+    "history: failed at source select 15 hours before as of time with E-3101 'selection rule returned no match'; delivered false; only one failure",
+    "the source is on record and was checked, so the workflow could not pick it: a Ghost Source case with a source record, not a missing-source case"
+   ],
+   "message": "AS-31107 (Thimble Island, partner Birch, region HOME, start 2026-11-01, 13 days out) failed at source select with E-3101 'selection rule returned no match' at 2026-10-18T23:00Z. The catalog has one source file on record, last checked 2026-10-15, and all expected tracks are present. Please check why the workflow could not select the recorded source.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14625,
+   "tokens_out": 601,
+   "cost_usd": 0.001763,
+   "latency_s": 6.8,
+   "execution_id": "1808",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R29",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "SHAPE-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "status E-2301 is in the SOP: 'Container format not accepted', a failure; SOP says relay for a corrected file when the partner or support desk says the file is wrong, otherwise desk ticket",
+    "notes: partner (Elm) states 'File rejected: format not accepted', so the partner names a format problem with the file itself",
+    "history: transcode failed 9 hours before as of with E-2301 'container not accepted'; delivered=false",
+    "catalog: workflow main, region EAST, source on record, tracks expected and present match with none missing",
+    "start date is 7 days away, so a relay would not be urgent"
+   ],
+   "message": "Partner Elm rejected the file for Ember Lane S1E6 (AS-31033): container format not accepted (E-2301), failed at transcode. Please request a corrected file from the source in an accepted container format. Start date is 2026-10-26.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14748,
+   "tokens_out": 508,
+   "cost_usd": 0.001729,
+   "latency_s": 7.0,
+   "execution_id": "1816",
+   "execution_status": "success"
+  }
+ ]
+}

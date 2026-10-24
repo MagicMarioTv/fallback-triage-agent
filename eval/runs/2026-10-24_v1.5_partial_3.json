@@ -1,0 +1,132 @@
+{
+ "run": "2026-10-24_v1.5_partial_3",
+ "when_utc": "2026-10-24T12:37:08Z",
+ "agent_version": "v1.5",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows.json",
+ "labels": "eval/labels.json",
+ "summary": {
+  "rows": 2,
+  "route_correct": 2,
+  "verdict_correct": 1,
+  "baseline_always_desk_ticket": 1,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "desk_ticket": 1,
+   "relay": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "desk_ticket -> desk_ticket": 1,
+   "relay -> relay": 1
+  },
+  "tokens_in": 29389,
+  "tokens_out": 1025,
+  "cost_usd": 0.003451,
+  "cost_per_row_usd": 0.001726,
+  "cost_arithmetic": "29,389 input x $0.1/M + 1,025 output x $0.5/M = $0.0035 for 2 rows, $0.00173 a row",
+  "mean_llm_calls": 2.0,
+  "mean_tool_calls": 3.0,
+  "mean_latency_s": 7.6
+ },
+ "rows": [
+  {
+   "row_id": "R24",
+   "label_route": "desk_ticket",
+   "label_verdict": "GHOST-T",
+   "route": "desk_ticket",
+   "verdict": "GHOST-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "source select",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-3101 looked up in SOP: found, failure, meaning 'Source selection failed', SOP says: source on record -> Desk ticket",
+    "catalog AS-31107: source on record (one source file, last checked 2026-10-15), workflow main, region HOME, no missing tracks",
+    "history: source select failed at 15 hours before as-of with E-3101 'selection rule returned no match', not delivered, 1 failure at that step",
+    "start date 2026-11-01, 13 days away, so not urgent"
+   ],
+   "message": "AS-31107 (Thimble Island, partner Birch, region HOME, start 2026-11-01, 13 days out) failed at source select with E-3101, 'selection rule returned no match'. The catalog has one source on record (last checked 2026-10-15) and all expected tracks are present, so the workflow could not pick the source it has. Please investigate why the selection rule did not match.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14621,
+   "tokens_out": 539,
+   "cost_usd": 0.001732,
+   "latency_s": 6.4,
+   "execution_id": "1840",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "R29",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "VOICE-R",
+   "status": "Relayed",
+   "confidence": "low",
+   "route_ok": true,
+   "verdict_ok": false,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "status E-2301 is in the SOP: 'Container format not accepted', a failure; SOP says relay for a corrected file when the partner or support desk says the file itself is wrong, otherwise ticket when it could be file or processing",
+    "notes: '[partner] File rejected: format not accepted.' The partner names a format problem with the file itself",
+    "history: transcode failed at 5h before as of with E-2301 'container not accepted'; delivered false; 1 failure at transcode step",
+    "catalog: workflow main, region EAST, one source on record, expected and present tracks match (no missing tracks)",
+    "start date 2026-10-26 is 7 days away, so the relay is not urgent"
+   ],
+   "message": "placeholder",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 14768,
+   "tokens_out": 486,
+   "cost_usd": 0.00172,
+   "latency_s": 8.8,
+   "execution_id": "1848",
+   "execution_status": "success"
+  }
+ ]
+}

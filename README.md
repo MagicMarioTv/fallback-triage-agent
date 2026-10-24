@@ -95,7 +95,7 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
   -d '{"row": {...one row from data/rows.json...}, "as_of": "2026-10-19T14:00:00Z"}'
 ```
 
-## How it works (v1.4)
+## How it works (v1.5)
 
 | Node | What it does | Why |
 |---|---|---|
@@ -106,7 +106,7 @@ curl -X POST https://<your-n8n>/webhook/fta-triage -H "X-Intake-Token: ..." -H "
 | Count Failures | Counts the failures at the step that failed last, and puts that number in the agent's message (since v1.4) | The side workflow's threshold (3 failures) is a count, and on B02 the model had the count right and still answered In-house. Code counts, the same reason Check Row does the dates |
 | Triage Agent | n8n AI Agent, Claude Haiku 5.5 through the Anthropic Chat Model node, at most 10 iterations. The rule table is its system prompt, rendered from `rules/triage_rules.json` | One source of truth: the prompt cannot drift from the table the labels were settled against |
 | FTA (MCP Client Tool) | Connects to the tools over MCP with the Bearer token and hands the agent five of them: `lookup_status_code`, `get_asset`, `get_asset_history`, `get_schedule_tags`, `get_region_contacts` (since v1.3; up to v1.2 these were five HTTP Request tools of its own) | The agent takes the same path as any outside client, so the score measures the MCP path and the security write up covers a path in use. n8n names the tools `FTA_lookup_status_code` and so on, so the prompt uses those names and Check Proposal records the plain ones |
-| Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human. Since v1.4, a `SIDE-H` proposed at 3 failures or more is changed to `SIDE-T` and the change recorded in `corrections` | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely. The side workflow rule is a threshold on a count, so code enforces it; the agent's message is left as written, so the approver sees both |
+| Check Proposal | Parses the reply, checks the verdict exists and matches its route, and sets the status from the verdict (since v1.2; the agent no longer writes one). A guard still replaces any status the agent may not propose with Needs a human. Since v1.4, a `SIDE-H` proposed at 3 failures or more is changed to `SIDE-T` and the change recorded in `corrections`; since v1.5, a plain or urgent Relay code on the wrong side of the 3 day cut moves to the other code of its pair, recorded the same way | The worst error in the brief is a row wrongly marked fixed. With the status taken from the verdict, and no verdict that maps to Fixed, it is impossible rather than unlikely. The side workflow rule is a threshold on a count, so code enforces it; the agent's message is left as written, so the approver sees both |
 | Send Proposal | Returns the proposal, the problems found, the tools called and the execution ID | The scorer reads the execution by its ID for the token counts |
 
 **The tools over MCP** (`n8n/mcp_tools.json`): n8n's MCP Server Trigger at `/mcp/fta-tools`, behind a Bearer Auth credential, the Project 2 pattern. Six HTTP Request tools sit behind it, one per lookup in `docs/TOOLS.md`, each a `GET` to the lookups API that hands back a `400` or `404` as data rather than an error, with three tries. Tool 1, `get_triage_rules`, is for outside clients: they have no rule table in a prompt.
@@ -257,5 +257,20 @@ After the run the labels were compared with the rows' intent: route 10 of 10 and
 
 - **Two held out sets so far:** 6 of 9 on route (B, v1.3, rule table v2.2) and 10 of 10 (C, v1.4.1, v2.3). They are different rows on different rules and versions, so they are not a trend. Ten rows, one run: one row is 10 points.
 - **On set C both verdict misses kept the route:** the codes that differ share a route, so the team the row goes to was right on all ten. On set B, three of the four misses were on the route.
+
+## v1.5: the urgency cut in code, evidence before verdict (Sat 10/24)
+
+At Mario's word ("Do both"), the two ideas left from the R24 and R29 reruns:
+
+- **The urgency cut, in Check Proposal.** `VOICE-R` and `VOICE-RU`, and `GHOST-R` and `GHOST-RU`, differ only by the days to the start date, which Check Row works out. A proposal on the wrong side of the 3 day cut moves to the other code of its pair and the move is recorded in `corrections`. It keeps the urgency consistent with the date; it cannot fix a wrong kind.
+- **Evidence before verdict, in the prompt.** Step 3 says to write the evidence first, and the reply's keys now list `evidence` before `verdict`, so the code is chosen after the reasons are written.
+
+18 unit checks of the new behaviour and the 16 v1.4 checks passed in Node before deploy; only `n8n/triage_agent.json` changed; no rule changed. Deployed with v1.4.1 saved first, read back published, every node matching the build.
+
+- **The 30 fitted rows, v1.5** (executions 1564 to 1800, all `success`; `eval/runs/2026-10-24_v1.5.json`): **route 30 of 30, verdict 30 of 30**, nothing flagged, nothing corrected in code. Cost: 455,796 input x $0.10/M + 18,619 output x $0.50/M = $0.0549, $0.00183 a row; 7.3 seconds a row.
+- **R24 and R29, three more runs each** (`eval/runs/2026-10-24_v1.5_partial*.json`). With the full run, **R24 answered `GHOST-T` 4 of 4** (v1.4: 4 of 7). **R29 answered `SHAPE-R` 3 of 4**; the fourth was `VOICE-R` at low confidence with the message "placeholder", though its own evidence says the partner names a format problem and no track is missing. So evidence first did not stop that slip, but the slip now shows itself: low confidence, a junk message, and no urgency mismatch for the code check to catch. Four runs against seven is a small sample.
+- **Every lookup accounted for:** 110 tool calls, 110 MCP executions (1569 to 1855); the lookups API ran 146, those plus one history read for each of the 36 rows.
+
+**Still fitted rows.** v1.5 changed after misses on rows already seen, so neither number is a held out score; the next one needs fresh rows labeled blind.
 
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
