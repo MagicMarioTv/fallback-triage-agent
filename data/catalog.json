@@ -2860,6 +2860,458 @@
           "detail": "E-7702"
         }
       ]
+    },
+    "AS-32811": {
+      "asset_id": "AS-32811",
+      "title": "Larchmont Bridge S2E3",
+      "series_id": "SR-339",
+      "partner": "Birch",
+      "region": "HOME",
+      "start_date": "2026-10-27",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T06:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T12:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T15:00:00Z",
+          "step": "package",
+          "event": "failed",
+          "detail": "E-2320: subtitle timing runs past the end of the program"
+        }
+      ]
+    },
+    "AS-32824": {
+      "asset_id": "AS-32824",
+      "title": "Saffron Point S1E6",
+      "series_id": "SR-340",
+      "partner": "Dune",
+      "region": "HOME",
+      "start_date": "2026-10-30",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "pending",
+      "history": [
+        {
+          "at": "2026-10-17T08:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T14:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T17:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T07:00:00Z",
+          "step": "publish",
+          "event": "held",
+          "detail": "E-6001: schedule tags pending"
+        }
+      ]
+    },
+    "AS-32837": {
+      "asset_id": "AS-32837",
+      "title": "Wren Hollow S2E2",
+      "series_id": "SR-341",
+      "partner": "Cedar",
+      "region": null,
+      "start_date": "2026-10-21",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": null,
+        "present": [
+          "video",
+          "audio:original"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T22:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T23:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T00:30:00Z",
+          "step": "transcode",
+          "event": "failed",
+          "detail": "E-5108: subtitle track for region not found"
+        }
+      ]
+    },
+    "AS-32843": {
+      "asset_id": "AS-32843",
+      "title": "Copperline Market S3E1",
+      "series_id": "SR-342",
+      "partner": "Aster",
+      "region": "EAST",
+      "start_date": "2026-10-25",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ]
+      },
+      "delivered": true,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-16T05:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-16T11:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-16T13:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-16T15:00:00Z",
+          "step": "deliver",
+          "event": "confirmed",
+          "detail": "partner confirmed receipt"
+        }
+      ]
+    },
+    "AS-32856": {
+      "asset_id": "AS-32856",
+      "title": "Ashgrove Lane S1E8",
+      "series_id": "SR-343",
+      "partner": "Elm",
+      "region": "NORTH",
+      "start_date": "2026-10-29",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T13:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T15:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T19:00:00Z",
+          "step": "transcode",
+          "event": "failed",
+          "detail": "E-1101: audio stream ended 41 seconds before the picture"
+        }
+      ]
+    },
+    "AS-32862": {
+      "asset_id": "AS-32862",
+      "title": "Pinecrest Fields S2E5",
+      "series_id": "SR-344",
+      "partner": "Birch",
+      "region": "SOUTH",
+      "start_date": "2026-10-28",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:south",
+          "subs:south"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:south",
+          "subs:south"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "pending",
+      "history": [
+        {
+          "at": "2026-10-17T09:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T15:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T18:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T08:00:00Z",
+          "step": "publish",
+          "event": "held",
+          "detail": "E-6001: schedule tags pending"
+        }
+      ]
+    },
+    "AS-32875": {
+      "asset_id": "AS-32875",
+      "title": "Bellwether Run S1E2",
+      "series_id": "SR-345",
+      "partner": "Cedar",
+      "region": "EAST",
+      "start_date": "2026-10-31",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T10:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T12:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        }
+      ]
+    },
+    "AS-32881": {
+      "asset_id": "AS-32881",
+      "title": "Kestrel Heights S1E7",
+      "series_id": "SR-346",
+      "partner": "Dune",
+      "region": "HOME",
+      "start_date": "2026-10-30",
+      "workflow": "side",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T20:00:00Z",
+          "step": "fetch",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T23:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T06:00:00Z",
+          "step": "publish",
+          "event": "failed",
+          "detail": "SW-PUB-03: publish step timed out"
+        }
+      ]
+    },
+    "AS-32894": {
+      "asset_id": "AS-32894",
+      "title": "Mirror Lake Diaries S2E4",
+      "series_id": "SR-347",
+      "partner": "Aster",
+      "region": "NORTH",
+      "start_date": "2026-10-16",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ]
+      },
+      "delivered": true,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-15T07:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-15T15:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-15T20:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-15T22:00:00Z",
+          "step": "deliver",
+          "event": "confirmed",
+          "detail": "partner confirmed receipt"
+        },
+        {
+          "at": "2026-10-18T11:00:00Z",
+          "step": "request",
+          "event": "failed",
+          "detail": "E-4401: request window has passed (retry)"
+        }
+      ]
     }
   }
 }

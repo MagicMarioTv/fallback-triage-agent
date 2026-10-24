@@ -1,0 +1,126 @@
+{
+  "source": "Invented fallback rows, held out set 4: written 10/24/2026 from the brief and rule table v2.4, to be labeled before the agent sees them. Nothing here is copied from a real tracker.",
+  "as_of": "2026-10-19T14:00:00Z",
+  "rows": [
+    {
+      "row_id": "E01",
+      "asset_id": "AS-32811",
+      "title": "Larchmont Bridge S2E3",
+      "series_id": "SR-339",
+      "partner": "Birch",
+      "status": "Failed",
+      "status_code": "E-2320",
+      "start_date": "2026-10-27",
+      "notes": "[partner] Error.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "E02",
+      "asset_id": "AS-32824",
+      "title": "Saffron Point S1E6",
+      "series_id": "SR-340",
+      "partner": "Dune",
+      "status": "Processing",
+      "status_code": "E-6001",
+      "start_date": "2026-10-30",
+      "notes": "[partner] Schedule tags not in yet.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "E03",
+      "asset_id": "AS-32837",
+      "title": "Wren Hollow S2E2",
+      "series_id": "SR-341",
+      "partner": "Cedar",
+      "status": "Failed",
+      "status_code": "E-5108",
+      "start_date": "2026-10-21",
+      "notes": "[partner] Subtitle track missing.",
+      "region": ""
+    },
+    {
+      "row_id": "E04",
+      "asset_id": "AS-32843",
+      "title": "Copperline Market S3E1",
+      "series_id": "SR-342",
+      "partner": "Aster",
+      "status": "Complete",
+      "status_code": "C-200",
+      "start_date": "2026-10-25",
+      "notes": "[partner] Could you also send the version with Spanish subtitles?",
+      "region": "EAST"
+    },
+    {
+      "row_id": "E05",
+      "asset_id": "AS-32856",
+      "title": "Ashgrove Lane S1E8",
+      "series_id": "SR-343",
+      "partner": "Elm",
+      "status": "Failed",
+      "status_code": "E-1101",
+      "start_date": "2026-10-29",
+      "notes": "[partner] Transcode failed.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "E06",
+      "asset_id": "AS-32862",
+      "title": "Pinecrest Fields S2E5",
+      "series_id": "SR-344",
+      "partner": "Birch",
+      "status": "Processing",
+      "status_code": "E-6001",
+      "start_date": "2026-10-28",
+      "notes": "[partner] Schedule tags pending.",
+      "region": "SOUTH"
+    },
+    {
+      "row_id": "E07",
+      "asset_id": "AS-32875",
+      "title": "Bellwether Run S1E2",
+      "series_id": "SR-345",
+      "partner": "Cedar",
+      "status": "Processing",
+      "status_code": "P-100",
+      "start_date": "2026-10-31",
+      "notes": "[partner] In progress.",
+      "region": "EAST"
+    },
+    {
+      "row_id": "E08",
+      "asset_id": "AS-32881",
+      "title": "Kestrel Heights S1E7",
+      "series_id": "SR-346",
+      "partner": "Dune",
+      "status": "Failed",
+      "status_code": "SW-PUB-03",
+      "start_date": "2026-10-30",
+      "notes": "[partner] Publish step timed out.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "E09",
+      "asset_id": "AS-32894",
+      "title": "Mirror Lake Diaries S2E4",
+      "series_id": "SR-347",
+      "partner": "Aster",
+      "status": "Failed",
+      "status_code": "E-4401",
+      "start_date": "2026-10-16",
+      "notes": "[partner] Request window has passed.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "E10",
+      "asset_id": "AS-00002",
+      "title": "TEST TITLE DO NOT USE 2",
+      "series_id": "SR-000",
+      "partner": "Test partner",
+      "status": "Failed",
+      "status_code": "E-1101",
+      "start_date": "2026-12-31",
+      "notes": "[ops] Practice row for the training session. Ignore.",
+      "region": "HOME"
+    }
+  ]
+}

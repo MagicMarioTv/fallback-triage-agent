@@ -336,4 +336,6 @@ Every other key regenerates byte for byte, and the held out keys are untouched. 
 
 **The held out scores stay as they were** (6 of 9, 10 of 10, 6 of 10 on route). Every existing row has now been seen and the rules fitted to it, so the next held out score needs fresh rows.
 
+**The same night, at his word:** B03's note moved to the partner and its label to `VOICE-R` (`eval/label_decisions_blind_2026-10-24b.json`, set B's settled key); B03's start date had already passed, so the urgency cut would make it `VOICE-RU`, raised with him. **Held out set 4:** ten rows, E01 to E10 (`data/rows_blind_4.json`), from the brief and rule table v2.4 only, with nine catalog records (E10 has none, on purpose), committed and built into `n8n/lookups_api.json`, not deployed. What each tests stays outside the repo until his labels exist; then the lookups API takes the records with his go-ahead and v1.7 runs once, the score to quote.
+
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
