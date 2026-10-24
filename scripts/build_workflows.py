@@ -31,8 +31,11 @@ BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
 MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
-AGENT_VERSION = "v1.4.1"  # v1.3 with the side workflow's failures counted in code (Mario, 10/22/2026);
-# .1: Get History without retries, which re-asked on a 404 (Mario, 10/22/2026)
+AGENT_VERSION = "v1.5"  # v1.4.1 with the urgency cut checked in code and the evidence written
+# before the verdict (Mario, 10/24/2026). v1.4: the side workflow's failures counted in code;
+# v1.4.1: Get History without retries, which re-asked on a 404 (both Mario, 10/22/2026)
+# The plain and urgent Relay verdicts of the same kind: they differ only by the days to the start date.
+URGENT_PAIRS = {"VOICE-R": "VOICE-RU", "GHOST-R": "GHOST-RU"}
 MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
 MAX_ITERATIONS = 10
 
@@ -212,7 +215,8 @@ def system_prompt(rules):
         f"{asset} gives the workflow, region, source and tracks. {history} gives each event with its "
         f"hours before the as of time, and whether the asset delivered. {tags} gives pending or present. "
         f"{contacts} gives who to contact in a region. A catalog 404 is an answer, not a failure.",
-        "3. Choose exactly one verdict from the verdict table.",
+        "3. Write the evidence first, then choose exactly one verdict from the verdict table: the one "
+        "the evidence supports. Check that the verdict's kind is the kind the evidence describes.",
         "4. Reply with the JSON object described at the end, and nothing else.",
         "",
         "Dates: the message gives the as of time and the days until the start date, already worked out, and "
@@ -246,11 +250,13 @@ def system_prompt(rules):
     out += [f"- {a}" for a in rules["agent_rules"]]
     out += [
         "",
-        "Reply with one JSON object and nothing else: no code fence, no text before or after it. Its keys:",
+        "Reply with one JSON object and nothing else: no code fence, no text before or after it. "
+        "Its keys, in this order:",
         "- row_id: the row's row_id",
-        "- verdict: one verdict from the table",
+        "- evidence: a list of short strings, each naming a field or a lookup and what it showed. "
+        "It comes before the verdict, so the verdict follows from it",
+        "- verdict: the one verdict from the table that the evidence above supports",
         f"- route: that verdict's route id, one of {', '.join(route_name)}",
-        "- evidence: a list of short strings, each naming a field or a lookup and what it showed",
         "- confidence: low, medium or high",
         "- message: the comment or ticket text the route needs, or for Needs a human, what you saw. One to three sentences.",
     ]
@@ -326,8 +332,12 @@ const VERDICTS = __VERDICTS__;
 const ROUTES = __ROUTES__;
 const ALLOWED_STATUSES = __STATUSES__;
 const SIDE_REPEAT = __SIDE_REPEAT__;
+const URGENT_MAX = __URGENT_MAX__;
+const URGENT_OF = __URGENT_PAIRS__;
+const PLAIN_OF = Object.fromEntries(Object.entries(URGENT_OF).map(([plain, urgent]) => [urgent, plain]));
 
 const row = $('Check Row').first().json.row;
+const daysToStart = $('Check Row').first().json.days_to_start;
 const failures = $('Count Failures').first().json.failures;
 const reply = $json.output;
 const problems = [];
@@ -372,6 +382,23 @@ if (p) {
     corrections.push(`SIDE-H proposed with ${failures.count} failures at the ${failures.step} step; `
       + `the rule table says SIDE-T at ${SIDE_REPEAT} or more, so it was changed to SIDE-T`);
     proposal = { ...proposal, verdict: 'SIDE-T', route: t.route, status: t.status };
+  }
+
+  // The urgency cut, checked here (since v1.5). A plain and an urgent Relay verdict of the same
+  // kind differ only by the days to the start date, which Check Row worked out: URGENT_MAX days
+  // or fewer is urgent. A proposal on the wrong side of the cut moves to the other code of its
+  // pair, and the move is recorded for the approver. It cannot fix a wrong kind (R29 on v1.4
+  // answered VOICE-RU on a Wrong Shape row); it only keeps the urgency consistent with the date.
+  if (typeof daysToStart === 'number') {
+    let to = null;
+    if (URGENT_OF[proposal.verdict] && daysToStart <= URGENT_MAX) to = URGENT_OF[proposal.verdict];
+    else if (PLAIN_OF[proposal.verdict] && daysToStart > URGENT_MAX) to = PLAIN_OF[proposal.verdict];
+    if (to) {
+      const t = VERDICTS[to];
+      corrections.push(`${proposal.verdict} proposed with ${daysToStart} days to the start date; `
+        + `the rule table's cut is ${URGENT_MAX} days or fewer for urgent, so it was changed to ${to}`);
+      proposal = { ...proposal, verdict: to, route: t.route, status: t.status };
+    }
   }
 
   // A second lock. No verdict maps to Fixed (render.py fails the build if one does),
@@ -467,7 +494,7 @@ def build_agent(rules):
     verdicts = {v["verdict"]: {"route": v["route"], "status": v["status"]} for v in rules["verdicts"]}
     routes = [r["id"] for r in rules["routes"]]
     allowed = [s["name"] for s in rules["statuses"] if s["agent_may_propose"]]
-    for v in ("SIDE-H", "SIDE-T"):
+    for v in ("SIDE-H", "SIDE-T", *URGENT_PAIRS, *URGENT_PAIRS.values()):
         if v not in verdicts:
             sys.exit(f"Check Proposal names {v}, which the rule table no longer has")
     check_row = CHECK_ROW_JS.replace("__FIELDS__", json.dumps(ROW_FIELDS))
@@ -476,6 +503,8 @@ def build_agent(rules):
                       .replace("__ROUTES__", json.dumps(routes))
                       .replace("__STATUSES__", json.dumps(allowed))
                       .replace("__SIDE_REPEAT__", str(int(rules["thresholds"]["side_repeat_failures"])))
+                      .replace("__URGENT_MAX__", str(int(rules["thresholds"]["urgent_max_days"])))
+                      .replace("__URGENT_PAIRS__", json.dumps(URGENT_PAIRS))
                       .replace("__AGENT_VERSION__", AGENT_VERSION)
                       .replace("__MODEL__", MODEL)
                       .replace("__TOOL_PREFIX__", TOOL_PREFIX))
