@@ -1,0 +1,126 @@
+{
+  "source": "Invented fallback rows, held out set 3: written 10/24/2026 from the brief and rule table v2.3, to be labeled before the agent sees them. Nothing here is copied from a real tracker.",
+  "as_of": "2026-10-19T14:00:00Z",
+  "rows": [
+    {
+      "row_id": "D01",
+      "asset_id": "AS-32610",
+      "title": "Hollowbrook Station S1E4",
+      "series_id": "SR-329",
+      "partner": "Cedar",
+      "status": "Failed",
+      "status_code": "E-5108",
+      "start_date": "2026-10-25",
+      "notes": "[partner] Rejected: the east subtitles are missing.",
+      "region": "EAST"
+    },
+    {
+      "row_id": "D02",
+      "asset_id": "AS-32624",
+      "title": "Marigold Coast S2E1",
+      "series_id": "SR-330",
+      "partner": "Birch",
+      "status": "Failed",
+      "status_code": "E-2310",
+      "start_date": "2026-10-30",
+      "notes": "[partner] Processing failed.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "D03",
+      "asset_id": "AS-32637",
+      "title": "Thistle Run S1E9",
+      "series_id": "SR-331",
+      "partner": "Aster",
+      "status": "Processing",
+      "status_code": "P-100",
+      "start_date": "2026-10-21",
+      "notes": "[partner] In progress.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "D04",
+      "asset_id": "AS-32645",
+      "title": "Cinder Hollow S3E2",
+      "series_id": "SR-332",
+      "partner": "Elm",
+      "status": "Processing",
+      "status_code": "E-6001",
+      "start_date": "2026-10-29",
+      "notes": "[partner] Schedule tags pending.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "D05",
+      "asset_id": "AS-32658",
+      "title": "Lark Meadow S1E1",
+      "series_id": "SR-333",
+      "partner": "Dune",
+      "status": "Failed",
+      "status_code": "E-5102",
+      "start_date": "2026-10-28",
+      "notes": "[partner] Audio track missing.",
+      "region": ""
+    },
+    {
+      "row_id": "D06",
+      "asset_id": "AS-32661",
+      "title": "Ferrous Lane S2E6",
+      "series_id": "SR-334",
+      "partner": "Cedar",
+      "status": "Failed",
+      "status_code": "E-4401",
+      "start_date": "2026-10-17",
+      "notes": "[partner] Window passed.",
+      "region": "NORTH"
+    },
+    {
+      "row_id": "D07",
+      "asset_id": "AS-32679",
+      "title": "Juniper Wharf S1E3",
+      "series_id": "SR-335",
+      "partner": "Dune",
+      "status": "Failed",
+      "status_code": "SW-FET-02",
+      "start_date": "2026-10-31",
+      "notes": "[partner] Fetch failed.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "D08",
+      "asset_id": "AS-32682",
+      "title": "Quillon Bay",
+      "series_id": "SR-336",
+      "partner": "Elm",
+      "status": "Failed",
+      "status_code": "E-3105",
+      "start_date": "2026-10-20",
+      "notes": "[partner] No source file found.",
+      "region": "HOME"
+    },
+    {
+      "row_id": "D09",
+      "asset_id": "AS-32696",
+      "title": "Brightwater Lane S2E8",
+      "series_id": "SR-337",
+      "partner": "Aster",
+      "status": "Complete",
+      "status_code": "C-200",
+      "start_date": "2026-10-23",
+      "notes": "[content team] Could you send the version with audio description as well?",
+      "region": "EAST"
+    },
+    {
+      "row_id": "D10",
+      "asset_id": "AS-32704",
+      "title": "Osprey Ridge S1E5",
+      "series_id": "SR-338",
+      "partner": "Birch",
+      "status": "Failed",
+      "status_code": "E-7702",
+      "start_date": "2026-10-30",
+      "notes": "[partner] Error.",
+      "region": "NORTH"
+    }
+  ]
+}

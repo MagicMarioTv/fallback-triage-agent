@@ -2384,6 +2384,482 @@
           "detail": "E-3101: selection rule returned no match"
         }
       ]
+    },
+    "AS-32610": {
+      "asset_id": "AS-32610",
+      "title": "Hollowbrook Station S1E4",
+      "series_id": "SR-329",
+      "partner": "Cedar",
+      "region": "EAST",
+      "start_date": "2026-10-25",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:east"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T05:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T11:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T13:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T18:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T02:00:00Z",
+          "step": "deliver",
+          "event": "rejected",
+          "detail": "E-5108: subs:east missing"
+        }
+      ]
+    },
+    "AS-32624": {
+      "asset_id": "AS-32624",
+      "title": "Marigold Coast S2E1",
+      "series_id": "SR-330",
+      "partner": "Birch",
+      "region": "HOME",
+      "start_date": "2026-10-30",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T08:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T14:00:00Z",
+          "step": "transcode",
+          "event": "failed",
+          "detail": "E-2310: audio and picture durations do not match"
+        }
+      ]
+    },
+    "AS-32637": {
+      "asset_id": "AS-32637",
+      "title": "Thistle Run S1E9",
+      "series_id": "SR-331",
+      "partner": "Aster",
+      "region": "NORTH",
+      "start_date": "2026-10-21",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-19T02:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T04:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        }
+      ]
+    },
+    "AS-32645": {
+      "asset_id": "AS-32645",
+      "title": "Cinder Hollow S3E2",
+      "series_id": "SR-332",
+      "partner": "Elm",
+      "region": "HOME",
+      "start_date": "2026-10-29",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "pending",
+      "history": [
+        {
+          "at": "2026-10-17T10:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T16:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T19:00:00Z",
+          "step": "package",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T09:00:00Z",
+          "step": "publish",
+          "event": "held",
+          "detail": "E-6001: schedule tags pending"
+        }
+      ]
+    },
+    "AS-32658": {
+      "asset_id": "AS-32658",
+      "title": "Lark Meadow S1E1",
+      "series_id": "SR-333",
+      "partner": "Dune",
+      "region": null,
+      "start_date": "2026-10-28",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": null,
+        "present": [
+          "video",
+          "audio:original"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T19:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T20:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-18T21:00:00Z",
+          "step": "transcode",
+          "event": "failed",
+          "detail": "E-5102: audio track for region not found"
+        }
+      ]
+    },
+    "AS-32661": {
+      "asset_id": "AS-32661",
+      "title": "Ferrous Lane S2E6",
+      "series_id": "SR-334",
+      "partner": "Cedar",
+      "region": "NORTH",
+      "start_date": "2026-10-17",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ]
+      },
+      "delivered": null,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-16T03:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-16T12:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-16T16:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T16:00:00Z",
+          "step": "deliver",
+          "event": "no confirmation",
+          "detail": "no receipt from the partner after 24 hours"
+        },
+        {
+          "at": "2026-10-18T20:00:00Z",
+          "step": "request",
+          "event": "failed",
+          "detail": "E-4401: request window has passed (retry)"
+        }
+      ]
+    },
+    "AS-32679": {
+      "asset_id": "AS-32679",
+      "title": "Juniper Wharf S1E3",
+      "series_id": "SR-335",
+      "partner": "Dune",
+      "region": "HOME",
+      "start_date": "2026-10-31",
+      "workflow": "side",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-19T07:00:00Z",
+          "step": "fetch",
+          "event": "failed",
+          "detail": "SW-FET-02: fetch step failed"
+        }
+      ]
+    },
+    "AS-32682": {
+      "asset_id": "AS-32682",
+      "title": "Quillon Bay",
+      "series_id": "SR-336",
+      "partner": "Elm",
+      "region": "HOME",
+      "start_date": "2026-10-20",
+      "workflow": "main",
+      "source": {
+        "on_record": false,
+        "note": "No source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "subs:home"
+        ],
+        "present": []
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-19T09:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T09:05:00Z",
+          "step": "source select",
+          "event": "failed",
+          "detail": "E-3105: no source found for the asset"
+        }
+      ]
+    },
+    "AS-32696": {
+      "asset_id": "AS-32696",
+      "title": "Brightwater Lane S2E8",
+      "series_id": "SR-337",
+      "partner": "Aster",
+      "region": "EAST",
+      "start_date": "2026-10-23",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:east",
+          "subs:east"
+        ]
+      },
+      "delivered": true,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-17T04:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T10:00:00Z",
+          "step": "transcode",
+          "event": "completed",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T12:00:00Z",
+          "step": "deliver",
+          "event": "sent",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-17T14:00:00Z",
+          "step": "deliver",
+          "event": "confirmed",
+          "detail": "partner confirmed receipt"
+        }
+      ]
+    },
+    "AS-32704": {
+      "asset_id": "AS-32704",
+      "title": "Osprey Ridge S1E5",
+      "series_id": "SR-338",
+      "partner": "Birch",
+      "region": "NORTH",
+      "start_date": "2026-10-30",
+      "workflow": "main",
+      "source": {
+        "on_record": true,
+        "note": "One source file on record."
+      },
+      "components": {
+        "expected": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ],
+        "present": [
+          "video",
+          "audio:original",
+          "audio:north",
+          "subs:north"
+        ]
+      },
+      "delivered": false,
+      "schedule_tags": "present",
+      "history": [
+        {
+          "at": "2026-10-18T22:00:00Z",
+          "step": "request",
+          "event": "queued",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T01:00:00Z",
+          "step": "transcode",
+          "event": "started",
+          "detail": ""
+        },
+        {
+          "at": "2026-10-19T03:00:00Z",
+          "step": "transcode",
+          "event": "failed",
+          "detail": "E-7702"
+        }
+      ]
     }
   }
 }

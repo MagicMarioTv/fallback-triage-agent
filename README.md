@@ -288,6 +288,8 @@ At Mario's word, after R29's v1.5 slip (`VOICE-R` with the message "placeholder"
 - **R07 three more times:** `SHAPE-R` all three (`eval/runs/2026-10-24_v1.6_partial*.json`), so 3 of 4. R07 has answered at medium confidence in every run since Day 1, the row written to sit on the Wrong Shape line; four runs cannot separate v1.6 from that.
 - **Every lookup accounted for:** 100 tool calls, 100 MCP executions (1862 to 2154); the lookups API ran 166, those plus two direct reads for each of the 33 rows.
 
-Still fitted rows: the next held out score is held out set 3, below.
+Still fitted rows: the next held out score is held out set 3.
+
+**Held out set 3,** written the same day at Mario's word: ten rows, D01 to D10 (`data/rows_blind_3.json`), from the brief and rule table v2.3 only, with their catalog records (committed and built into `n8n/lookups_api.json`, not deployed). What each tests is kept outside the repo until his labels exist. After he labels, the lookups API takes their records with his go-ahead, and v1.6 runs once on them: the score to quote.
 
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
