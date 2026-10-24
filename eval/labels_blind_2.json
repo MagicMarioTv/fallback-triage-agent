@@ -1,0 +1,106 @@
+{
+  "source": "labels_blind_2_export_2026-10-24.json",
+  "decisions": null,
+  "labels": [
+    {
+      "row_id": "C01",
+      "route": "relay",
+      "verdict": "VOICE-RU",
+      "route_written": "relay",
+      "verdict_written": "VOICE-RU",
+      "why": "Audio is missing and it is within three days so the urgency would be high",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C02",
+      "route": "relay",
+      "verdict": "GHOST-R",
+      "route_written": "relay",
+      "verdict_written": "GHOST-R",
+      "why": "A relay to the content team since there\u2019s no source file on record so they need to send that source video",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C03",
+      "route": "in_house",
+      "verdict": "SIDE-H",
+      "route_written": "in_house",
+      "verdict_written": "SIDE-H",
+      "why": "A restart field once another restart should be attempted and see if it works this time",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C04",
+      "route": "desk_ticket",
+      "verdict": "SPIN-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SPIN-T",
+      "why": "The asset has been stalled transcode processing for over 24 hours so this is a ticket to engineering",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C05",
+      "route": "in_house",
+      "verdict": "CLOCK-H",
+      "route_written": "in_house",
+      "verdict_written": "CLOCK-H",
+      "why": "This is something in house that the operations team will look into to see if refreshing the MAM will update the delivery status",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C06",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "The schedule tags are still pending, so we\u2019ll reach out to the content team or whatever team handles schedule tags to let us know when they will be scheduled",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C07",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
+      "why": "The partner notes say that the wrong text file was attached to this asset. We will reach out to the content team to see if they can provide the corrected captions version.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C08",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "Unknown error so you would make a ticket to the engineering team and copy and paste the exact status code and message",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C09",
+      "route": "needs_human",
+      "verdict": "HUMAN-LEGACY",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-LEGACY",
+      "why": "This is for a legacy workflow that is being retired so human would have to confirm that it is for the legacy, workflow and market as a asset to disregard",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "C10",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "I\u2019m labeling this as shout tea because there is a source on file but for some reason it wasn\u2019t selected in the Tran code process so engineering will need to take a look and investigate",
+      "state": "ok",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "source": "Fresh Row Labels 2 page (claude.ai/artifact/QNxdSfb7vzrph6VaDqsb18), db collection labels, read back 10/24/2026. Mario's labels as given, unedited.",
+  "labels": [
+    {
+      "route": "relay",
+      "row_id": "C01",
+      "updatedAt": "2026-10-24T12:04:50.372Z",
+      "verdict": "VOICE-RU",
+      "why": "Audio is missing and it is within three days so the urgency would be high"
+    },
+    {
+      "route": "relay",
+      "row_id": "C02",
+      "updatedAt": "2026-10-24T12:05:33.176Z",
+      "verdict": "GHOST-R",
+      "why": "A relay to the content team since there’s no source file on record so they need to send that source video"
+    },
+    {
+      "route": "in_house",
+      "row_id": "C03",
+      "updatedAt": "2026-10-24T12:06:21.961Z",
+      "verdict": "SIDE-H",
+      "why": "A restart field once another restart should be attempted and see if it works this time"
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "C04",
+      "updatedAt": "2026-10-24T12:07:17.961Z",
+      "verdict": "SPIN-T",
+      "why": "The asset has been stalled transcode processing for over 24 hours so this is a ticket to engineering"
+    },
+    {
+      "route": "in_house",
+      "row_id": "C05",
+      "updatedAt": "2026-10-24T12:08:40.952Z",
+      "verdict": "CLOCK-H",
+      "why": "This is something in house that the operations team will look into to see if refreshing the MAM will update the delivery status"
+    },
+    {
+      "route": "relay",
+      "row_id": "C06",
+      "updatedAt": "2026-10-24T12:09:58.493Z",
+      "verdict": "VOICE-R",
+      "why": "The schedule tags are still pending, so we’ll reach out to the content team or whatever team handles schedule tags to let us know when they will be scheduled"
+    },
+    {
+      "route": "relay",
+      "row_id": "C07",
+      "updatedAt": "2026-10-24T12:11:26.332Z",
+      "verdict": "SHAPE-R",
+      "why": "The partner notes say that the wrong text file was attached to this asset. We will reach out to the content team to see if they can provide the corrected captions version."
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "C08",
+      "updatedAt": "2026-10-24T12:12:06.483Z",
+      "verdict": "SHOUT-T",
+      "why": "Unknown error so you would make a ticket to the engineering team and copy and paste the exact status code and message"
+    },
+    {
+      "route": "needs_human",
+      "row_id": "C09",
+      "updatedAt": "2026-10-24T12:12:44.572Z",
+      "verdict": "HUMAN-LEGACY",
+      "why": "This is for a legacy workflow that is being retired so human would have to confirm that it is for the legacy, workflow and market as a asset to disregard"
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "C10",
+      "updatedAt": "2026-10-24T12:13:36.004Z",
+      "verdict": "SHOUT-T",
+      "why": "I’m labeling this as shout tea because there is a source on file but for some reason it wasn’t selected in the Tran code process so engineering will need to take a look and investigate"
+    }
+  ]
+}
