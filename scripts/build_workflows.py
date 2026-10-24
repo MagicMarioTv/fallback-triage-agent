@@ -31,11 +31,17 @@ BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
 MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
-AGENT_VERSION = "v1.5"  # v1.4.1 with the urgency cut checked in code and the evidence written
+AGENT_VERSION = "v1.6"  # v1.5 with the catalog read before the agent, a kind check and a message
+# check (Mario, 10/24/2026). v1.5: the urgency cut checked in code and the evidence written
 # before the verdict (Mario, 10/24/2026). v1.4: the side workflow's failures counted in code;
 # v1.4.1: Get History without retries, which re-asked on a 404 (both Mario, 10/22/2026)
 # The plain and urgent Relay verdicts of the same kind: they differ only by the days to the start date.
 URGENT_PAIRS = {"VOICE-R": "VOICE-RU", "GHOST-R": "GHOST-RU"}
+# The Missing Voice verdicts: each needs a track the catalog shows missing.
+VOICE_VERDICTS = ["VOICE-R", "VOICE-RU"]
+# A message shorter than this, or one of the stock words, is not one a person can send.
+MIN_MESSAGE_WORDS = 5
+STOCK_MESSAGES = ["placeholder", "tbd", "todo", "n/a", "none", "message", "lorem ipsum"]
 MODEL = "claude-haiku-5-5"  # Mario's pick for v1, 10/17/2026
 MAX_ITERATIONS = 10
 
@@ -267,6 +273,7 @@ USER_PROMPT = """=Triage this fallback row.
 As of: {{ $json.as_of }} UTC
 Days until the start date: {{ $json.days_to_start }} (negative means it has passed)
 Failures at the step that failed last, counted from the history: {{ $json.failures_text }}
+Tracks missing in the catalog, from the workflow's own read: {{ $json.missing_tracks_text }}
 
 Row:
 {{ JSON.stringify($json.row, null, 2) }}"""
@@ -325,6 +332,24 @@ if (events) {
 return [{ json: { ...intake, failures, failures_text: failuresText } }];
 """
 
+READ_CATALOG_JS = r"""// Reads the catalog's missing tracks, the fact a Missing Voice verdict rests on, so Check
+// Proposal can test a VOICE verdict against it and the agent sees the same fact (Mario,
+// 10/24/2026). The input is the lookups API's get_asset answer.
+const prior = $('Count Failures').first().json;
+const tracks = $json.tracks;
+let missing = null;
+let missingText = 'unknown: the catalog read gave no record';
+
+if (tracks && Array.isArray(tracks.missing)) {
+  missing = tracks.missing;
+  missingText = missing.length ? missing.join(', ') : 'none';
+} else if (tracks && tracks.missing === null) {
+  missingText = 'unknown: the asset has no region on record, so no track can be called missing';
+}
+
+return [{ json: { ...prior, missing_tracks: missing, missing_tracks_text: missingText } }];
+"""
+
 CHECK_PROPOSAL_JS = r"""// The agent's last message should be one JSON object. Parse it and check it against
 // the rule table. The status is not the agent's to write: it comes from the verdict here,
 // so the agent can never propose Fixed or a status that disagrees with its verdict.
@@ -335,9 +360,13 @@ const SIDE_REPEAT = __SIDE_REPEAT__;
 const URGENT_MAX = __URGENT_MAX__;
 const URGENT_OF = __URGENT_PAIRS__;
 const PLAIN_OF = Object.fromEntries(Object.entries(URGENT_OF).map(([plain, urgent]) => [urgent, plain]));
+const VOICE_VERDICTS = __VOICE_VERDICTS__;
+const MIN_MESSAGE_WORDS = __MIN_MESSAGE_WORDS__;
+const STOCK_MESSAGES = __STOCK_MESSAGES__;
 
 const row = $('Check Row').first().json.row;
 const daysToStart = $('Check Row').first().json.days_to_start;
+const missingTracks = $('Read Catalog').first().json.missing_tracks;
 const failures = $('Count Failures').first().json.failures;
 const reply = $json.output;
 const problems = [];
@@ -399,6 +428,21 @@ if (p) {
         + `the rule table's cut is ${URGENT_MAX} days or fewer for urgent, so it was changed to ${to}`);
       proposal = { ...proposal, verdict: to, route: t.route, status: t.status };
     }
+  }
+
+  // The kind check (since v1.6). A Missing Voice verdict needs a track the catalog shows missing.
+  // When the catalog read found the record and nothing is missing, the verdict contradicts the
+  // rule table. It is flagged for the approver, not changed: the right kind cannot be known here.
+  if (VOICE_VERDICTS.includes(proposal.verdict) && Array.isArray(missingTracks) && missingTracks.length === 0) {
+    problems.push(`${proposal.verdict} is a Missing Voice verdict, but the catalog shows no missing track`);
+  }
+
+  // The message check (since v1.6). The message is what a person sends on, so an empty one, a
+  // few words, or a stock word such as "placeholder" (R29 on v1.5) is flagged.
+  const msg = proposal.message.trim();
+  if (msg.split(/\s+/).filter(Boolean).length < MIN_MESSAGE_WORDS
+      || STOCK_MESSAGES.includes(msg.toLowerCase().replace(/[.!]+$/, ''))) {
+    problems.push(`the message is not one a person can send: "${msg.slice(0, 40)}"`);
   }
 
   // A second lock. No verdict maps to Fixed (render.py fails the build if one does),
@@ -494,7 +538,7 @@ def build_agent(rules):
     verdicts = {v["verdict"]: {"route": v["route"], "status": v["status"]} for v in rules["verdicts"]}
     routes = [r["id"] for r in rules["routes"]]
     allowed = [s["name"] for s in rules["statuses"] if s["agent_may_propose"]]
-    for v in ("SIDE-H", "SIDE-T", *URGENT_PAIRS, *URGENT_PAIRS.values()):
+    for v in ("SIDE-H", "SIDE-T", *URGENT_PAIRS, *URGENT_PAIRS.values(), *VOICE_VERDICTS):
         if v not in verdicts:
             sys.exit(f"Check Proposal names {v}, which the rule table no longer has")
     check_row = CHECK_ROW_JS.replace("__FIELDS__", json.dumps(ROW_FIELDS))
@@ -505,6 +549,9 @@ def build_agent(rules):
                       .replace("__SIDE_REPEAT__", str(int(rules["thresholds"]["side_repeat_failures"])))
                       .replace("__URGENT_MAX__", str(int(rules["thresholds"]["urgent_max_days"])))
                       .replace("__URGENT_PAIRS__", json.dumps(URGENT_PAIRS))
+                      .replace("__VOICE_VERDICTS__", json.dumps(VOICE_VERDICTS))
+                      .replace("__MIN_MESSAGE_WORDS__", str(MIN_MESSAGE_WORDS))
+                      .replace("__STOCK_MESSAGES__", json.dumps(STOCK_MESSAGES))
                       .replace("__AGENT_VERSION__", AGENT_VERSION)
                       .replace("__MODEL__", MODEL)
                       .replace("__TOOL_PREFIX__", TOOL_PREFIX))
@@ -541,23 +588,34 @@ def build_agent(rules):
         # A failed read leaves the count unknown, which the agent and Check Proposal both handle.
         }, onError="continueRegularOutput"),
         node("Count Failures", "n8n-nodes-base.code", 2, [880, 0], {"jsCode": COUNT_FAILURES_JS}),
-        node("Triage Agent", "@n8n/n8n-nodes-langchain.agent", 2, [1100, -20],
+        # The catalog record, read by the workflow for its own kind check (since v1.6). Straight
+        # to the lookups API like Get History, and like it without retries.
+        node("Get Asset", "n8n-nodes-base.httpRequest", 4.2, [1100, 0], {
+            "url": f"{BASE_URL}/webhook/{LOOKUPS_PATH}",
+            "sendQuery": True,
+            "queryParameters": {"parameters": [
+                {"name": "tool", "value": "get_asset"},
+                {"name": "asset_id", "value": "={{ $json.row.asset_id }}"}]},
+            "options": {"response": {"response": {"neverError": True}}},
+        }, onError="continueRegularOutput"),
+        node("Read Catalog", "n8n-nodes-base.code", 2, [1320, 0], {"jsCode": READ_CATALOG_JS}),
+        node("Triage Agent", "@n8n/n8n-nodes-langchain.agent", 2, [1540, -20],
              {"promptType": "define", "text": USER_PROMPT,
               "options": {"systemMessage": system_prompt(rules), "maxIterations": MAX_ITERATIONS,
                           "returnIntermediateSteps": True}},
              onError="continueRegularOutput"),
-        node("Anthropic Chat Model", "@n8n/n8n-nodes-langchain.lmChatAnthropic", 1.5, [900, 260],
+        node("Anthropic Chat Model", "@n8n/n8n-nodes-langchain.lmChatAnthropic", 1.5, [1340, 260],
              {"model": {"__rl": True, "mode": "id", "value": MODEL},
               "options": {"maxTokensToSample": 8000}},
              credentials={"anthropicApi": ANTHROPIC_CRED}),
-        node("Check Proposal", "n8n-nodes-base.code", 2, [1460, -20], {"jsCode": check_proposal}),
-        node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [1680, -20],
+        node("Check Proposal", "n8n-nodes-base.code", 2, [1900, -20], {"jsCode": check_proposal}),
+        node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [2120, -20],
              {"respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {}}),
     ]
     # Every lookup goes through the MCP endpoint, the same path any outside MCP client takes.
     # Tools 2 to 6 only: the rule table is already in the system prompt, so get_triage_rules
     # would cost a round trip per row and give the model a way to skip the rules.
-    nodes.append(node(MCP_CLIENT_NODE, "@n8n/n8n-nodes-langchain.mcpClientTool", 1.4, [1280, 260], {
+    nodes.append(node(MCP_CLIENT_NODE, "@n8n/n8n-nodes-langchain.mcpClientTool", 1.4, [1720, 260], {
         "endpointUrl": f"{BASE_URL}/mcp/{MCP_PATH}",
         "serverTransport": "httpStreamable",
         "authentication": "bearerAuth",
@@ -571,7 +629,9 @@ def build_agent(rules):
     link(connections, "Check Row", "Row Valid?")
     link(connections, "Row Valid?", "Get History", out_index=0)
     link(connections, "Get History", "Count Failures")
-    link(connections, "Count Failures", "Triage Agent")
+    link(connections, "Count Failures", "Get Asset")
+    link(connections, "Get Asset", "Read Catalog")
+    link(connections, "Read Catalog", "Triage Agent")
     link(connections, "Row Valid?", "Reject Row", out_index=1)
     link(connections, "Triage Agent", "Check Proposal")
     link(connections, "Check Proposal", "Send Proposal")
