@@ -1,0 +1,111 @@
+{
+  "source": "labels_blind_3_export_2026-10-24.json",
+  "decisions": "label_decisions_blind_3_2026-10-24.json",
+  "labels": [
+    {
+      "row_id": "D01",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "Subtitles are missing, so reach out to the content team to deliver them",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D02",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
+      "why": "There is a mismatch with the audio and video files. We reach out to the content team to provide the corrected files.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D03",
+      "route": "in_house",
+      "verdict": "SPIN-W",
+      "route_written": "in_house",
+      "verdict_written": "SPIN-W",
+      "why": "Yes, it has a start date of two days but it\u2019s only been processing for 10 hours so the in-house operations team will continue to monitor this asset",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D04",
+      "route": "relay",
+      "verdict": "TAG-R",
+      "route_written": "relay",
+      "verdict_written": "TAG-R",
+      "why": "Schedule tags are pending, so we will reach out to the content team to let us know when the tags will be scheduled",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D05",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "Auto track is missing and it\u2019s not within the urgency of being loud so yeah, we would reach out to the content team to provide us the audio track that is missing",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D06",
+      "route": "desk_ticket",
+      "verdict": "CLOCK-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "CLOCK-T",
+      "why": "We never got a confirmation receipt from the vendor so we would make a ticket for engineering to investigate why this asset didn\u2019t deliver on its launch date",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D07",
+      "route": "desk_ticket",
+      "verdict": "SIDE-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SIDE-T",
+      "why": "The specific failure is not something the operations team can handle need to make a ticket to the Desk support team",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D08",
+      "route": "relay",
+      "verdict": "GHOST-RU",
+      "route_written": "relay",
+      "verdict_written": "GHOST-RU",
+      "why": "There is no source on record and this starts tomorrow, so this is a urgent request that we have to reach out to the content team for",
+      "state": "ok",
+      "note": "",
+      "as_given": {
+        "route": "relay",
+        "verdict": "VOICE-RU"
+      },
+      "decision": "His answer, 10/24: 'D08 is GHOST-RU ( That was my mistake. Yes, this should be ghost RU since there is no source on record.)' First labeled Relay VOICE-RU. The route does not change."
+    },
+    {
+      "row_id": "D09",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "We would reach out to the content team to give us the audio file specifically request, and also update the note. It shouldn\u2019t come from the content team. It should come from the partner partner is the correct categorization of people that would ask for a specific audio file not the content team content team is to people we reach out to and contact in order to help this request.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "D10",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "This error code is not covered in the SOP so we would reach out to make a ticket and reach out to the engineering team to investigate",
+      "state": "ok",
+      "note": ""
+    }
+  ]
+}

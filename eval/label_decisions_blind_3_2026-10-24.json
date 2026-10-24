@@ -1,0 +1,13 @@
+{
+  "note": "Mario's answers on 10/24, AFTER the held out run on D01 to D10 (eval/runs/2026-10-24_v1.6_blind.json) and after reading the intent comparison. One label changed (D08); four were confirmed as given (D02, D04, D05, D09) and so need no entry here, their answers kept in the 'confirmed' list for the record. The held out score stays the one on his blind labels (eval/labels_blind_3.json, verdict 5 of 10); this file builds a settled key beside it (eval/labels_blind_3_settled.json). His labels as first given are in labels_blind_3_export_2026-10-24.json, unedited. No rule changed.",
+  "decisions": [
+    {"row_id": "D08", "route": "relay", "verdict": "GHOST-RU",
+     "reason": "His answer, 10/24: 'D08 is GHOST-RU ( That was my mistake. Yes, this should be ghost RU since there is no source on record.)' First labeled Relay VOICE-RU. The route does not change."}
+  ],
+  "confirmed": [
+    {"row_id": "D02", "verdict": "SHAPE-R", "answer": "D02 is SHAPE-R"},
+    {"row_id": "D04", "verdict": "TAG-R", "answer": "D04 is TAG-R ( there really isn't a home region gap. It specifies the home region. It just doesn't have the scheduled tags yet. So we need to reach out to the content team to find out when those tags will be scheduled)"},
+    {"row_id": "D05", "verdict": "VOICE-R", "answer": "D05 is VOICE-R ( This is voice R due to the content team can probably help assist to find out which region the asset is for.)"},
+    {"row_id": "D09", "verdict": "VOICE-R", "answer": "D09 is VOICE-R"}
+  ]
+}

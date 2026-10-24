@@ -311,6 +311,8 @@ D01 to D10, labeled by Mario before any run (`eval/labels_blind_3_export_2026-10
 
 **On all five misses the agent gave the answer the row was written to test** (10 of 10 against the intent). His label wins, so 6 of 10 stands; the five are questions for him. Four sit against his own earlier answers: D02 is a mismatch reported under a generic note, which he ruled on 10/22 does not name a file problem (B04); D08 has no source on record and starts tomorrow, `GHOST-RU`, the code he added on 10/22, which his Why describes; D04 is a tag gap in the home region, which his brief's Kind 8 sends to a Desk ticket; D05 has a blank region, which his brief makes a human's call, and his Why does not mention the region. D09 is a fair point about the row: he says a request would come from the partner, not the content team, so the row's wording is off.
 
+**His answers the same night:** D08 is `GHOST-RU` ("That was my mistake"), recorded in `eval/label_decisions_blind_3_2026-10-24.json` and building `eval/labels_blind_3_settled.json`; D02 (`SHAPE-R`), D04 (`TAG-R`), D05 (`VOICE-R`) and D09 (`VOICE-R`) stand as he labeled them, with his reasons kept in the same file. The held out score stays verdict 5 of 10 (6 of 10 against the settled key, not held out). Four of those answers sit against labels he settled earlier on rows of the same shape (B04 `SHAPE-T`, R15 `TAG-T`, R04 `HUMAN-UNCLEAR`, R09 `HUMAN-REQUEST`), so the rule table and those rows are his next call; nothing changed yet. D09 as labeled would also be flagged by v1.6's kind check, since no track is missing.
+
 ### What three held out sets say
 
 - **6 of 9, 10 of 10, 6 of 10 on route,** on different rows, rules and versions, ten rows or fewer each. Not a trend.
