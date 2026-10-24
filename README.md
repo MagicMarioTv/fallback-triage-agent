@@ -318,4 +318,22 @@ D01 to D10, labeled by Mario before any run (`eval/labels_blind_3_export_2026-10
 - **6 of 9, 10 of 10, 6 of 10 on route,** on different rows, rules and versions, ten rows or fewer each. Not a trend.
 - **Of the 11 times the agent and his blind label disagreed across the three sets, the agent gave the row's intended answer 10 times;** the eleventh, B02, was its own miss, now under a check in code. So these scores now mostly measure the distance between his labels and the rule table he settled, not the agent's reading of that table. A label disagreement is still a question for him, never a mark against him: some led to rule changes (`GHOST-RU`), some to relabels (B04, B07, C06, C10).
 
+## Rule table v2.4 and v1.7 (Sat 10/24, late)
+
+Mario's "Yes" to following his 10/24 answers over the earlier rows they contradict (`rules/rule_decisions_2026-10-24.json`):
+
+- **A shape code relays even under a generic note** (`SHAPE-R`); `SHAPE-T` narrows to another code where something hints at a shape problem and nobody names the file. The SOP lines for E-2301, E-2310 and E-2320 now say the same, the 10/17 lesson. B04 relabeled `SHAPE-R` in set B's settled key.
+- **Home region tags still pending relay to the content team for an ETA;** `TAG-R` covers every region, and `TAG-T` is gone. R15 relabeled `TAG-R`.
+- **A blank region on a missing track is a Missing Voice relay,** the content team asked to find the region; `HUMAN-UNCLEAR` narrows to a region that is wrong or has no known contact. R04 relabeled `VOICE-R`.
+- **A partner asking for a specific version is a Missing Voice relay,** not a new code, at his word; `HUMAN-REQUEST` narrows to requests that are not for a version. D09's note now comes from the partner, as he asked, and R09's too, on his stated reason that the content team never requests a file. R09 relabeled `VOICE-R`.
+- **v1.7:** the kind check skips a row whose status code is not a failure, since a partner's request on a delivered row has nothing missing.
+
+Every other key regenerates byte for byte, and the held out keys are untouched. 21 v1.6 and 12 new unit checks passed. Both workflows deployed with rollbacks saved first; MCP checks 16 of 17, `rules` differing by design.
+
+- **The 30 fitted rows on the relabeled key** (executions 2292 to 2493; `eval/runs/2026-10-24_v1.7.json`): **route 30 of 30, verdict 30 of 30**, the three relabeled rows included. Nothing flagged or corrected. Cost: 484,368 input x $0.10/M + 18,539 output x $0.50/M = $0.0577, $0.00192 a row; the prompt grew by about 1,100 characters.
+- **Set 3 on its settled key** (`eval/runs/2026-10-24_v1.7_blind.json`): **10 of 10 on both**, D02, D04, D05 and D09 answered as he labeled them, D09 not flagged. Fitted, not held out: the rules moved to these rows. $0.00198 a row.
+- **Every lookup accounted for:** 118 tool calls, 118 MCP executions; 198 lookups, two direct reads for each of the 40 rows.
+
+**The held out scores stay as they were** (6 of 9, 10 of 10, 6 of 10 on route). Every existing row has now been seen and the rules fitted to it, so the next held out score needs fresh rows.
+
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.

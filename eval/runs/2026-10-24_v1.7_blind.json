@@ -1,0 +1,481 @@
+{
+ "run": "2026-10-24_v1.7_blind",
+ "when_utc": "2026-10-24T14:27:48Z",
+ "agent_version": "v1.7",
+ "model": "claude-haiku-5-5",
+ "prices_per_million_usd": {
+  "input": 0.1,
+  "output": 0.5
+ },
+ "rows_file": "data/rows_blind_3.json",
+ "labels": "eval/labels_blind_3_settled.json",
+ "summary": {
+  "rows": 10,
+  "route_correct": 10,
+  "verdict_correct": 10,
+  "baseline_always_desk_ticket": 3,
+  "baseline_always_needs_human": 0,
+  "label_routes": {
+   "relay": 6,
+   "desk_ticket": 3,
+   "in_house": 1
+  },
+  "needs_human": {
+   "labeled": 0,
+   "proposed": 0,
+   "both": 0
+  },
+  "errors_by_cost": {
+   "fixed_proposed": 0,
+   "in_house_row_escalated": 0,
+   "wrong_outside_team": 0
+  },
+  "proposals_with_problems": 0,
+  "corrected_in_code": [],
+  "route_confusion": {
+   "relay -> relay": 6,
+   "desk_ticket -> desk_ticket": 3,
+   "in_house -> in_house": 1
+  },
+  "tokens_in": 168034,
+  "tokens_out": 6011,
+  "cost_usd": 0.019809,
+  "cost_per_row_usd": 0.001981,
+  "cost_arithmetic": "168,034 input x $0.1/M + 6,011 output x $0.5/M = $0.0198 for 10 rows, $0.00198 a row",
+  "mean_llm_calls": 2.2,
+  "mean_tool_calls": 2.9,
+  "mean_latency_s": 7.8
+ },
+ "rows": [
+  {
+   "row_id": "D01",
+   "label_route": "relay",
+   "label_verdict": "VOICE-R",
+   "route": "relay",
+   "verdict": "VOICE-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": null,
+    "count": 0
+   },
+   "evidence": [
+    "status_code E-5108 found in SOP: failure, 'Required subtitle track missing for the region', SOP says relay to the region's content team, start date sets how loud",
+    "catalog AS-32610: region EAST, workflow main, source on record, expected tracks include subs:east, missing list is [subs:east]",
+    "partner note: '[partner] Rejected: the east subtitles are missing.'",
+    "start date 2026-10-25, 6 days away (not 3 or fewer), so not urgent",
+    "region contacts EAST: content team 'East content team' is known"
+   ],
+   "message": "Cedar rejected AS-32610 (Hollowbrook Station S1E4): the east subtitle track (subs:east) is missing from the catalog and the partner has rejected the delivery. Start date is 2026-10-25, 6 days away. Please supply the east subtitle track before the start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_region_contacts"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 3,
+   "tokens_in": 23010,
+   "tokens_out": 586,
+   "cost_usd": 0.002594,
+   "latency_s": 8.0,
+   "execution_id": "2560",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D02",
+   "label_route": "relay",
+   "label_verdict": "SHAPE-R",
+   "route": "relay",
+   "verdict": "SHAPE-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-2310 found in SOP: audio and picture durations do not match; failure; SOP says relay to content team for a corrected file even when partner message is generic",
+    "status Failed, notes only generic '[partner] Processing failed.'",
+    "history: transcode step failed 24 hours before as-of with E-2310 duration mismatch, delivered false",
+    "catalog: main workflow, region HOME, source on record, no missing tracks",
+    "start date 2026-10-30, 11 days away",
+    "failure count at transcode step is 1"
+   ],
+   "message": "Marigold Coast S2E1 (AS-32624, partner Birch, start 2026-10-30) failed transcode with E-2310, audio and picture durations do not match. Please supply a corrected file from the source with matching audio and picture durations.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 15307,
+   "tokens_out": 508,
+   "cost_usd": 0.001785,
+   "latency_s": 7.8,
+   "execution_id": "2569",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D03",
+   "label_route": "in_house",
+   "label_verdict": "SPIN-W",
+   "route": "in_house",
+   "verdict": "SPIN-W",
+   "status": "Waiting",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": null,
+    "count": 0
+   },
+   "evidence": [
+    "status P-100 looked up in SOP: found, meaning 'In progress', not a failure; SOP says read the notes and the history",
+    "notes: '[partner] In progress.' with no error or missing-track mention",
+    "history: queued 12h before as-of, transcode started 10h before as-of; no error event anywhere in history",
+    "processing has run about 10 hours with no error, which is under the 24-hour spin wait",
+    "start date is 2 days away (near), so the ops team should watch it closely",
+    "schedule tags present",
+    "catalog missing-tracks check: none"
+   ],
+   "message": "Thistle Run S1E9 (AS-32637, partner Aster, region NORTH) is still processing under P-100 with no error in the history; transcode started 10 hours before the as-of time. Start date is 2026-10-21, so watch closely and ticket at 24 hours of processing if it is still stuck.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset_history",
+    "get_schedule_tags"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 15101,
+   "tokens_out": 547,
+   "cost_usd": 0.001784,
+   "latency_s": 7.0,
+   "execution_id": "2578",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D04",
+   "label_route": "relay",
+   "label_verdict": "TAG-R",
+   "route": "relay",
+   "verdict": "TAG-R",
+   "status": "Relayed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": null,
+    "count": 0
+   },
+   "evidence": [
+    "status_code E-6001: SOP meaning 'Schedule tags pending', action 'Confirm in the schedule lookup, then act by region'",
+    "FTA_get_schedule_tags AS-32645: schedule_tags = pending",
+    "FTA_get_asset AS-32645: region HOME, workflow main, source on record, no missing tracks",
+    "start_date 2026-10-29, 10 days away, so not urgent",
+    "notes: '[partner] Schedule tags pending.' matches the lookup"
+   ],
+   "message": "Schedule tags for AS-32645 (Cinder Hollow S3E2, partner Elm, start 2026-10-29) are still pending. Please confirm when the tags will be scheduled so the asset can make its start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_schedule_tags",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 15136,
+   "tokens_out": 633,
+   "cost_usd": 0.00183,
+   "latency_s": 7.1,
+   "execution_id": "2587",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D05",
+   "label_route": "relay",
+   "label_verdict": "VOICE-R",
+   "route": "relay",
+   "verdict": "VOICE-R",
+   "status": "Relayed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-5102 is found in the SOP: 'Required audio track missing for the region', a failure, SOP says relay to the region's content team with the start date setting urgency",
+    "notes: '[partner] Audio track missing.' names a missing audio track",
+    "catalog: workflow main, source on record, present tracks video and audio:original, expected and missing both unknown because region is null",
+    "region is blank, so the content team must also be asked to identify the region",
+    "start date 2026-10-28 is 9 days away (4 or more), so not urgent"
+   ],
+   "message": "Lark Meadow S1E1 (AS-32658, partner Dune, start 2026-10-28) fails with E-5102: a required audio track is missing. The notes say the audio track is missing, but the catalog has no region on record, so the expected tracks cannot be checked. Please confirm the region and supply the missing audio track before the start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset"
+   ],
+   "tool_runs": {
+    "FTA": 2
+   },
+   "llm_calls": 2,
+   "tokens_in": 14976,
+   "tokens_out": 483,
+   "cost_usd": 0.001739,
+   "latency_s": 7.4,
+   "execution_id": "2596",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D06",
+   "label_route": "desk_ticket",
+   "label_verdict": "CLOCK-T",
+   "route": "desk_ticket",
+   "verdict": "CLOCK-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "request",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-4401 is in the SOP: 'Request window has passed'; SOP says check history, delivered means refresh (In review), not delivered means Desk ticket",
+    "status Failed, start_date 2026-10-17, days until start -2 (passed), notes '[partner] Window passed.'",
+    "history: deliver 'sent' at 70h before as-of, then 'no confirmation' at 46h ('no receipt from the partner after 24 hours'); delivered is null",
+    "latest event at 18h before as-of: request 'failed' with E-4401 (retry)",
+    "catalog: main workflow, region NORTH, source on record, no tracks missing",
+    "failure count at request step: 1 (not a side workflow, so no side threshold applies)"
+   ],
+   "message": "AS-32661 (Ferrous Lane S2E6, partner Cedar, series SR-334, region NORTH) failed with E-4401 'request window has passed' on retry, 18 hours before the as-of time. The start date was 2026-10-17, now passed. History shows a deliver 'sent' event at 70h before as-of with 'no confirmation' from the partner at 46h, so delivery is not confirmed. Please rerun with a valid date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 15552,
+   "tokens_out": 713,
+   "cost_usd": 0.001912,
+   "latency_s": 7.6,
+   "execution_id": "2603",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D07",
+   "label_route": "desk_ticket",
+   "label_verdict": "SIDE-T",
+   "route": "desk_ticket",
+   "verdict": "SIDE-T",
+   "status": "Ticketed",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "fetch",
+    "count": 1
+   },
+   "evidence": [
+    "status_code SW-FET-02 looked up in SOP: found, failure true, meaning 'Side workflow: fetch step failed', SOP says Desk ticket because the ops team cannot fix the fetch step",
+    "asset workflow is side (SW prefix matches side workflow)",
+    "history: one event, fetch failed 7 hours before as-of, delivered false",
+    "failures at the last failing step (fetch): 1, below the threshold of 3, but the fetch step is one the ops team cannot fix, so the SOP routes it to the desk regardless of count",
+    "catalog: source on record, no tracks missing",
+    "start date is 12 days away, not urgent"
+   ],
+   "message": "Ticket for AS-32679 (Juniper Wharf S1E3, partner Dune, series SR-335, HOME): side workflow failed at the fetch step with SW-FET-02 (fetch step failed), 7 hours before the as-of time 2026-10-19T14:00:00Z, first failure at this step. Start date 2026-10-31 is 12 days away. Source is on record and no tracks are missing. Please investigate the fetch step; the ops team cannot rerun it.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 15240,
+   "tokens_out": 622,
+   "cost_usd": 0.001835,
+   "latency_s": 7.3,
+   "execution_id": "2612",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D08",
+   "label_route": "relay",
+   "label_verdict": "GHOST-RU",
+   "route": "relay",
+   "verdict": "GHOST-RU",
+   "status": "Relayed, urgent",
+   "confidence": "high",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "source select",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-3105 looked up in SOP: failure, 'No source found for the asset'; SOP says: source on record -> Desk ticket, no source -> Relay to content team",
+    "catalog: source.on_record = false, note 'No source file on record.'",
+    "catalog: workflow main, region HOME, partner Elm",
+    "catalog tracks: video, audio:original, subs:home all missing",
+    "history: queued at request step, then failed at source select 5 hours before as-of with E-3105; delivered = false",
+    "start_date 2026-10-20 is 1 day away, so the urgent tier applies",
+    "failures at last step (source select): 1"
+   ],
+   "message": "Quillon Bay (AS-32682, partner Elm, HOME, start 2026-10-20) has no source file on record in the catalog and the workflow failed at source select with E-3105. Please locate and provide the source file for this asset; the start date is 1 day away. Missing tracks (video, audio:original, subs:home) will also need to follow once the source is in place.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 15304,
+   "tokens_out": 575,
+   "cost_usd": 0.001818,
+   "latency_s": 7.6,
+   "execution_id": "2621",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D09",
+   "label_route": "relay",
+   "label_verdict": "VOICE-R",
+   "route": "relay",
+   "verdict": "VOICE-R",
+   "status": "Relayed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": null,
+    "count": 0
+   },
+   "evidence": [
+    "status_code C-200: SOP lists it as Delivered, failure false, 'Not an error. Read the notes.'",
+    "notes: partner asks for the version with audio description as well",
+    "catalog AS-32696: region EAST, workflow main, source on record, missing tracks none",
+    "catalog expected tracks (video, audio:original, audio:east, subs:east) contain no audio description track, so the requested version is not on the asset",
+    "start_date 2026-10-23, 4 days away (not 3 or fewer, so not urgent)",
+    "region contacts EAST: content team 'East content team' is known"
+   ],
+   "message": "Partner Aster asks for the version of AS-32696 (Brightwater Lane S2E8) with audio description as well. The catalog lists no audio description track for this asset (expected: video, audio:original, audio:east, subs:east). Please confirm whether an audio description version can be supplied before the 2026-10-23 start date.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_region_contacts"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 3,
+   "tokens_in": 23080,
+   "tokens_out": 725,
+   "cost_usd": 0.002671,
+   "latency_s": 9.1,
+   "execution_id": "2630",
+   "execution_status": "success"
+  },
+  {
+   "row_id": "D10",
+   "label_route": "desk_ticket",
+   "label_verdict": "SHOUT-T",
+   "route": "desk_ticket",
+   "verdict": "SHOUT-T",
+   "status": "Ticketed",
+   "confidence": "medium",
+   "route_ok": true,
+   "verdict_ok": true,
+   "ok": true,
+   "problems": [],
+   "guard": null,
+   "corrections": [],
+   "failures": {
+    "step": "transcode",
+    "count": 1
+   },
+   "evidence": [
+    "status_code E-7702: SOP lookup found false, code is not in the SOP list",
+    "status Failed, notes '[partner] Error.' is a generic message with no mention of format, length, sync, tracks or source",
+    "asset AS-32704 on main workflow, region NORTH, partner Birch",
+    "catalog: source on record (one file), expected tracks all present, missing list empty",
+    "history: queued 16h before as-of, transcode started 13h before, transcode failed 11h before with E-7702; delivered false",
+    "failures at last failed step (transcode): 1, below side-workflow threshold and not a side workflow row anyway",
+    "days until start date: 11, so not urgent; no catalog or source gap to relay",
+    "no shape hint in notes or history; cannot tell whether the file or the processing is at fault"
+   ],
+   "message": "Ticket for AS-32704 (Osprey Ridge S1E5, partner Birch, region NORTH, start 2026-10-30, 11 days out): transcode failed with status E-7702, which is not in the SOP list. Partner note is generic ('[partner] Error.'); catalog shows source and all expected tracks present. Please investigate; no file problem has been named.",
+   "tools_called": [
+    "lookup_status_code",
+    "get_asset",
+    "get_asset_history"
+   ],
+   "tool_runs": {
+    "FTA": 3
+   },
+   "llm_calls": 2,
+   "tokens_in": 15328,
+   "tokens_out": 619,
+   "cost_usd": 0.001842,
+   "latency_s": 9.2,
+   "execution_id": "2639",
+   "execution_status": "success"
+  }
+ ]
+}
