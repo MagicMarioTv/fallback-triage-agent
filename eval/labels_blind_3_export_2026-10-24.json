@@ -1,0 +1,75 @@
+{
+  "source": "Fresh Row Labels 3 page (claude.ai/artifact/7aLooyaXEFVPHRb29hEkCA), db collection labels, read back 10/24/2026. Mario's labels as given, unedited.",
+  "labels": [
+    {
+      "route": "relay",
+      "row_id": "D01",
+      "updatedAt": "2026-10-24T13:01:16.371Z",
+      "verdict": "VOICE-R",
+      "why": "Subtitles are missing, so reach out to the content team to deliver them"
+    },
+    {
+      "route": "relay",
+      "row_id": "D02",
+      "updatedAt": "2026-10-24T13:02:17.488Z",
+      "verdict": "SHAPE-R",
+      "why": "There is a mismatch with the audio and video files. We reach out to the content team to provide the corrected files."
+    },
+    {
+      "route": "in_house",
+      "row_id": "D03",
+      "updatedAt": "2026-10-24T13:03:11.291Z",
+      "verdict": "SPIN-W",
+      "why": "Yes, it has a start date of two days but it’s only been processing for 10 hours so the in-house operations team will continue to monitor this asset"
+    },
+    {
+      "route": "relay",
+      "row_id": "D04",
+      "updatedAt": "2026-10-24T13:03:46.738Z",
+      "verdict": "TAG-R",
+      "why": "Schedule tags are pending, so we will reach out to the content team to let us know when the tags will be scheduled"
+    },
+    {
+      "route": "relay",
+      "row_id": "D05",
+      "updatedAt": "2026-10-24T13:04:36.882Z",
+      "verdict": "VOICE-R",
+      "why": "Auto track is missing and it’s not within the urgency of being loud so yeah, we would reach out to the content team to provide us the audio track that is missing"
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "D06",
+      "updatedAt": "2026-10-24T13:05:25.620Z",
+      "verdict": "CLOCK-T",
+      "why": "We never got a confirmation receipt from the vendor so we would make a ticket for engineering to investigate why this asset didn’t deliver on its launch date"
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "D07",
+      "updatedAt": "2026-10-24T13:35:28.535Z",
+      "verdict": "SIDE-T",
+      "why": "The specific failure is not something the operations team can handle need to make a ticket to the Desk support team"
+    },
+    {
+      "route": "relay",
+      "row_id": "D08",
+      "updatedAt": "2026-10-24T13:36:09.350Z",
+      "verdict": "VOICE-RU",
+      "why": "There is no source on record and this starts tomorrow, so this is a urgent request that we have to reach out to the content team for"
+    },
+    {
+      "route": "relay",
+      "row_id": "D09",
+      "updatedAt": "2026-10-24T13:37:36.751Z",
+      "verdict": "VOICE-R",
+      "why": "We would reach out to the content team to give us the audio file specifically request, and also update the note. It shouldn’t come from the content team. It should come from the partner partner is the correct categorization of people that would ask for a specific audio file not the content team content team is to people we reach out to and contact in order to help this request."
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "D10",
+      "updatedAt": "2026-10-24T13:38:13.199Z",
+      "verdict": "SHOUT-T",
+      "why": "This error code is not covered in the SOP so we would reach out to make a ticket and reach out to the engineering team to investigate"
+    }
+  ]
+}
