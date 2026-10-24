@@ -1,0 +1,11 @@
+{
+  "note": "Three of the 30 fitted rows relabeled at Mario's word on 10/24 ('Yes' to rule table v2.4 and relabeling the rows his 10/24 answers contradict). Applied after label_decisions_2026-10-15.json; his labels as first given stay in labels_export_2026-10-15.json, unedited. The reasons are in rules/rule_decisions_2026-10-24.json.",
+  "decisions": [
+    {"row_id": "R15", "route": "relay", "verdict": "TAG-R",
+     "reason": "Rule table v2.4, his answer on D04: home region tags still pending go to the content team to find out when they will be scheduled. First labeled Desk ticket TAG-T on 10/15."},
+    {"row_id": "R04", "route": "relay", "verdict": "VOICE-R",
+     "reason": "Rule table v2.4, his answer on D05: a blank region on a missing track relays to the content team, which can help find the region. 10 days to the start date, so the plain code. First labeled Needs a human HUMAN-UNCLEAR on 10/15."},
+    {"row_id": "R09", "route": "relay", "verdict": "VOICE-R",
+     "reason": "Rule table v2.4, his answer on D09: a partner asking for a specific version relays to the content team; R09's note moved from the content team to the partner on the same reason. 5 days to the start date, so the plain code. First labeled Needs a human HUMAN-REQUEST on 10/15."}
+  ]
+}

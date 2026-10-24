@@ -2,7 +2,8 @@
   "source": "labels_blind_export_2026-10-21.json",
   "decisions": [
     "label_decisions_blind_2026-10-21.json",
-    "label_decisions_blind_2026-10-22.json"
+    "label_decisions_blind_2026-10-22.json",
+    "label_decisions_blind_2026-10-24.json"
   ],
   "labels": [
     {
@@ -37,10 +38,10 @@
     },
     {
       "row_id": "B04",
-      "route": "desk_ticket",
-      "verdict": "SHAPE-T",
-      "route_written": "desk_ticket",
-      "verdict_written": "SHAPE-T",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
       "why": "There seems to be a mismatch with the audio and video we would reach out to content team to re-ingest a corrected version of whichever one is wrong",
       "state": "ok",
       "note": "",
@@ -48,7 +49,7 @@
         "route": "relay",
         "verdict": "SHAPE-R"
       },
-      "decision": "His answer, 10/22: 'B04 mismatch is not a naming file problem.' The partner reported an audio and video mismatch without saying the file is wrong, so it could be the file or the processing: SHAPE-T, as the row was written to test. First labeled Relay SHAPE-R."
+      "decision": "Rule table v2.4, his answer on D02: a shape code relays even under a generic note. B04 is E-2310 under '[partner] Transcode did not complete. Please contact support.' He first labeled it Relay SHAPE-R (10/21, blind), and it was settled to Desk ticket SHAPE-T at his word on 10/22; this returns it to his first label."
     },
     {
       "row_id": "B05",

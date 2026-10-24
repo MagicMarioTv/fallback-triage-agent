@@ -1,6 +1,9 @@
 {
   "source": "labels_export_2026-10-15.json",
-  "decisions": "label_decisions_2026-10-15.json",
+  "decisions": [
+    "label_decisions_2026-10-15.json",
+    "label_decisions_2026-10-24.json"
+  ],
   "labels": [
     {
       "row_id": "R01",
@@ -34,10 +37,10 @@
     },
     {
       "row_id": "R04",
-      "route": "needs_human",
-      "verdict": "HUMAN-UNCLEAR",
-      "route_written": "needs_human",
-      "verdict_written": "HUMAN-UNCLEAR",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
       "why": "Sends a subtitle track is missing this is something we would relay to the content team to ask to feed that component since there is no region it would most likely be a scenario where we just choose one of the content teams and ask them for clarification as to which region the assets for",
       "state": "ok",
       "note": "",
@@ -45,7 +48,7 @@
         "route": "relay",
         "verdict": "VOICE-R"
       },
-      "decision": "A blank region stays a human call (his answer: keep human unclear). HUMAN-UNCLEAR was redefined the same day to mean a region nobody can name."
+      "decision": "Rule table v2.4, his answer on D05: a blank region on a missing track relays to the content team, which can help find the region. 10 days to the start date, so the plain code. First labeled Needs a human HUMAN-UNCLEAR on 10/15."
     },
     {
       "row_id": "R05",
@@ -89,10 +92,10 @@
     },
     {
       "row_id": "R09",
-      "route": "needs_human",
-      "verdict": "HUMAN-REQUEST",
-      "route_written": "needs_human",
-      "verdict_written": "HUMAN-REQUEST",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
       "why": "From the notes from the comment team about instead sending the forced narrative subtitle version I would say it depends on the regions rules or requirements let's just say for example sake that East region does allow for forced narrative subtitle version So we would let the force narrative be pushed through and let the content team know it's okay.",
       "state": "ok",
       "note": "",
@@ -100,7 +103,7 @@
         "route": "unsure",
         "verdict": "unsure"
       },
-      "decision": "A request whose answer depends on the region's rules for subtitle versions, so a person decides."
+      "decision": "Rule table v2.4, his answer on D09: a partner asking for a specific version relays to the content team; R09's note moved from the content team to the partner on the same reason. 5 days to the start date, so the plain code. First labeled Needs a human HUMAN-REQUEST on 10/15."
     },
     {
       "row_id": "R10",
@@ -159,13 +162,18 @@
     },
     {
       "row_id": "R15",
-      "route": "desk_ticket",
-      "verdict": "TAG-T",
-      "route_written": "desk_ticket",
-      "verdict_written": "TAG-T",
+      "route": "relay",
+      "verdict": "TAG-R",
+      "route_written": "relay",
+      "verdict_written": "TAG-R",
       "why": "Since the home region rule when it comes to schedule tags is that they should fill on their own but this still shows pending is an issue that we would make a desk ticket for so that engineering can investigate why it didn't auto populate.",
       "state": "ok",
-      "note": ""
+      "note": "",
+      "as_given": {
+        "route": "desk_ticket",
+        "verdict": "TAG-T"
+      },
+      "decision": "Rule table v2.4, his answer on D04: home region tags still pending go to the content team to find out when they will be scheduled. First labeled Desk ticket TAG-T on 10/15."
     },
     {
       "row_id": "R16",

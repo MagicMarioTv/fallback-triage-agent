@@ -1,0 +1,47 @@
+{
+  "note": "Rule changes Mario made on 10/24, after the third held out run (eval/runs/2026-10-24_v1.6_blind.json) and his answers on its five misses. Asked whether to adopt rule table v2.4 and relabel the four earlier rows his answers contradict, he answered 'Yes'. Rule table v2.3 is flagship commit 8a621f2. These follow misses on rows already seen, so a score on any existing row after them is not a held out score.",
+  "decisions": [
+    {
+      "question": "D02 (E-2310 under '[partner] Processing failed.') against B04 (E-2310 under a generic note, settled SHAPE-T at his word 10/22): does a shape code relay even under a generic note?",
+      "answer": "D02 is SHAPE-R",
+      "rows": ["D02", "B04"],
+      "changes": [
+        "rules/triage_rules.json: SHAPE-R covers a shape code (format, length or sync) even under a generic note, or any code where the partner or the support desk says the file is wrong. SHAPE-T narrows to a code that is not a shape code, where something hints at a shape problem but nobody says the file is wrong. The Wrong Shape kind's Then and the SHAPE-T case among the rows nobody can place say the same.",
+        "rules/error_codes.json, E-2301, E-2310 and E-2320: 'Relay to the content team for a corrected file, even when the partner's message is generic (rule table v2.4).' The 10/17 lesson: the SOP list and the table must not disagree.",
+        "Reverses his 10/22 ruling on B04 ('mismatch is not a naming file problem') for shape codes: the code itself now decides."
+      ],
+      "labels_changed": "B04, in eval/label_decisions_blind_2026-10-24.json"
+    },
+    {
+      "question": "D04 (home region, tags pending) against R15 (the same, labeled TAG-T 10/15, his Why then: the home region's tags should fill in on their own): does a home region tag gap get a Desk ticket?",
+      "answer": "D04 is TAG-R ( there really isn't a home region gap. It specifies the home region. It just doesn't have the scheduled tags yet. So we need to reach out to the content team to find out when those tags will be scheduled)",
+      "rows": ["D04", "R15"],
+      "changes": [
+        "rules/triage_rules.json: TAG-R covers tags still pending in any region; in the home region, a comment to the content team asking when the tags will be scheduled. TAG-T is removed: no case is left for it. The Tag Gap kind's Then and verdicts follow."
+      ],
+      "labels_changed": "R15, in eval/label_decisions_2026-10-24.json"
+    },
+    {
+      "question": "D05 (a missing audio track, region blank) against R04 (a missing subtitle track, region blank, labeled HUMAN-UNCLEAR 10/15): does a blank region make it a human's call?",
+      "answer": "D05 is VOICE-R ( This is voice R due to the content team can probably help assist to find out which region the asset is for.)",
+      "rows": ["D05", "R04"],
+      "changes": [
+        "rules/triage_rules.json: a blank region on a missing track is a Missing Voice relay, the content team asked to find the region too. HUMAN-UNCLEAR narrows to a region that is wrong or has no known contact (B07, SOUTH with no playlist owner, stays). The Missing Voice kind and the HUMAN-UNCLEAR case among the rows nobody can place follow."
+      ],
+      "labels_changed": "R04, in eval/label_decisions_2026-10-24.json"
+    },
+    {
+      "question": "D09 (a request for another version, written as from the content team) against R09 (the same shape, labeled HUMAN-REQUEST 10/15): is a request for a version a Relay, and does it want its own code?",
+      "answer": "D09 is VOICE-R. On a new code: 'A new relay code is not needed. Just change the note from content team to partner since I've said that the content team would never request a specific audio file video file. It would be the partner and the operations team would turn around and contact the content team for the specific files requested.'",
+      "rows": ["D09", "R09"],
+      "changes": [
+        "rules/triage_rules.json: VOICE-R and VOICE-RU cover a partner asking for a specific track, subtitle or language version, as well as a missing one. HUMAN-REQUEST narrows to a request for something that is not a version.",
+        "data/rows_blind_3.json, D09: the note now reads '[partner] Could you send the version with audio description as well?' (was '[content team] ...'), at his word.",
+        "data/rows.json, R09: the note now reads '[partner] Could you send the forced narrative subtitle version instead of the full subtitles for this one?' (was '[content team] Can we send ...'). Not asked for by name: changed by Claude on his stated reason, that the content team never requests a file, and said so to him; one line to revert.",
+        "scripts/build_workflows.py, agent v1.7: the kind check skips a row whose status code is not a failure (a delivered or processing row can carry a partner's request, with nothing missing in the catalog)."
+      ],
+      "labels_changed": "R09, in eval/label_decisions_2026-10-24.json"
+    }
+  ],
+  "not_changed": "B03 (held out set B) is also a request relayed through the content team ('Viewers asked for the forced narrative subtitles as a separate track'), labeled HUMAN-REQUEST. Not named by him, so left as labeled and raised with him."
+}

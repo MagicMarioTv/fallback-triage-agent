@@ -1,5 +1,5 @@
 {
-  "version": "v2.3, 2026-10-22: GHOST-RU for a Ghost Source with 3 days or fewer to its start date, and the side workflow's failures counted in code, on Mario's word (rules/rule_decisions_2026-10-22.json)",
+  "version": "v2.4, 2026-10-24: a shape code relays even under a generic note; home region tags pending relay to the content team; a blank region or a partner's request for a version is a Missing Voice relay; TAG-T removed; on Mario's word (rules/rule_decisions_2026-10-24.json)",
   "source": "Invented. Distilled from a brief written from memory; no real system, team, partner or field names. The thresholds and verdicts were settled against 30 hand labels on 10/15; wherever a label and the first draft disagreed, the label won.",
   "routes": [
     {
@@ -54,13 +54,13 @@
     {"verdict": "SHOUT-T", "kind": "blank_shout", "status": "Ticketed", "route": "desk_ticket",
      "when": "A failure status code, listed in the SOP or not. Ticket with the exact status code and message; for a code the SOP has no entry for, support investigates."},
     {"verdict": "VOICE-R", "kind": "missing_voice", "status": "Relayed", "route": "relay",
-     "when": "A required track, subtitle or language is missing and the start date is 4 or more days away. A comment to the region's content team naming what is missing."},
+     "when": "A required track, subtitle or language is missing, or the partner asks for a specific track, subtitle or language version, and the start date is 4 or more days away. A comment to the content team naming what is missing or asked for; when the region is blank, the content team is asked to find the region too."},
     {"verdict": "VOICE-RU", "kind": "missing_voice", "status": "Relayed, urgent", "route": "relay",
      "when": "The same, with the start date 3 days away or fewer, tomorrow included. A comment plus a direct message to the region's content team."},
     {"verdict": "SHAPE-T", "kind": "wrong_shape", "status": "Ticketed", "route": "desk_ticket",
-     "when": "A failure that could be the file or the processing, and the row cannot tell which. Ticket with the asset, the error and the start date."},
+     "when": "A failure under a code that is not a shape code, where something hints at a format, length or sync problem but nobody says the file is wrong, so it could be the file or the processing. Ticket with the asset, the error and the start date."},
     {"verdict": "SHAPE-R", "kind": "wrong_shape", "status": "Relayed", "route": "relay",
-     "when": "The partner's message or the support desk says the file itself is wrong (format, length or sync). Relay to the content team for a corrected file from the source."},
+     "when": "A shape code (format, length or sync), even under a generic note; or, under any code, the partner's message or the support desk says the file itself is wrong. Relay to the content team for a corrected file from the source."},
     {"verdict": "GHOST-T", "kind": "ghost_source", "status": "Ticketed", "route": "desk_ticket",
      "when": "The catalog has a source record, checked or not, but the workflow could not pick it."},
     {"verdict": "GHOST-R", "kind": "ghost_source", "status": "Relayed", "route": "relay",
@@ -75,16 +75,14 @@
      "when": "Side workflow failure at a step the ops team can fix (package or publish), with fewer than 3 failures at that step."},
     {"verdict": "SIDE-T", "kind": "side_road", "status": "Ticketed", "route": "desk_ticket",
      "when": "Side workflow failure at a step the ops team cannot fix, or the same step has failed 3 or more times."},
-    {"verdict": "TAG-T", "kind": "tag_gap", "status": "Ticketed", "route": "desk_ticket",
-     "when": "Schedule tags still pending in the home region, where they should fill in on their own."},
     {"verdict": "TAG-R", "kind": "tag_gap", "status": "Relayed", "route": "relay",
-     "when": "Schedule tags still pending in another region. Relay to that region's playlist owner; the east region also gets a ticket to its scheduling desk."},
+     "when": "Schedule tags still pending, in any region. In the home region, a comment to the content team asking when the tags will be scheduled; in another region, to that region's playlist owner; the east region also gets a ticket to its scheduling desk."},
     {"verdict": "HUMAN-UNCLEAR", "kind": null, "status": "Needs a human", "route": "needs_human",
-     "when": "The route depends on the region, and the region is blank, wrong, or has no known contact."},
+     "when": "The route depends on the region, and the region is wrong or has no known contact (for example no playlist owner on record). A blank region on a missing track or a partner's request is not this: that relays to the content team."},
     {"verdict": "HUMAN-LEGACY", "kind": null, "status": "Needs a human", "route": "needs_human",
      "when": "A failure on the legacy workflow being phased out. No ticket and no escalation: a person confirms it is legacy and leaves it, and if it moves to the current workflow it gets scheduled there."},
     {"verdict": "HUMAN-REQUEST", "kind": null, "status": "Needs a human", "route": "needs_human",
-     "when": "Not a failure at all: someone is asking for something. It fits none of the three routes; a person sends it to the team that handles requests."},
+     "when": "Not a failure at all: someone is asking for something that is not a track, subtitle or language version. It fits none of the three routes; a person sends it to the team that handles requests. A partner asking for a specific version is a Missing Voice relay instead."},
     {"verdict": "HUMAN-TEST", "kind": null, "status": "Needs a human", "route": "needs_human",
      "when": "A test or practice row, not a real case. A person takes it out."}
   ],
@@ -116,12 +114,12 @@
     {
       "id": "missing_voice",
       "name": "The Missing Voice",
-      "what": "A required piece (an audio track, subtitles or a language) is missing for the asset's region.",
-      "hints": "The notes mention a missing track, subtitle or language, often for one region only. The status can look normal.",
+      "what": "A required piece (an audio track, subtitles or a language) is missing for the asset's region, or the partner asks for a specific track, subtitle or language version.",
+      "hints": "The notes mention a missing track, subtitle or language, often for one region only, or the partner asks for a version. The status can look normal, even delivered.",
       "check": "The catalog: which pieces the asset should have for its region, and which ones are actually there.",
       "wait": "No set wait. The start date decides how loud the escalation is.",
-      "then": "Relay. 4 or more days before the start date: a comment to the content team naming what is missing. 3 days or fewer, tomorrow included: a comment plus a direct message to that region's content team.",
-      "needs_human_when": "The region is blank, wrong, or has no known contact.",
+      "then": "Relay to the content team, which supplies the pieces: the ops team asks it for what is missing or what the partner asked for. 4 or more days before the start date: a comment naming it. 3 days or fewer, tomorrow included: a comment plus a direct message. A blank region does not stop the Relay: the content team is asked to find the region too.",
+      "needs_human_when": "The region is wrong or has no known contact.",
       "verdicts": ["VOICE-R", "VOICE-RU", "HUMAN-UNCLEAR"],
       "how_common": "Sometimes"
     },
@@ -132,7 +130,7 @@
       "hints": "The notes mention a format, a length or a sync problem, often under a generic processing failure status code.",
       "check": "The partner's message and the asset's history: which file failed, and on what.",
       "wait": "No. A file problem does not fix itself.",
-      "then": "When the partner's message or the support desk names a problem with the file itself, Relay to the content team for a corrected file. A length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash. When it could be the file or the processing, Desk ticket with the asset, the error and the start date.",
+      "then": "A shape code (a format, duration or timing code in the SOP list) means Relay to the content team for a corrected file, even when the partner's note is generic. Under any other code, the same Relay when the partner's message or the support desk names a problem with the file itself; a length, sync or format problem the partner names counts as the file itself, even when the job's own error is a generic crash. Under any other code where it could be the file or the processing, Desk ticket with the asset, the error and the start date.",
       "needs_human_when": "Not on intake. When the row cannot tell the file from the processing, the support desk decides; ticket it.",
       "verdicts": ["SHAPE-T", "SHAPE-R"],
       "how_common": "Sometimes"
@@ -180,18 +178,18 @@
       "hints": "The notes mention missing or pending tags, sometimes looking like a missing quality report. The region field matters.",
       "check": "The schedule lookup, to confirm the tags really are still pending, and the region.",
       "wait": "No. If the tags are still pending, act by region.",
-      "then": "Home region: the tags should fill in on their own, so Desk ticket. Other regions: Relay to that region's playlist owner; the east region also takes a ticket to its scheduling desk.",
+      "then": "Relay. Home region: a comment to the content team asking when the tags will be scheduled. Other regions: to that region's playlist owner; the east region also takes a ticket to its scheduling desk.",
       "needs_human_when": "The region field is blank or wrong, or the region's contact is not known.",
-      "verdicts": ["TAG-T", "TAG-R", "HUMAN-UNCLEAR"],
+      "verdicts": ["TAG-R", "HUMAN-UNCLEAR"],
       "how_common": "Rare"
     }
   ],
   "unplaceable": [
     {"case": "A status code the SOP has never heard of.", "today": "A Desk ticket, so support can investigate.", "verdict": "SHOUT-T"},
     {"case": "The legacy workflow being phased out.", "today": "A person confirms it is legacy and leaves it: no ticket, no escalation.", "verdict": "HUMAN-LEGACY"},
-    {"case": "Only the investigation shows the real cause: a generic error that could be a bad file or a processing fault, and nobody has named a problem with the file.", "today": "A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere.", "verdict": "SHAPE-T"},
-    {"case": "The region is blank or wrong, or nobody knows who to contact.", "today": "A person checks the contacts list for that region or asks around.", "verdict": "HUMAN-UNCLEAR"},
-    {"case": "Not a failure at all: someone is asking for something, such as a different version of the subtitles.", "today": "A person sends it to the team that handles requests.", "verdict": "HUMAN-REQUEST"},
+    {"case": "Only the investigation shows the real cause: a generic error, not a shape code, that could be a bad file or a processing fault, and nobody has named a problem with the file.", "today": "A person places it by what the row shows and sends a Desk ticket describing what is seen; the route changes only if the support desk's answer points elsewhere.", "verdict": "SHAPE-T"},
+    {"case": "The region is wrong, or nobody knows who to contact in it. (A blank region on a missing track relays to the content team to find the region.)", "today": "A person checks the contacts list for that region or asks around.", "verdict": "HUMAN-UNCLEAR"},
+    {"case": "Not a failure at all: someone is asking for something other than a track, subtitle or language version. (The partner asking for a version is a Missing Voice relay.)", "today": "A person sends it to the team that handles requests.", "verdict": "HUMAN-REQUEST"},
     {"case": "Test or practice rows.", "today": "A person spots it and takes it out.", "verdict": "HUMAN-TEST"}
   ],
   "error_costs": [

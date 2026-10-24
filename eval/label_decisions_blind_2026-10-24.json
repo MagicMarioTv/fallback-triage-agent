@@ -1,0 +1,7 @@
+{
+  "note": "One held out row of set B relabeled at Mario's word on 10/24 ('Yes' to rule table v2.4 and relabeling the rows his 10/24 answers contradict). Applied after label_decisions_blind_2026-10-21.json and label_decisions_blind_2026-10-22.json; builds eval/labels_blind_settled.json. The blind key, eval/labels_blind.json, stays the held out one.",
+  "decisions": [
+    {"row_id": "B04", "route": "relay", "verdict": "SHAPE-R",
+     "reason": "Rule table v2.4, his answer on D02: a shape code relays even under a generic note. B04 is E-2310 under '[partner] Transcode did not complete. Please contact support.' He first labeled it Relay SHAPE-R (10/21, blind), and it was settled to Desk ticket SHAPE-T at his word on 10/22; this returns it to his first label."}
+  ]
+}

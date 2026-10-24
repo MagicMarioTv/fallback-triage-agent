@@ -31,8 +31,9 @@ BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
 MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
-AGENT_VERSION = "v1.6"  # v1.5 with the catalog read before the agent, a kind check and a message
-# check (Mario, 10/24/2026). v1.5: the urgency cut checked in code and the evidence written
+AGENT_VERSION = "v1.7"  # v1.6 on rule table v2.4, the kind check skipping rows whose status code
+# is not a failure (Mario, 10/24/2026). v1.6: the catalog read before the agent, a kind check and
+# a message check (Mario, 10/24/2026). v1.5: the urgency cut checked in code and the evidence written
 # before the verdict (Mario, 10/24/2026). v1.4: the side workflow's failures counted in code;
 # v1.4.1: Get History without retries, which re-asked on a 404 (both Mario, 10/22/2026)
 # The plain and urgent Relay verdicts of the same kind: they differ only by the days to the start date.
@@ -361,6 +362,7 @@ const URGENT_MAX = __URGENT_MAX__;
 const URGENT_OF = __URGENT_PAIRS__;
 const PLAIN_OF = Object.fromEntries(Object.entries(URGENT_OF).map(([plain, urgent]) => [urgent, plain]));
 const VOICE_VERDICTS = __VOICE_VERDICTS__;
+const NON_FAILURE_CODES = __NON_FAILURE_CODES__;
 const MIN_MESSAGE_WORDS = __MIN_MESSAGE_WORDS__;
 const STOCK_MESSAGES = __STOCK_MESSAGES__;
 
@@ -430,10 +432,13 @@ if (p) {
     }
   }
 
-  // The kind check (since v1.6). A Missing Voice verdict needs a track the catalog shows missing.
-  // When the catalog read found the record and nothing is missing, the verdict contradicts the
-  // rule table. It is flagged for the approver, not changed: the right kind cannot be known here.
-  if (VOICE_VERDICTS.includes(proposal.verdict) && Array.isArray(missingTracks) && missingTracks.length === 0) {
+  // The kind check (since v1.6). On a failure, a Missing Voice verdict needs a track the catalog
+  // shows missing. When the catalog read found the record and nothing is missing, the verdict
+  // contradicts the rule table. It is flagged for the approver, not changed: the right kind cannot
+  // be known here. Since v1.7 (rule table v2.4) a partner's request for a version is a Missing
+  // Voice too, with nothing missing, so a row whose status code is not a failure is not checked.
+  if (VOICE_VERDICTS.includes(proposal.verdict) && !NON_FAILURE_CODES.includes(row.status_code)
+      && Array.isArray(missingTracks) && missingTracks.length === 0) {
     problems.push(`${proposal.verdict} is a Missing Voice verdict, but the catalog shows no missing track`);
   }
 
@@ -534,7 +539,7 @@ def lookup_tool(name, desc, param, hint, position, ns=""):
     }, ns=ns, retryOnFail=True, maxTries=3, waitBetweenTries=1000, onError="continueRegularOutput")
 
 
-def build_agent(rules):
+def build_agent(rules, sop):
     verdicts = {v["verdict"]: {"route": v["route"], "status": v["status"]} for v in rules["verdicts"]}
     routes = [r["id"] for r in rules["routes"]]
     allowed = [s["name"] for s in rules["statuses"] if s["agent_may_propose"]]
@@ -550,6 +555,7 @@ def build_agent(rules):
                       .replace("__URGENT_MAX__", str(int(rules["thresholds"]["urgent_max_days"])))
                       .replace("__URGENT_PAIRS__", json.dumps(URGENT_PAIRS))
                       .replace("__VOICE_VERDICTS__", json.dumps(VOICE_VERDICTS))
+                      .replace("__NON_FAILURE_CODES__", json.dumps([c["code"] for c in sop["codes"] if not c["failure"]]))
                       .replace("__MIN_MESSAGE_WORDS__", str(MIN_MESSAGE_WORDS))
                       .replace("__STOCK_MESSAGES__", json.dumps(STOCK_MESSAGES))
                       .replace("__AGENT_VERSION__", AGENT_VERSION)
@@ -703,7 +709,7 @@ def main():
 
     workflows = {
         "lookups_api.json": build_lookups(rules, sop, catalog, contacts, rows_doc["as_of"]),
-        "triage_agent.json": build_agent(rules),
+        "triage_agent.json": build_agent(rules, sop),
         "mcp_tools.json": build_mcp(),
     }
     failed = False
