@@ -338,4 +338,22 @@ Every other key regenerates byte for byte, and the held out keys are untouched. 
 
 **The same night, at his word:** B03's note moved to the partner and its label to `VOICE-R` (`eval/label_decisions_blind_2026-10-24b.json`, set B's settled key); B03's start date had already passed, so the urgency cut would make it `VOICE-RU`, raised with him. **Held out set 4:** ten rows, E01 to E10 (`data/rows_blind_4.json`), from the brief and rule table v2.4 only, with nine catalog records (E10 has none, on purpose), committed and built into `n8n/lookups_api.json`, not deployed. What each tests stays outside the repo until his labels exist; then the lookups API takes the records with his go-ahead and v1.7 runs once, the score to quote.
 
+## The fourth held out run (Sun 10/25, just after midnight UTC)
+
+E01 to E10, written on rule table v2.4 and labeled by Mario before any run (`eval/labels_blind_4_export_2026-10-24.json`, unedited, built by script from the page's documents; `eval/labels_blind_4.json`, all ten ok). At his go-ahead the lookups API took the nine catalog records and nothing else (live copy saved first; `get_asset` for AS-32811 `200`; MCP checks 17 of 17, `eval/mcp/vps-checks-2026-10-24-set4.json`). Then one run of v1.7, unchanged: executions 2674 to 2755, all `success`; `eval/runs/2026-10-25_v1.7_blind.json` (named by its UTC date).
+
+- **Route 9 of 10, verdict 8 of 10. This is the number to quote.** Baselines: always Relay 5, always Desk ticket 2, always Needs a human 1.
+- No Fixed, nothing flagged, nothing corrected, no costly error by the scorer's count.
+- **Every lookup accounted for:** 29 tool calls, 29 MCP executions; 49 lookups, two direct reads a row.
+- **Cost:** 160,586 input x $0.10/M + 5,918 output x $0.50/M = $0.0190 for 10 rows, $0.00190 a row.
+
+| Row | Mario's label | The agent's answer, and the row's intent |
+|---|---|---|
+| E05 | Desk ticket, `SHOUT-T` | Desk ticket, `SHAPE-T` (route right) |
+| E06 | Relay, `TAG-R` | Needs a human, `HUMAN-UNCLEAR` |
+
+On both misses the agent gave the answer the row was written to test. By his rule of 10/24, set 4 is the last labeling round before 11/7: its disagreements are listed, not asked. E06 is the one wrong route; it is the SOUTH region, which has no playlist owner on record (the B07 case he settled as `HUMAN-UNCLEAR` on 10/22), and it goes to the one rule review after 11/7.
+
+**Four held out sets:** route 6 of 9, 10 of 10, 6 of 10, 9 of 10, on different rows, rule tables and versions. Of the 13 times the agent and his blind label disagreed, the agent gave the row's intended answer 12 times.
+
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.
