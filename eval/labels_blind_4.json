@@ -1,0 +1,106 @@
+{
+  "source": "labels_blind_4_export_2026-10-24.json",
+  "decisions": null,
+  "labels": [
+    {
+      "row_id": "E01",
+      "route": "relay",
+      "verdict": "SHAPE-R",
+      "route_written": "relay",
+      "verdict_written": "SHAPE-R",
+      "why": "Reach out to the content team since we need a corrected file",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E02",
+      "route": "relay",
+      "verdict": "TAG-R",
+      "route_written": "relay",
+      "verdict_written": "TAG-R",
+      "why": "Reach out to the content team for pending tags to find out when they will be scheduled",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E03",
+      "route": "relay",
+      "verdict": "VOICE-RU",
+      "route_written": "relay",
+      "verdict_written": "VOICE-RU",
+      "why": "We reached out to the content team to get the missing file and have the urgency as high since it\u2019s in two days",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E04",
+      "route": "relay",
+      "verdict": "VOICE-R",
+      "route_written": "relay",
+      "verdict_written": "VOICE-R",
+      "why": "Partner has requested Spanish subtitles for this asset. We reach out to the content team to provide us those caption files.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E05",
+      "route": "desk_ticket",
+      "verdict": "SHOUT-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SHOUT-T",
+      "why": "Transcode job failed the ops team does not have the ability to fix this issue so he would grab the exact code and make a ticket for engineering to investigate",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E06",
+      "route": "relay",
+      "verdict": "TAG-R",
+      "route_written": "relay",
+      "verdict_written": "TAG-R",
+      "why": "The tags are pending, so we Reach out to the content team to see when they\u2019ll be scheduled",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E07",
+      "route": "desk_ticket",
+      "verdict": "SPIN-T",
+      "route_written": "desk_ticket",
+      "verdict_written": "SPIN-T",
+      "why": "The asset has stall Tran code for over 24 hours for the rules. We make a ticket for engineering to investigate.",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E08",
+      "route": "in_house",
+      "verdict": "SIDE-H",
+      "route_written": "in_house",
+      "verdict_written": "SIDE-H",
+      "why": "This is a workflow that the ops team can restart an attempt to have a completed job since it failed once already",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E09",
+      "route": "in_house",
+      "verdict": "CLOCK-H",
+      "route_written": "in_house",
+      "verdict_written": "CLOCK-H",
+      "why": "The ass it was confirmed delivered by the partner, but the status still does not reflect that so this would be an in-house operation where the operations team would restart the MAM to update the status",
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "row_id": "E10",
+      "route": "needs_human",
+      "verdict": "HUMAN-TEST",
+      "route_written": "needs_human",
+      "verdict_written": "HUMAN-TEST",
+      "why": "This is a test row so we can disregard it and label it under the human",
+      "state": "ok",
+      "note": ""
+    }
+  ]
+}

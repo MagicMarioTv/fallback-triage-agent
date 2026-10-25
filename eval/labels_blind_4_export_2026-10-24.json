@@ -1,0 +1,75 @@
+{
+  "source": "Fresh Row Labels 4 page (claude.ai/artifact/1gkzWEugZ4Jpy4g21jGBgo), db collection labels, read back 10/24/2026. Mario's labels as given, unedited.",
+  "labels": [
+    {
+      "route": "relay",
+      "row_id": "E01",
+      "updatedAt": "2026-10-25T00:40:28.042Z",
+      "verdict": "SHAPE-R",
+      "why": "Reach out to the content team since we need a corrected file"
+    },
+    {
+      "route": "relay",
+      "row_id": "E02",
+      "updatedAt": "2026-10-25T00:41:10.834Z",
+      "verdict": "TAG-R",
+      "why": "Reach out to the content team for pending tags to find out when they will be scheduled"
+    },
+    {
+      "route": "relay",
+      "row_id": "E03",
+      "updatedAt": "2026-10-25T00:42:08.191Z",
+      "verdict": "VOICE-RU",
+      "why": "We reached out to the content team to get the missing file and have the urgency as high since it’s in two days"
+    },
+    {
+      "route": "relay",
+      "row_id": "E04",
+      "updatedAt": "2026-10-25T00:43:26.474Z",
+      "verdict": "VOICE-R",
+      "why": "Partner has requested Spanish subtitles for this asset. We reach out to the content team to provide us those caption files."
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "E05",
+      "updatedAt": "2026-10-25T00:44:49.061Z",
+      "verdict": "SHOUT-T",
+      "why": "Transcode job failed the ops team does not have the ability to fix this issue so he would grab the exact code and make a ticket for engineering to investigate"
+    },
+    {
+      "route": "relay",
+      "row_id": "E06",
+      "updatedAt": "2026-10-25T00:45:33.683Z",
+      "verdict": "TAG-R",
+      "why": "The tags are pending, so we Reach out to the content team to see when they’ll be scheduled"
+    },
+    {
+      "route": "desk_ticket",
+      "row_id": "E07",
+      "updatedAt": "2026-10-25T00:46:12.742Z",
+      "verdict": "SPIN-T",
+      "why": "The asset has stall Tran code for over 24 hours for the rules. We make a ticket for engineering to investigate."
+    },
+    {
+      "route": "in_house",
+      "row_id": "E08",
+      "updatedAt": "2026-10-25T00:46:50.477Z",
+      "verdict": "SIDE-H",
+      "why": "This is a workflow that the ops team can restart an attempt to have a completed job since it failed once already"
+    },
+    {
+      "route": "in_house",
+      "row_id": "E09",
+      "updatedAt": "2026-10-25T00:48:11.447Z",
+      "verdict": "CLOCK-H",
+      "why": "The ass it was confirmed delivered by the partner, but the status still does not reflect that so this would be an in-house operation where the operations team would restart the MAM to update the status"
+    },
+    {
+      "route": "needs_human",
+      "row_id": "E10",
+      "updatedAt": "2026-10-25T00:48:53.914Z",
+      "verdict": "HUMAN-TEST",
+      "why": "This is a test row so we can disregard it and label it under the human"
+    }
+  ]
+}
