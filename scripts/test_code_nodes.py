@@ -1,0 +1,175 @@
+"""Run the generated Code nodes in Node.js against small inputs, with no n8n and no network.
+
+    python scripts/build_workflows.py && python scripts/build_gate.py
+    python scripts/test_code_nodes.py
+
+Each check takes a node's jsCode from the generated workflow file, so it tests exactly what
+would be deployed. A small shim stands in for n8n's $json, $('Node'), $input and $execution.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RULES = json.loads((ROOT / "rules" / "triage_rules.json").read_text(encoding="utf-8"))
+VERDICT = {v["verdict"]: v for v in RULES["verdicts"]}
+
+SHIM = """
+const INPUT = __INPUT__;
+const NODES = __NODES__;
+const $json = INPUT;
+const $input = { all: () => (__INPUT_ALL__).map(j => ({ json: j })), first: () => ({ json: INPUT }) };
+const $ = name => {
+  if (!(name in NODES)) throw new Error('no test data for node ' + name);
+  const list = NODES[name];
+  return { first: () => ({ json: list[0] }), item: { json: list[0] }, all: () => list.map(j => ({ json: j })) };
+};
+const $execution = { id: 'test' };
+(async () => {
+  const out = await (async () => { __CODE__ })();
+  console.log(JSON.stringify(out));
+})().catch(e => { console.log(JSON.stringify({ thrown: String(e) })); });
+"""
+
+
+def js(workflow, node_name):
+    wf = json.loads((ROOT / "n8n" / workflow).read_text(encoding="utf-8"))
+    return next(n for n in wf["nodes"] if n["name"] == node_name)["parameters"]["jsCode"]
+
+
+def run(workflow, node_name, input_json=None, nodes=None, input_all=None):
+    program = (SHIM.replace("__INPUT__", json.dumps(input_json or {}))
+               .replace("__NODES__", json.dumps(nodes or {}))
+               .replace("__INPUT_ALL__", json.dumps(input_all or []))
+               .replace("__CODE__", js(workflow, node_name)))
+    out = subprocess.run(["node", "-"], input=program, capture_output=True, text=True, encoding="utf-8")
+    if out.returncode != 0 or not out.stdout.strip():
+        raise SystemExit(f"{node_name}: node failed\n{out.stderr}")
+    result = json.loads(out.stdout.strip().splitlines()[-1])
+    if isinstance(result, dict) and "thrown" in result:
+        raise SystemExit(f"{node_name}: threw {result['thrown']}")
+    return [r["json"] for r in result]
+
+
+passed = failed = 0
+
+
+def expect(label, condition, detail=""):
+    global passed, failed
+    if condition:
+        passed += 1
+        print(f"  ok    {label}")
+    else:
+        failed += 1
+        print(f"  FAIL  {label} {detail}")
+
+
+ROW = {"row_id": "R14", "asset_id": "AS-30610", "title": "Glass Orchard S2E2", "series_id": "SR-131",
+       "partner": "Aster", "status": "Failed", "status_code": "E-5108", "start_date": "2026-10-20",
+       "notes": "[partner] Subtitle track missing.", "region": "HOME"}
+INTAKE = {"valid": True, "row": ROW, "as_of": "2026-10-19T14:00:00Z", "days_to_start": 1}
+
+print("Lookups API: the test asset")
+look = lambda q: run("lookups_api.json", "Look Up", {"query": q})[0]
+expect("AS-95030 get_asset answers 503", look({"tool": "get_asset", "asset_id": "AS-95030"})["status"] == 503)
+expect("AS-95030 get_asset_history answers 503",
+       look({"tool": "get_asset_history", "asset_id": "AS-95030"})["status"] == 503)
+expect("AS-30610 still answers 200", look({"tool": "get_asset", "asset_id": "AS-30610"})["status"] == 200)
+expect("AS-00001 still answers 404", look({"tool": "get_asset", "asset_id": "AS-00001"})["status"] == 404)
+
+print("Agent v1.8: a lookup that does not answer")
+cf = lambda j: run("triage_agent.json", "Count Failures", j, {"Check Row": [INTAKE]})[0]
+ok_history = {"status": 200, "events": [{"at": "2026-10-19T04:00:00Z", "step": "transcode", "event": "failed"}]}
+expect("a 200 history is no failure", cf(ok_history)["lookup_failures"] == [])
+expect("a 404 is an answer, not a failure", cf({"status": 404, "error": "no catalog record"})["lookup_failures"] == [])
+f503 = cf({"status": 503, "error": "the lookups are not answering"})["lookup_failures"]
+expect("a 503 is recorded", len(f503) == 1 and f503[0]["status"] == 503)
+fnone = cf({"error": {"message": "connect ECONNREFUSED"}})["lookup_failures"]
+expect("no answer at all is recorded", len(fnone) == 1 and fnone[0]["status"] is None)
+expect("the count still works on a 200", cf(ok_history)["failures_text"] == "1 at the transcode step")
+
+prior = {**INTAKE, "failures": None, "failures_text": "x", "lookup_failures": f503}
+rc = run("triage_agent.json", "Read Catalog", {"status": 503, "error": "down"}, {"Count Failures": [prior]})[0]
+expect("Read Catalog keeps the history failure and adds its own", len(rc["lookup_failures"]) == 2)
+rc_ok = run("triage_agent.json", "Read Catalog", {"status": 200, "tracks": {"missing": ["subs:home"]}},
+            {"Count Failures": [{**INTAKE, "failures": None, "failures_text": "x", "lookup_failures": []}]})[0]
+expect("a catalog 200 adds nothing", rc_ok["lookup_failures"] == [] and rc_ok["missing_tracks"] == ["subs:home"])
+
+reply = json.dumps({"row_id": "R14", "evidence": ["E-5108 found: subtitle track missing", "subs:home missing"],
+                    "verdict": "VOICE-RU", "route": "relay", "confidence": "high",
+                    "message": "Please supply the home subtitle track before the start date tomorrow."})
+nodes = {"Check Row": [INTAKE], "Read Catalog": [{"missing_tracks": ["subs:home"]}],
+         "Count Failures": [{"failures": {"step": "transcode", "count": 1}}]}
+step = lambda status: {"action": {"tool": "FTA_get_asset", "toolInput": {"asset_id": "AS-30610"}},
+                       "observation": '[{"type":"text","text":"[{\\"status\\":' + str(status) + ',\\"asset_id\\":\\"AS-30610\\"}]"}]'}
+cp = run("triage_agent.json", "Check Proposal", {"output": reply, "intermediateSteps": [step(200)]}, nodes)[0]
+expect("a normal row is unchanged: ok, VOICE-RU, no lookup failure",
+       cp["ok"] and cp["proposal"]["verdict"] == "VOICE-RU" and cp["lookup_failed"] is False, cp)
+expect("its status still comes from the verdict", cp["proposal"]["status"] == VERDICT["VOICE-RU"]["status"])
+cp5 = run("triage_agent.json", "Check Proposal", {"output": reply, "intermediateSteps": [step(503)]}, nodes)[0]
+expect("an agent lookup answering 503 marks the row for the dead letter path",
+       cp5["lookup_failed"] and cp5["dead_letter"] and not cp5["ok"], cp5["problems"])
+cp4 = run("triage_agent.json", "Check Proposal", {"output": reply, "intermediateSteps": [step(404)]}, nodes)[0]
+expect("an agent lookup answering 404 does not", cp4["lookup_failed"] is False)
+
+print("Review Row: the gate's own checks")
+ask = {"row_id": "R14", "ok": True, "problems": [], "corrections": [],
+       "proposal": {"verdict": "VOICE-RU", "route": "relay", "status": VERDICT["VOICE-RU"]["status"],
+                    "evidence": ["x"], "confidence": "high", "message": "m"}}
+clicked = {"data": {"approved": False, "responder": {"name": "mario"}, "respondedAt": "2026-10-31T20:00:00Z"}}
+da = run("review_row.json", "Decide Approval", {"data": {"approved": True, "responder": {"name": "mario"},
+                                                          "respondedAt": "t"}}, {"Ask the Agent": [ask]})[0]
+expect("an approval writes the proposal's status under the person's name",
+       da["ok"] and da["triage_status"] == ask["proposal"]["status"] and da["decided_by"] == "mario")
+da0 = run("review_row.json", "Decide Approval", {"data": {"approved": True}},
+          {"Ask the Agent": [{**ask, "ok": False, "proposal": None}]})[0]
+expect("an approval of no usable proposal is refused", da0["ok"] is False)
+
+in_house = next(v["verdict"] for v in RULES["verdicts"] if v["route"] == "in_house")
+cc = lambda form: run("review_row.json", "Check Correction", {"data": form},
+                      {"Ask the Agent": [ask], "Ask a Person": [clicked]})[0]
+c1 = cc({"verdict": "SHAPE-R (Relay)", "mark_fixed": "No", "why": "The partner names the file."})
+expect("a correction takes route and status from its verdict",
+       c1["ok"] and c1["route"] == VERDICT["SHAPE-R"]["route"] and c1["triage_status"] == VERDICT["SHAPE-R"]["status"], c1)
+expect("the person on record is whoever clicked Correct", c1["decided_by"] == "mario")
+c2 = cc({"verdict": f"{in_house} (In-house)", "mark_fixed": "Yes", "why": "Reran it; it delivered."})
+expect(f"Fixed is allowed on an In-house verdict ({in_house})", c2["ok"] and c2["triage_status"] == "Fixed", c2)
+c3 = cc({"verdict": "VOICE-R (Relay)", "mark_fixed": "Yes", "why": "x"})
+expect("Fixed is refused on a Relay verdict", not c3["ok"] and any("Fixed" in p for p in c3["problems"]))
+c4 = cc({"verdict": "NOPE-X (Relay)", "mark_fixed": "No", "why": "x"})
+expect("an unknown verdict is refused", not c4["ok"])
+c5 = cc({"verdict": "SHAPE-R (Relay)", "mark_fixed": "No", "why": "  "})
+expect("a correction with no Why is refused", not c5["ok"])
+
+df = run("review_row.json", "Describe Failure",
+         {"error": {"message": "503 - {\"dead_letter\":true}", "description": "a lookup did not answer"}},
+         {"Start": [{"row_id": "T01"}]})[0]
+expect("a dead letter line names the row and the status", df["row_id"] == "T01" and df["http_status"] == "503", df)
+
+print("Bucket Run: which rows it picks")
+sheet = ([{"row_id": f"R{i:02}", "triage_status": ""} for i in range(1, 8)]
+         + [{"row_id": "R08", "triage_status": "Queued"}, {"row_id": "R09", "triage_status": "Pending review"}])
+picked = run("bucket_run.json", "Pick Rows", input_all=sheet)
+expect("at most 5 rows", len(picked) == 5)
+expect("only rows nobody has placed", all(r["triage_status"] == "" for r in picked))
+expect("each carries the rows' as of time", all(r["as_of"] == "2026-10-19T14:00:00Z" for r in picked))
+dl = run("bucket_run.json", "Pick Rows", input_all=[{"row_id": "T01", "triage_status": "Dead letter"},
+                                                       {"row_id": "R01", "triage_status": "Fixed"}])
+expect("a dead letter row gets another try; a decided one does not", [r["row_id"] for r in dl] == ["T01"])
+
+print("Daily Digest: the counts")
+empty = run("daily_digest.json", "Count", nodes={"Read Tracker": [{}], "Read Dead Letters": [{}]})[0]["text"]
+expect("an empty bucket still posts, with zeros", "Waiting on a person: 0" in empty and "dead letter path: 0" in empty, empty)
+rows = [{"row_id": "R01", "triage_status": "Pending review", "updated_at": "2026-10-31T10:00:00Z"},
+        {"row_id": "R02", "triage_status": "Relayed", "decision": "corrected", "decided_at": "2099-01-01T00:00:00Z"},
+        {"row_id": "T01", "triage_status": "Dead letter"}]
+text = run("daily_digest.json", "Count", nodes={
+    "Read Tracker": rows,
+    "Read Dead Letters": [{"row_id": "T01", "at": "2026-10-31T12:00:00Z", "reason": "503 a lookup did not answer"}],
+})[0]["text"]
+expect("it names the oldest row waiting", "the oldest R01" in text, text)
+expect("it lists each dead letter with its reason", "T01: 503 a lookup did not answer" in text, text)
+
+print(f"\n{passed} passed, {failed} failed")
+sys.exit(1 if failed else 0)

@@ -7,7 +7,8 @@ Writes:
                           schedule tags, contacts, the SOP's status codes, the rule table)
   n8n/triage_agent.json   intake, the agent, and the check on its proposal; since v1.3 the
                           agent reaches every lookup through the MCP endpoint below, and
-                          since v1.4 the workflow counts the history's failures before it
+                          since v1.4 the workflow counts the history's failures before it;
+                          since v1.8 a lookup that does not answer gets a 503, not a guess
   n8n/mcp_tools.json      the lookups served over MCP, behind a Bearer token
 
 Generated rather than hand-edited, the w7 lesson: hand-escaping JavaScript and a
@@ -31,7 +32,10 @@ BASE_URL = "https://n8n.mariomoreno.dev"
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
 MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
-AGENT_VERSION = "v1.7"  # v1.6 on rule table v2.4, the kind check skipping rows whose status code
+AGENT_VERSION = "v1.8"  # v1.8: a lookup that does not answer (500 or above, or nothing) is reported,
+# the agent is skipped, and the intake answers 503 so the gate dead letters the row (Day 3, 10/30/2026).
+# The rule table and the prompt are unchanged from v1.7.
+# v1.7: v1.6 on rule table v2.4, the kind check skipping rows whose status code
 # is not a failure (Mario, 10/24/2026). v1.6: the catalog read before the agent, a kind check and
 # a message check (Mario, 10/24/2026). v1.5: the urgency cut checked in code and the evidence written
 # before the verdict (Mario, 10/24/2026). v1.4: the side workflow's failures counted in code;
@@ -63,6 +67,10 @@ TOOL_PREFIX = re.sub(r"[^a-zA-Z0-9]", "_", MCP_CLIENT_NODE) + "_"
 
 ROW_FIELDS = ["row_id", "asset_id", "title", "series_id", "partner", "status",
               "status_code", "start_date", "notes", "region"]
+
+# Assets whose every lookup answers 503, to exercise the dead letter path (Day 3). Test row T01
+# in data/rows_test.json points at the only one. No eval row does, so no score can move.
+DOWN_ASSETS = ["AS-95030"]
 
 
 def load(rel):
@@ -115,6 +123,8 @@ function findAsset(raw) {
   if (!ASSET_ID.test(id)) {
     return { error: reply(400, { error: `malformed asset_id "${raw || ''}": expected AS- and five digits` }) };
   }
+  // A test asset whose systems are down: every lookup on it fails, so the dead letter path can be watched.
+  if (DATA.down.includes(id)) return { error: reply(503, { error: `the lookups are not answering for ${id}` }) };
   const rec = DATA.catalog[id];
   if (!rec) return { error: reply(404, { error: `no catalog record for ${id}` }) };
   return { rec };
@@ -180,6 +190,7 @@ switch (tool) {
 def build_lookups(rules, sop, catalog, contacts, as_of):
     data = {
         "as_of": as_of,
+        "down": DOWN_ASSETS,
         "catalog": catalog,
         "contacts": contacts,
         "codes": {c["code"]: {k: c[k] for k in ("failure", "meaning", "action")} for c in sop["codes"]},
@@ -314,6 +325,16 @@ COUNT_FAILURES_JS = r"""// Counts the failures at the step that failed last, fro
 // side workflow's failure threshold rests on a number worked out here, not by the model
 // (Mario, 10/22/2026). The input is the lookups API's get_asset_history answer.
 const intake = $('Check Row').first().json;
+
+// Since v1.8: a lookup that did not answer is a fault in the system, not a fact about the row.
+// A 404 is an answer (the catalog does not know the asset); 500 or above, or no status at all
+// (the request itself failed), is not. Lookups Answered? sends such a row to the dead letter path.
+const lookupFailures = [];
+if (typeof $json.status !== 'number' || $json.status >= 500) {
+  lookupFailures.push({ lookup: 'get_asset_history', status: typeof $json.status === 'number' ? $json.status : null,
+    error: typeof $json.error === 'string' ? $json.error : ($json.error && $json.error.message) || 'no answer' });
+}
+
 const events = Array.isArray($json.events) ? $json.events : null;
 let failures = null;
 let failuresText = 'unknown: the history lookup gave no events';
@@ -330,13 +351,19 @@ if (events) {
   }
 }
 
-return [{ json: { ...intake, failures, failures_text: failuresText } }];
+return [{ json: { ...intake, failures, failures_text: failuresText, lookup_failures: lookupFailures } }];
 """
 
 READ_CATALOG_JS = r"""// Reads the catalog's missing tracks, the fact a Missing Voice verdict rests on, so Check
 // Proposal can test a VOICE verdict against it and the agent sees the same fact (Mario,
 // 10/24/2026). The input is the lookups API's get_asset answer.
 const prior = $('Count Failures').first().json;
+// The same test as Count Failures (since v1.8), added to its list.
+const lookupFailures = [...(prior.lookup_failures || [])];
+if (typeof $json.status !== 'number' || $json.status >= 500) {
+  lookupFailures.push({ lookup: 'get_asset', status: typeof $json.status === 'number' ? $json.status : null,
+    error: typeof $json.error === 'string' ? $json.error : ($json.error && $json.error.message) || 'no answer' });
+}
 const tracks = $json.tracks;
 let missing = null;
 let missingText = 'unknown: the catalog read gave no record';
@@ -348,7 +375,7 @@ if (tracks && Array.isArray(tracks.missing)) {
   missingText = 'unknown: the asset has no region on record, so no track can be called missing';
 }
 
-return [{ json: { ...prior, missing_tracks: missing, missing_tracks_text: missingText } }];
+return [{ json: { ...prior, missing_tracks: missing, missing_tracks_text: missingText, lookup_failures: lookupFailures } }];
 """
 
 CHECK_PROPOSAL_JS = r"""// The agent's last message should be one JSON object. Parse it and check it against
@@ -470,6 +497,20 @@ const toolsCalled = ($json.intermediateSteps || []).map(s => {
   };
 });
 
+// Since v1.8: a lookup the agent made that did not answer. The tools return the API's body
+// either way, so a 503 shows up as "status": 503 in the step's observation (escaped inside
+// the MCP text), or as an error message naming the status code. The proposal is still built,
+// but the row goes to the dead letter path: its evidence rests on a lookup that never answered.
+const NOT_ANSWERED = /\\?"status\\?"\s*:\s*5\d\d|status code 5\d\d/;
+const toolFailures = ($json.intermediateSteps || [])
+  .filter(s => NOT_ANSWERED.test(typeof s.observation === 'string' ? s.observation : JSON.stringify(s.observation || '')))
+  .map(s => {
+    const tool = s.action && s.action.tool;
+    return typeof tool === 'string' && tool.startsWith(PREFIX) ? tool.slice(PREFIX.length) : tool;
+  });
+const lookupFailed = toolFailures.length > 0;
+if (lookupFailed) problems.push(`a lookup did not answer: ${toolFailures.join(', ')}`);
+
 return [{ json: {
   row_id: row.row_id,
   ok: problems.length === 0,
@@ -477,6 +518,8 @@ return [{ json: {
   guard,
   corrections,
   failures,
+  lookup_failed: lookupFailed,
+  dead_letter: lookupFailed,
   proposal,
   tools_called: toolsCalled,
   execution_id: $execution.id,
@@ -605,6 +648,24 @@ def build_agent(rules, sop):
             "options": {"response": {"response": {"neverError": True}}},
         }, onError="continueRegularOutput"),
         node("Read Catalog", "n8n-nodes-base.code", 2, [1320, 0], {"jsCode": READ_CATALOG_JS}),
+        # Since v1.8: a row whose own lookups did not answer never reaches the agent. No tokens are
+        # spent on a row nobody can investigate, and the caller gets a 503 it can retry, then dead letter.
+        node("Lookups Answered?", "n8n-nodes-base.if", 2.3, [1430, 0], {
+            "conditions": {
+                "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 3},
+                "conditions": [{"id": node_id("condition lookups answered"),
+                                "leftValue": "={{ $json.lookup_failures.length === 0 }}", "rightValue": "",
+                                "operator": {"type": "boolean", "operation": "true", "singleValue": True}}],
+                "combinator": "and"},
+            "options": {}}),
+        node("Send Lookup Failure", "n8n-nodes-base.respondToWebhook", 1.1, [1650, 220],
+             {"respondWith": "json",
+              "responseBody": "={{ JSON.stringify({ row_id: $json.row.row_id, ok: false, dead_letter: true, "
+                              "reason: 'a lookup did not answer: ' + $json.lookup_failures.map(f => f.lookup + ' ' "
+                              "+ (f.status === null ? 'no answer' : f.status)).join(', '), "
+                              "lookup_failures: $json.lookup_failures, agent_version: '" + AGENT_VERSION + "', "
+                              "execution_id: $execution.id }) }}",
+              "options": {"responseCode": 503}}),
         node("Triage Agent", "@n8n/n8n-nodes-langchain.agent", 2, [1540, -20],
              {"promptType": "define", "text": USER_PROMPT,
               "options": {"systemMessage": system_prompt(rules), "maxIterations": MAX_ITERATIONS,
@@ -615,8 +676,10 @@ def build_agent(rules, sop):
               "options": {"maxTokensToSample": 8000}},
              credentials={"anthropicApi": ANTHROPIC_CRED}),
         node("Check Proposal", "n8n-nodes-base.code", 2, [1900, -20], {"jsCode": check_proposal}),
+        # A 503 when an agent lookup did not answer (since v1.8), so the gate retries, then dead letters.
         node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [2120, -20],
-             {"respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {}}),
+             {"respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}",
+              "options": {"responseCode": "={{ $json.lookup_failed ? 503 : 200 }}"}}),
     ]
     # Every lookup goes through the MCP endpoint, the same path any outside MCP client takes.
     # Tools 2 to 6 only: the rule table is already in the system prompt, so get_triage_rules
@@ -637,7 +700,9 @@ def build_agent(rules, sop):
     link(connections, "Get History", "Count Failures")
     link(connections, "Count Failures", "Get Asset")
     link(connections, "Get Asset", "Read Catalog")
-    link(connections, "Read Catalog", "Triage Agent")
+    link(connections, "Read Catalog", "Lookups Answered?")
+    link(connections, "Lookups Answered?", "Triage Agent", out_index=0)
+    link(connections, "Lookups Answered?", "Send Lookup Failure", out_index=1)
     link(connections, "Row Valid?", "Reject Row", out_index=1)
     link(connections, "Triage Agent", "Check Proposal")
     link(connections, "Check Proposal", "Send Proposal")

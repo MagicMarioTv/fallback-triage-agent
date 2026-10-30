@@ -1,0 +1,1195 @@
+{
+  "name": "FTA - Review Row",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "43a16e7f-ba02-5172-95e6-487d1cf20386",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n.mariomoreno.dev/webhook/fta-triage",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ row: { row_id: String($json.row_id ?? ''), asset_id: String($json.asset_id ?? ''), title: String($json.title ?? ''), series_id: String($json.series_id ?? ''), partner: String($json.partner ?? ''), status: String($json.status ?? ''), status_code: String($json.status_code ?? ''), start_date: String($json.start_date ?? ''), notes: String($json.notes ?? ''), region: String($json.region ?? '') }, as_of: $json.as_of }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "9a3f042b-a755-5575-8776-ad346457de67",
+      "name": "Ask the Agent",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "NzsYGLYCHprsp4bx",
+          "name": "FTA intake token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "triage_status": "Pending review",
+            "route": "={{ $json.proposal ? $json.proposal.route : '' }}",
+            "verdict": "={{ $json.proposal ? $json.proposal.verdict : '' }}",
+            "evidence": "={{ ($json.proposal ? $json.proposal.evidence : $json.problems).join('; ') }}",
+            "confidence": "={{ $json.proposal ? $json.proposal.confidence : '' }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "triage_status",
+              "displayName": "triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "route",
+              "displayName": "route",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "verdict",
+              "displayName": "verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "evidence",
+              "displayName": "evidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        -100
+      ],
+      "id": "10c6ac10-d40a-5848-b245-59f3075a2289",
+      "name": "Mark Pending",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#fallback-triage",
+          "mode": "name"
+        },
+        "message": "=*Fallback row {{ $('Ask the Agent').item.json.row_id }}*  {{ $('Start').item.json.title }}\n*Status code:* {{ $('Start').item.json.status_code }}    *Start date:* {{ $('Start').item.json.start_date }}    *Region:* {{ $('Start').item.json.region || 'blank' }}\n*Notes:* {{ $('Start').item.json.notes || 'none' }}\n\n*The agent proposes:* {{ $('Ask the Agent').item.json.proposal ? $('Ask the Agent').item.json.proposal.verdict + ' (' + $('Ask the Agent').item.json.proposal.route + ', ' + $('Ask the Agent').item.json.proposal.status + '), confidence ' + $('Ask the Agent').item.json.proposal.confidence : 'nothing usable' }}\n*Evidence:*\n{{ ($('Ask the Agent').item.json.proposal ? $('Ask the Agent').item.json.proposal.evidence : []).map(e => '- ' + e).join('\\n') }}\n*Message it drafted:* {{ $('Ask the Agent').item.json.proposal ? $('Ask the Agent').item.json.proposal.message : '' }}\n{{ $('Ask the Agent').item.json.corrections.length ? '*Corrected in code:* ' + $('Ask the Agent').item.json.corrections.join('; ') + '\\n' : '' }}{{ $('Ask the Agent').item.json.problems.length ? '*The checker flagged:* ' + $('Ask the Agent').item.json.problems.join('; ') + '\\n' : '' }}\nApprove writes this to the tracker under your name. Correct opens a form for the right verdict.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "disapproveLabel": "Correct"
+          }
+        },
+        "captureResponder": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        660,
+        -100
+      ],
+      "id": "165cdbc1-4dc8-5855-8f2e-c6385b08840b",
+      "name": "Ask a Person",
+      "webhookId": "25b3cc02-6ff4-5339-a31a-15f79d2df178",
+      "credentials": {
+        "slackApi": {
+          "id": "A5aesSaR36SpTURV",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c27c085b-e3ab-5539-bba3-15528f92425b",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        -100
+      ],
+      "id": "eef0853c-e7de-5bcd-a446-c00eb31e3db2",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Approve means: write the agent's proposal as it stands. A proposal the checker could not\n// build (proposal is null) has nothing to write, so it is refused and the row stays Pending review.\nconst ask = $('Ask the Agent').item.json;\nconst slack = $json.data || {};\nconst by = (slack.responder && slack.responder.name) || 'unknown';\nif (!ask.proposal) {\n  return [{ json: { ok: false, row_id: ask.row_id,\n    problems: ['there is no usable proposal to approve; use Correct'] } }];\n}\nreturn [{ json: { ok: true, row_id: ask.row_id, triage_status: ask.proposal.status, route: ask.proposal.route,\n  verdict: ask.proposal.verdict, decision: 'approved', decided_by: by,\n  decided_at: slack.respondedAt || new Date().toISOString() } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -200
+      ],
+      "id": "8f65adf2-bc6e-52f3-999f-3c7338f17b3c",
+      "name": "Decide Approval"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "acfe21e2-2f5e-5d11-978a-a99259c32bdc",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        -200
+      ],
+      "id": "dce7aca6-831c-5a41-8574-c848e1ff4c24",
+      "name": "Approval OK?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "triage_status": "={{ $json.triage_status }}",
+            "decision": "approved",
+            "decided_by": "={{ $json.decided_by }}",
+            "decided_at": "={{ $json.decided_at }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "triage_status",
+              "displayName": "triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decided_by",
+              "displayName": "decided_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        -280
+      ],
+      "id": "22bc7eef-5607-5ba4-b418-8e2e7c8113f0",
+      "name": "Write Approved",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#fallback-triage",
+          "mode": "name"
+        },
+        "message": "=*Correct row {{ $('Ask the Agent').item.json.row_id }}*  The agent said {{ $('Ask the Agent').item.json.proposal ? $('Ask the Agent').item.json.proposal.verdict : 'nothing usable' }}. Pick the verdict it should be; the route and status follow from it. Fixed is allowed only on an In-house verdict.",
+        "responseType": "customForm",
+        "defineForm": "fields",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Verdict",
+              "fieldName": "verdict",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "SPIN-W (In-house)"
+                  },
+                  {
+                    "option": "SPIN-T (Desk ticket)"
+                  },
+                  {
+                    "option": "SHOUT-T (Desk ticket)"
+                  },
+                  {
+                    "option": "VOICE-R (Relay)"
+                  },
+                  {
+                    "option": "VOICE-RU (Relay)"
+                  },
+                  {
+                    "option": "SHAPE-T (Desk ticket)"
+                  },
+                  {
+                    "option": "SHAPE-R (Relay)"
+                  },
+                  {
+                    "option": "GHOST-T (Desk ticket)"
+                  },
+                  {
+                    "option": "GHOST-R (Relay)"
+                  },
+                  {
+                    "option": "GHOST-RU (Relay)"
+                  },
+                  {
+                    "option": "CLOCK-H (In-house)"
+                  },
+                  {
+                    "option": "CLOCK-T (Desk ticket)"
+                  },
+                  {
+                    "option": "SIDE-H (In-house)"
+                  },
+                  {
+                    "option": "SIDE-T (Desk ticket)"
+                  },
+                  {
+                    "option": "TAG-R (Relay)"
+                  },
+                  {
+                    "option": "HUMAN-UNCLEAR (Needs a human)"
+                  },
+                  {
+                    "option": "HUMAN-LEGACY (Needs a human)"
+                  },
+                  {
+                    "option": "HUMAN-REQUEST (Needs a human)"
+                  },
+                  {
+                    "option": "HUMAN-TEST (Needs a human)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mark it Fixed (In-house verdicts only)",
+              "fieldName": "mark_fixed",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "Yes"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Why",
+              "fieldName": "why",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "messageButtonLabel": "Open the correction form",
+          "responseFormTitle": "={{ 'Correct row ' + $('Ask the Agent').item.json.row_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "e2a36da7-4a2f-55fe-8e66-a1a182222a1f",
+      "name": "Ask for the Correction",
+      "webhookId": "8a7cc003-2109-5f87-8936-9c5200e1accc",
+      "credentials": {
+        "slackApi": {
+          "id": "A5aesSaR36SpTURV",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// The person's correction, checked against the rule table before anything is written.\n// The verdict decides the route and the status; Fixed is allowed only on an In-house verdict.\n// The person on record is whoever clicked Correct in Slack (a verified click); the form\n// itself is a link, so its answers are validated here, never trusted.\nconst VERDICTS = {\n  \"SPIN-W\": {\n    \"route\": \"in_house\",\n    \"status\": \"Waiting\"\n  },\n  \"SPIN-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SHOUT-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"VOICE-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"VOICE-RU\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed, urgent\"\n  },\n  \"SHAPE-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SHAPE-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"GHOST-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"GHOST-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"GHOST-RU\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed, urgent\"\n  },\n  \"CLOCK-H\": {\n    \"route\": \"in_house\",\n    \"status\": \"In review\"\n  },\n  \"CLOCK-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"SIDE-H\": {\n    \"route\": \"in_house\",\n    \"status\": \"In review\"\n  },\n  \"SIDE-T\": {\n    \"route\": \"desk_ticket\",\n    \"status\": \"Ticketed\"\n  },\n  \"TAG-R\": {\n    \"route\": \"relay\",\n    \"status\": \"Relayed\"\n  },\n  \"HUMAN-UNCLEAR\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-LEGACY\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-REQUEST\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  },\n  \"HUMAN-TEST\": {\n    \"route\": \"needs_human\",\n    \"status\": \"Needs a human\"\n  }\n};\nconst FIXED_ROUTE = 'in_house';\nconst ask = $('Ask the Agent').item.json;\nconst clicked = $('Ask a Person').item.json.data || {};\nconst form = $json.data || {};\nconst problems = [];\n\nconst verdict = String(form.verdict || '').split(' ')[0];\nconst v = VERDICTS[verdict];\nif (!v) problems.push(`unknown verdict \"${form.verdict || ''}\"`);\nconst markFixed = String(form.mark_fixed || 'No') === 'Yes';\nif (markFixed && v && v.route !== FIXED_ROUTE) problems.push(`Fixed is only allowed on an In-house verdict, not ${verdict}`);\nconst why = String(form.why || '').trim();\nif (!why) problems.push('a correction needs a Why');\n\nconst by = (clicked.responder && clicked.responder.name) || 'unknown';\nconst at = form.respondedAt || new Date().toISOString();\nreturn [{ json: {\n  ok: problems.length === 0, problems, row_id: ask.row_id,\n  agent_verdict: ask.proposal ? ask.proposal.verdict : '',\n  person_verdict: verdict, route: v ? v.route : '', triage_status: v ? (markFixed ? 'Fixed' : v.status) : '',\n  mark_fixed: markFixed ? 'Yes' : 'No', why, decision: 'corrected', decided_by: by, decided_at: at,\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "id": "27c77b61-3df6-5201-adb6-5a85aa58c501",
+      "name": "Check Correction"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8977ce70-6e02-5405-9882-77d235de4d65",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "d56bfb32-ef94-598c-9f11-cf098225cdd8",
+      "name": "Correction OK?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "triage_status": "={{ $json.triage_status }}",
+            "route": "={{ $json.route }}",
+            "verdict": "={{ $json.person_verdict }}",
+            "decision": "corrected",
+            "decided_by": "={{ $json.decided_by }}",
+            "decided_at": "={{ $json.decided_at }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "triage_status",
+              "displayName": "triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "route",
+              "displayName": "route",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "verdict",
+              "displayName": "verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decided_by",
+              "displayName": "decided_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        -80
+      ],
+      "id": "8231df8b-45b4-5ccd-8610-1b39a5108790",
+      "name": "Write Corrected",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "label_log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('Check Correction').item.json.row_id }}",
+            "agent_verdict": "={{ $('Check Correction').item.json.agent_verdict }}",
+            "person_verdict": "={{ $('Check Correction').item.json.person_verdict }}",
+            "mark_fixed": "={{ $('Check Correction').item.json.mark_fixed }}",
+            "why": "={{ $('Check Correction').item.json.why }}",
+            "by": "={{ $('Check Correction').item.json.decided_by }}",
+            "at": "={{ $('Check Correction').item.json.decided_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent_verdict",
+              "displayName": "agent_verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "person_verdict",
+              "displayName": "person_verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mark_fixed",
+              "displayName": "mark_fixed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "why",
+              "displayName": "why",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "by",
+              "displayName": "by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "at",
+              "displayName": "at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1980,
+        -80
+      ],
+      "id": "a70aa117-9b26-5e82-8160-1bd906c3f23b",
+      "name": "Log Label",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#fallback-triage",
+          "mode": "name"
+        },
+        "text": "=:warning: *Not written, row {{ $json.row_id }}.* {{ $json.problems.join('; ') }}. The row stays Pending review.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1760,
+        120
+      ],
+      "id": "826d17f6-2aed-59da-ab1f-3d521a37f6a0",
+      "name": "Post Refusal",
+      "webhookId": "51cfa1cb-04e7-579c-97a2-9adb806016f4",
+      "credentials": {
+        "slackApi": {
+          "id": "A5aesSaR36SpTURV",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// The agent workflow gave no proposal after 3 tries: a 503 (a lookup did not answer),\n// another error status, or no answer at all. Turn the error into one dead letter line.\nconst e = $json.error || {};\nconst message = typeof e === 'string' ? e : (e.message || JSON.stringify($json));\nconst status = (message.match(/\\b([45]\\d\\d)\\b/) || [])[1] || (e.httpCode ? String(e.httpCode) : 'none');\nreturn [{ json: {\n  row_id: $('Start').item.json.row_id,\n  at: new Date().toISOString(),\n  http_status: status,\n  reason: (e.description ? `${message}: ${e.description}` : message).slice(0, 500),\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        160
+      ],
+      "id": "b4ee84cc-e4e2-5e94-8628-b8ab1b4d32f2",
+      "name": "Describe Failure"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "dead_letter",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "at": "={{ $json.at }}",
+            "http_status": "={{ $json.http_status }}",
+            "reason": "={{ $json.reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "at",
+              "displayName": "at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "http_status",
+              "displayName": "http_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        160
+      ],
+      "id": "5da4270d-eaa3-5d36-902b-a5757b85e5d6",
+      "name": "Log Dead Letter",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('Describe Failure').item.json.row_id }}",
+            "triage_status": "Dead letter",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "triage_status",
+              "displayName": "triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        160
+      ],
+      "id": "522c4a48-a1f6-5019-8303-6cbfff5b4808",
+      "name": "Mark Dead Letter",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Ask the Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the Agent": {
+      "main": [
+        [
+          {
+            "node": "Mark Pending",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Pending": {
+      "main": [
+        [
+          {
+            "node": "Ask a Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask a Person": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Decide Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for the Correction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide Approval": {
+      "main": [
+        [
+          {
+            "node": "Approval OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval OK?": {
+      "main": [
+        [
+          {
+            "node": "Write Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Refusal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for the Correction": {
+      "main": [
+        [
+          {
+            "node": "Check Correction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Correction": {
+      "main": [
+        [
+          {
+            "node": "Correction OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correction OK?": {
+      "main": [
+        [
+          {
+            "node": "Write Corrected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Refusal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Corrected": {
+      "main": [
+        [
+          {
+            "node": "Log Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe Failure": {
+      "main": [
+        [
+          {
+            "node": "Log Dead Letter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Dead Letter": {
+      "main": [
+        [
+          {
+            "node": "Mark Dead Letter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

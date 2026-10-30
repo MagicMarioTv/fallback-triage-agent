@@ -1,0 +1,99 @@
+{
+  "name": "FTA - Sheet Setup",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "02d0cd0d-c4ba-578a-a296-6f55dc112c24",
+      "name": "Run Once"
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "title": "dead_letter",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        220,
+        0
+      ],
+      "id": "48383a4d-73c5-566a-a600-9006a36f2bc4",
+      "name": "Add dead_letter Tab",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "title": "label_log",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        0
+      ],
+      "id": "b857a943-e4d1-570a-b66a-700900f9ff17",
+      "name": "Add label_log Tab",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run Once": {
+      "main": [
+        [
+          {
+            "node": "Add dead_letter Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add dead_letter Tab": {
+      "main": [
+        [
+          {
+            "node": "Add label_log Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

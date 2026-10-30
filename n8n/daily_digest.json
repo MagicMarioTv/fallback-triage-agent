@@ -1,0 +1,182 @@
+{
+  "name": "FTA - Daily Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c8a2a944-e338-57ca-8f9b-55e76c593eba",
+      "name": "Every Morning"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        220,
+        0
+      ],
+      "id": "0a1fff54-dbf3-55b9-86c7-0f6da1b3a1ce",
+      "name": "Read Tracker",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "dead_letter",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        0
+      ],
+      "id": "d33b46a6-3011-5b8f-bd15-0d1b9ce07241",
+      "name": "Read Dead Letters",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Each line answers one question: is something stuck? It posts even when every count is\n// zero, because a silent digest looks exactly like a dead one.\nconst STALE_HOURS = 1;\nconst now = Date.now();\nconst rows = $('Read Tracker').all().map(i => i.json).filter(r => r.row_id);\nconst dead = $('Read Dead Letters').all().map(i => i.json).filter(r => r.row_id);\nconst hours = t => (now - Date.parse(t)) / 36e5;\nconst status = r => String(r.triage_status || '').trim() || 'Not yet run';\n\nconst byStatus = {};\nfor (const r of rows) byStatus[status(r)] = (byStatus[status(r)] || 0) + 1;\n\nconst pending = rows.filter(r => status(r) === 'Pending review' && r.updated_at)\n  .sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at));\nconst decided = rows.filter(r => r.decided_at && hours(r.decided_at) <= 24);\nconst corrected = decided.filter(r => r.decision === 'corrected').length;\nconst stuckQueued = rows.filter(r => status(r) === 'Queued' && r.updated_at && hours(r.updated_at) > STALE_HOURS);\nconst inDeadLetter = rows.filter(r => status(r) === 'Dead letter').map(r => {\n  const last = dead.filter(d => d.row_id === r.row_id).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];\n  return `${r.row_id}: ${last ? last.reason : 'no reason logged'}`;\n});\n\nconst lines = [\n  `*Fallback bucket, ${new Date().toISOString().slice(0, 10)}*`,\n  `Rows by status: ${Object.entries(byStatus).map(([s, n]) => `${s} ${n}`).join(', ') || 'none'}`,\n  pending.length\n    ? `Waiting on a person: ${pending.length}, the oldest ${pending[0].row_id} for ${Math.round(hours(pending[0].updated_at))} hours`\n    : 'Waiting on a person: 0',\n  `Decided in the last 24 hours: ${decided.length} (${decided.length - corrected} approved, ${corrected} corrected)`,\n  `In the dead letter path: ${inDeadLetter.length}${inDeadLetter.length ? '\\n' + inDeadLetter.map(l => '- ' + l).join('\\n') : ''}`,\n  `Queued over ${STALE_HOURS} hour with no answer: ${stuckQueued.length ? stuckQueued.map(r => r.row_id).join(', ') : 0}`,\n];\nreturn [{ json: { text: lines.join('\\n') } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "be9bd0d2-f963-5eaa-bd40-06db2fa78238",
+      "name": "Count",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#fallback-triage",
+          "mode": "name"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        880,
+        0
+      ],
+      "id": "0d6f9870-c91d-51ca-a13d-fe9ed814be04",
+      "name": "Post Digest",
+      "webhookId": "15509998-28e8-5a38-8cd4-a023663046f7",
+      "credentials": {
+        "slackApi": {
+          "id": "A5aesSaR36SpTURV",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Morning": {
+      "main": [
+        [
+          {
+            "node": "Read Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tracker": {
+      "main": [
+        [
+          {
+            "node": "Read Dead Letters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dead Letters": {
+      "main": [
+        [
+          {
+            "node": "Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count": {
+      "main": [
+        [
+          {
+            "node": "Post Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  }
+}
