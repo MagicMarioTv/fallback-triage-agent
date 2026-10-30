@@ -1,0 +1,18 @@
+{
+  "source": "Day 3 test rows, invented 10/30/2026; in no eval set",
+  "as_of": "2026-10-19T14:00:00Z",
+  "rows": [
+    {
+      "row_id": "T01",
+      "asset_id": "AS-95030",
+      "title": "Quiet Harbor S1E1",
+      "series_id": "SR-950",
+      "partner": "Aster",
+      "status": "Failed",
+      "status_code": "E-1101",
+      "start_date": "2026-11-04",
+      "notes": "[ops] Test row for the dead letter path. Its lookups are set to fail.",
+      "region": "HOME"
+    }
+  ]
+}
