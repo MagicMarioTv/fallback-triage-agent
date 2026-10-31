@@ -42,6 +42,41 @@
     },
     {
       "parameters": {
+        "method": "PUT",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/__FTA_TRACKER_SHEET_ID__/values/dead_letter!A1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueInputOption",
+              "value": "RAW"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"values\": [[\"row_id\", \"at\", \"http_status\", \"reason\"]]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "8ce7de05-6535-595a-9e84-1a31a33932e6",
+      "name": "Write dead_letter Headers",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
         "resource": "sheet",
         "operation": "create",
         "documentId": {
@@ -56,11 +91,46 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        440,
+        660,
         0
       ],
       "id": "b857a943-e4d1-570a-b66a-700900f9ff17",
       "name": "Add label_log Tab",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/__FTA_TRACKER_SHEET_ID__/values/label_log!A1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueInputOption",
+              "value": "RAW"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"values\": [[\"row_id\", \"agent_verdict\", \"person_verdict\", \"mark_fixed\", \"why\", \"by\", \"at\"]]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "f001c7f8-8b24-5825-925e-18054639c4c0",
+      "name": "Write label_log Headers",
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "SP4GKtMhnAhcTKeV",
@@ -85,7 +155,29 @@
       "main": [
         [
           {
+            "node": "Write dead_letter Headers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write dead_letter Headers": {
+      "main": [
+        [
+          {
             "node": "Add label_log Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label_log Tab": {
+      "main": [
+        [
+          {
+            "node": "Write label_log Headers",
             "type": "main",
             "index": 0
           }

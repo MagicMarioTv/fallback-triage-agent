@@ -63,6 +63,10 @@ Every row, status code, verdict, team, partner, region and title in this repo is
 | `scripts/score.py` | Sends the 30 rows through the live agent, reads each execution's token usage back from n8n, and scores route and verdict against the labels. |
 | `eval/runs/` | One JSON file per scored run, named by its UTC date and the agent version: every row's proposal, evidence, tools, tokens and cost, and the summary. |
 | `scripts/compare_runs.py` | Compares two runs row by row: which labels moved, which answers moved, and the two summaries side by side. |
+| `scripts/build_gate.py` | Generates the Day 3 workflows: Sheet Setup, Review Row, Bucket Run, Daily Digest and the test only Gate Test. The tracker Sheet's ID and Review Row's workflow ID are placeholders here, filled only in deploy copies outside the repo. |
+| `n8n/review_row.json`, `n8n/bucket_run.json`, `n8n/daily_digest.json`, `n8n/sheet_setup.json`, `n8n/gate_test.json` | Generated. The gate, the run that feeds it, the morning digest, the one time tab setup, and the test copy of the run. |
+| `scripts/test_code_nodes.py` | Runs every Code node of the gate and of v1.8's lookup checks in Node against small inputs, exactly as generated: 39 checks. |
+| `scripts/make_tracker_seed.py`, `data/rows_test.json` | The tracker's seed CSV (the 30 fitted rows plus `T01`, kept out of git like every CSV here) and the one test row, whose asset never answers. |
 
 ## Quick start
 
@@ -355,5 +359,49 @@ E01 to E10, written on rule table v2.4 and labeled by Mario before any run (`eva
 On both misses the agent gave the answer the row was written to test. By his rule of 10/24, set 4 is the last labeling round before 11/7: its disagreements are listed, not asked. E06 is the one wrong route; it is the SOUTH region, which has no playlist owner on record (the B07 case he settled as `HUMAN-UNCLEAR` on 10/22), and it goes to the one rule review after 11/7.
 
 **Four held out sets:** route 6 of 9, 10 of 10, 6 of 10, 9 of 10, on different rows, rule tables and versions. Of the 13 times the agent and his blind label disagreed, the agent gave the row's intended answer 12 times.
+
+## Day 3: the Slack gate, the dead letter path, the daily digest (Sat 10/31)
+
+The gate lives in new workflows that call the scored agent from outside, so an eval run posts nothing to Slack and leaves nothing waiting. Built locally 10/30 (`scripts/build_gate.py`), deployed 10/31 at Mario's go-ahead with rollback exports of the agent and the lookups API saved first. The tracker is a Google Sheet, `fta-tracker`, whose ID stays out of this repo: the generator writes a placeholder, and deploy copies with the real ID are written outside it.
+
+| Workflow | What it does | Why |
+|---|---|---|
+| Triage Agent v1.8 | A lookup that answers `500` or above, or nothing, is reported rather than guessed around: Lookups Answered? skips the agent and answers `503`, and Check Proposal flags an agent lookup that came back `5xx`. The prompt, the model, the MCP client and the intake check are v1.7's, byte for byte | A lookup that never answered is a fault in the system, not a fact about the row, so it must not become a Needs a human verdict |
+| Lookups API | One test asset, `AS-95030`, answers `503` to every tool. Test row `T01` (`data/rows_test.json`, in no eval set) points at it | The dead letter path needs a failure that happens every time |
+| Review Row | One row: ask the agent (3 tries, 5 seconds apart), write the proposal as Pending review, ask a person in Slack (Approve or Correct, with Capture Who Responded), write the decision. No proposal after 3 tries goes to the `dead_letter` tab | The whole dead letter rule is one test in one place: did a proposal come back |
+| Bucket Run | Started by hand: up to 5 rows with no triage status (or Dead letter), marked Queued, each handed to Review Row without waiting | One run cannot flood the channel, and one slow approval does not hold the other four |
+| Daily Digest | 8am Eastern: rows by status, the oldest waiting on a person, decided in the last 24 hours, every dead letter with its reason, anything Queued over an hour. No model | It posts even when every count is zero, because a silent digest looks exactly like a dead one |
+| Sheet Setup | Run once: adds the `dead_letter` and `label_log` tabs and writes their header rows | See What broke, 1 |
+| Gate Test | Test only: Bucket Run behind the intake token, for the rows named in the request, under the same rule (it cannot reopen a decided row). Deactivated after the 10/31 tests | See What broke, 2 |
+
+### The third score is two numbers
+
+- **Regression: answers moved 0.** v1.8 against v1.7, row by row with `scripts/compare_runs.py`: the 30 fitted rows route 30 of 30 and verdict 30 of 30 (`eval/runs/2026-10-31_v1.8.json`), and set 4 route 9 of 10 and verdict 8 of 10 (`eval/runs/2026-10-31_v1.8_blind.json`), every answer the same as v1.7's. The set 4 rerun is a regression check, not a new held out score; that stays the first run's 9 of 10.
+- **End to end: 9 of 9 rows.** Every row sent through the gate has a tracker row that matches the agent's proposal (route, verdict, status, confidence, evidence) and the Slack decision (decision, the verified Slack name, the click time); `T01` sits in Dead letter with one `dead_letter` line per attempt and no decision; the 22 rows never sent are untouched. Checked against the digest's own read of the Sheet (execution 3232), not against what the workflows said they wrote.
+
+Mario approved all eight proposals; each matched his label. No correction has been made yet: R17 waits in Slack for one (Review Row execution 3234).
+
+### Measured
+
+- **`T01` straight to the intake:** `503` in 1.3 seconds, 0 model calls, 0 tokens (execution 2764). Through the gate: three agent executions about 5 seconds apart (2971, 2986, 2998), none reaching the model, then one `dead_letter` line and the row marked Dead letter. Sent again, it added a second line rather than overwriting the first.
+- **Cost:** the regression rerun, 484,577 input x $0.10/M + 18,279 output x $0.50/M = $0.0576 for 30 rows ($0.00192 a row), and $0.0201 for set 4 ($0.00201 a row). The gate's agent calls, 122,319 input x $0.10/M + 4,686 output x $0.50/M = $0.0146 for 8 rows ($0.00182 a row). The gate, the dead letter path and the digest call no model, so a row costs what the agent costs.
+- **Bucket Run:** 31 rows read, 5 picked, queued and handed off in 5.1 seconds. Each Review Row then parks on Slack with no time limit (`waitTill` reads the year 3000) until a click.
+- **The digest**, run by hand: 1.4 seconds, 31 rows and 2 dead letter lines read, one message, every count matching the Sheet.
+
+### The four predicted risks, checked
+
+1. **The Slack form: not yet run live.** R13 and R27 were sent for a correction and approved instead, the right call where the agent was right, so the form has not opened. The form's shape and its `fieldName` keys were checked against the 2.35.7 source on 10/30, and Check Correction passes its unit checks; neither is a live run.
+2. **Send and Wait inside a sub workflow nobody waits for:** worked. Every parked Review Row resumed on its click, minutes later.
+3. **A Sheets update matching on `row_id`:** matched on every write (Mark Pending, Mark Queued, Write Approved, Mark Dead Letter), no row appended. The source shows the quieter failure: an update that matches no row returns nothing, and the execution simply stops, with no error (`update.operation.ts`, `if (!updateData.length) return []`). It did not happen; it is a limitation.
+4. **The 8am schedule's timezone:** set in the workflow (`America/New_York`) and read back from the live copy. The first scheduled post is Sun 11/1.
+
+### What broke, or would have
+
+1. **`label_log` would have got the tracker's column names.** On an empty tab, n8n 2.35.7's Sheets append switches to auto mapping and takes the header from whatever item arrives (`append.operation.ts`: `if (!sheetData?.length) dataMode = 'autoMapInputData'`). Log Label's input is Write Corrected's output, so the first correction would have written tracker headers and lost the verdicts and the Why. Found in the source before the deploy; Sheet Setup now writes both header rows first (Google answered `label_log!A1:G1`, 7 cells).
+2. **`T01` could not be reached.** Bucket Run takes the first 5 rows with no triage status, and `T01` is the last of 31, so the plan's "5 rows plus `T01`" was impossible. Found before the deploy; the Gate Test copy sends named rows.
+3. **Publish order:** `Cannot publish workflow: Node "Review Each Row" references workflow xMiQ19gbpmqMFMTO ("FTA - Review Row") which is not published. Please publish all referenced sub-workflows first.` On this n8n a caller cannot be published before the sub workflow it calls. Review Row first, then the rest.
+4. **The first dead letter's reason was the agent's whole answer, escaped twice:** `503 - "{\"row_id\":\"T01\",\"ok\":false,...}"`. n8n hands an error response's body back as a quoted string inside the error text. Describe Failure now reads the agent's own reason out of it (`503: a lookup did not answer: get_asset_history 503, get_asset 503`), redeployed, and the second `T01` pass wrote that line.
+5. **The digest's status list used commas,** and one status, "Relayed, urgent", holds one. Semicolons now.
+6. **A saved execution held the intake token.** Reading an execution's token counts with a helper that saves the raw execution put the webhook's headers, the intake token among them, in a file outside this repo. Deleted, and that folder is now ignored there; the gate's own checks read executions without saving them.
 
 The full README (quick start, how it works, trade-offs, idempotency, what broke, limitations, next) is written as the build happens and finished on ship day.

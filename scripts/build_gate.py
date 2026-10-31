@@ -7,6 +7,9 @@ Writes, beside the three workflows build_workflows.py makes:
   n8n/review_row.json    one row: ask the agent, then a person in Slack, then write it back
   n8n/bucket_run.json    picks up to five rows nobody has placed and hands each to Review Row
   n8n/daily_digest.json  8am Eastern: what is waiting, decided or stuck, posted to Slack
+  n8n/gate_test.json     test only: Bucket Run behind a webhook, for the rows named in the request,
+                         so one row, a correction and test row T01 can each go through alone
+                         (T01 is the last row of the tracker, so a real run reaches it last)
 
 The plan is Build_Flagship_Day3.md in the roadmap folder. Like the agent, these call the
 scored workflow from outside rather than sitting after it, so an eval run posts nothing to
@@ -106,16 +109,32 @@ def slack_post(name, position, text):
 # and the first run proves the n8n credential can reach this Sheet.
 # ---------------------------------------------------------------------------
 def build_setup():
+    """Each new tab gets its header row written here, before anything appends to it. On an empty
+    tab, n8n 2.35.7's append switches to auto mapping and takes the header from whatever item
+    arrives (append.operation.ts: `if (!sheetData?.length) dataMode = 'autoMapInputData'`), and
+    Log Label's input is Write Corrected's output, so label_log would get the tracker's columns.
+    Found 10/31 in the source, before the first deploy."""
     nodes = [node("Run Once", "n8n-nodes-base.manualTrigger", 1, [0, 0], {})]
     connections = {}
     prev = "Run Once"
-    for i, title in enumerate(["dead_letter", "label_log"]):
+    for i, (title, fields) in enumerate([("dead_letter", DEAD_LETTER_FIELDS), ("label_log", LABEL_LOG_FIELDS)]):
         name = f"Add {title} Tab"
-        nodes.append(node(name, "n8n-nodes-base.googleSheets", 4.7, [220 * (i + 1), 0], {
+        nodes.append(node(name, "n8n-nodes-base.googleSheets", 4.7, [440 * i + 220, 0], {
             "resource": "sheet", "operation": "create", "documentId": doc(), "title": title, "options": {},
         }, credentials=SHEETS_CRED))
         link(connections, prev, name)
-        prev = name
+        headers = f"Write {title} Headers"
+        nodes.append(node(headers, "n8n-nodes-base.httpRequest", 4.2, [440 * i + 440, 0], {
+            "method": "PUT",
+            "url": f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}/values/{title}!A1",
+            "authentication": "predefinedCredentialType", "nodeCredentialType": "googleSheetsOAuth2Api",
+            "sendQuery": True,
+            "queryParameters": {"parameters": [{"name": "valueInputOption", "value": "RAW"}]},
+            "sendBody": True, "specifyBody": "json", "jsonBody": json.dumps({"values": [fields]}),
+            "options": {},
+        }, credentials=SHEETS_CRED))
+        link(connections, name, headers)
+        prev = headers
     return {"name": "FTA - Sheet Setup", "nodes": nodes, "connections": connections,
             "settings": {"executionOrder": "v1"}}
 
@@ -156,11 +175,22 @@ DESCRIBE_FAILURE_JS = r"""// The agent workflow gave no proposal after 3 tries: 
 const e = $json.error || {};
 const message = typeof e === 'string' ? e : (e.message || JSON.stringify($json));
 const status = (message.match(/\b([45]\d\d)\b/) || [])[1] || (e.httpCode ? String(e.httpCode) : 'none');
+// The agent's 503 names the lookups that failed, but n8n hands its body back as a quoted JSON
+// string inside the error text (503 - "{\"reason\": ...}"). Read the reason out of it, so the
+// Sheet and the digest show one plain line (10/31, the first live dead letter, T01).
+let reason = e.description ? `${message}: ${e.description}` : message;
+const quoted = message.match(/^\d{3} - ("[\s\S]*")$/);
+if (quoted) {
+  try {
+    const body = JSON.parse(JSON.parse(quoted[1]));
+    if (body && typeof body.reason === 'string') reason = `${status}: ${body.reason}`;
+  } catch (_) { /* not the agent's JSON: keep the error text as it came */ }
+}
 return [{ json: {
   row_id: $('Start').item.json.row_id,
   at: new Date().toISOString(),
   http_status: status,
-  reason: (e.description ? `${message}: ${e.description}` : message).slice(0, 500),
+  reason: reason.slice(0, 500),
 } }];
 """
 
@@ -332,16 +362,41 @@ const picked = $input.all()
 return picked.map(r => ({ json: { ...r, as_of: AS_OF } }));
 """
 
+PICK_NAMED_JS = r"""// Test only: the rows named in the request ({"rows": ["R14"]}), under the same rule as a real run
+// (no triage status yet, or Dead letter), so a test can never reopen a decided row.
+const AS_OF = '__AS_OF__';
+const body = $('Test Trigger').first().json.body || {};
+const named = Array.isArray(body.rows) ? body.rows.map(String) : [];
+const picked = $input.all()
+  .map(i => i.json)
+  .filter(r => r.row_id && named.includes(r.row_id))
+  .filter(r => ['', 'Dead letter'].includes(String(r.triage_status || '').trim()))
+  .slice(0, __ROWS_PER_RUN__);
+return picked.map(r => ({ json: { ...r, as_of: AS_OF } }));
+"""
+
 HAND_OFF_JS = r"""// Mark Queued answers with what it wrote, not the whole row. Hand Review Row the rows as picked.
 return $('Pick Rows').all();
 """
 
+GATE_TEST_PATH = "fta-gate-test"
 
-def build_bucket(as_of):
+
+def build_bucket(as_of, test=False):
+    """test=True is the Gate Test copy: a webhook behind the intake token in place of the
+    Manual Trigger, and the rows named in the request in place of the first five."""
+    if test:
+        trigger = node("Test Trigger", "n8n-nodes-base.webhook", 2, [0, 0],
+                       {"httpMethod": "POST", "path": GATE_TEST_PATH, "authentication": "headerAuth",
+                        "options": {}},
+                       ns="gate test ", webhookId=node_id("webhook " + GATE_TEST_PATH),
+                       credentials={"httpHeaderAuth": INTAKE_CRED})
+    else:
+        trigger = node("Start Run", "n8n-nodes-base.manualTrigger", 1, [0, 0], {})
     nodes = [
-        node("Start Run", "n8n-nodes-base.manualTrigger", 1, [0, 0], {}),
+        trigger,
         sheet_read("Read Bucket", [220, 0], "tracker"),
-        code("Pick Rows", [440, 0], PICK_ROWS_JS.replace("__AS_OF__", as_of)
+        code("Pick Rows", [440, 0], (PICK_NAMED_JS if test else PICK_ROWS_JS).replace("__AS_OF__", as_of)
              .replace("__ROWS_PER_RUN__", str(ROWS_PER_RUN))),
         sheet_write("Mark Queued", [660, 0], "tracker", {
             "row_id": "={{ $json.row_id }}", "triage_status": "Queued", "updated_at": "={{ $now.toISO() }}",
@@ -355,10 +410,11 @@ def build_bucket(as_of):
         }),
     ]
     c = {}
-    for a, b in [("Start Run", "Read Bucket"), ("Read Bucket", "Pick Rows"), ("Pick Rows", "Mark Queued"),
+    for a, b in [(trigger["name"], "Read Bucket"), ("Read Bucket", "Pick Rows"), ("Pick Rows", "Mark Queued"),
                  ("Mark Queued", "Hand Off"), ("Hand Off", "Review Each Row")]:
         link(c, a, b)
-    return {"name": "FTA - Bucket Run", "nodes": nodes, "connections": c, "settings": {"executionOrder": "v1"}}
+    name = "FTA - Gate Test (named rows)" if test else "FTA - Bucket Run"
+    return {"name": name, "nodes": nodes, "connections": c, "settings": {"executionOrder": "v1"}}
 
 
 # ---------------------------------------------------------------------------
@@ -388,7 +444,8 @@ const inDeadLetter = rows.filter(r => status(r) === 'Dead letter').map(r => {
 
 const lines = [
   `*Fallback bucket, ${new Date().toISOString().slice(0, 10)}*`,
-  `Rows by status: ${Object.entries(byStatus).map(([s, n]) => `${s} ${n}`).join(', ') || 'none'}`,
+  // Semicolons, because one status ("Relayed, urgent") holds a comma (the first live digest, 10/31).
+  `Rows by status: ${Object.entries(byStatus).map(([s, n]) => `${s} ${n}`).join('; ') || 'none'}`,
   pending.length
     ? `Waiting on a person: ${pending.length}, the oldest ${pending[0].row_id} for ${Math.round(hours(pending[0].updated_at))} hours`
     : 'Waiting on a person: 0',
@@ -426,6 +483,7 @@ def main():
         "review_row.json": build_review(rules),
         "bucket_run.json": build_bucket(as_of),
         "daily_digest.json": build_digest(),
+        "gate_test.json": build_bucket(as_of, test=True),
     }
     failed = False
     for fname, wf in workflows.items():

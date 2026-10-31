@@ -146,6 +146,18 @@ df = run("review_row.json", "Describe Failure",
          {"error": {"message": "503 - {\"dead_letter\":true}", "description": "a lookup did not answer"}},
          {"Start": [{"row_id": "T01"}]})[0]
 expect("a dead letter line names the row and the status", df["row_id"] == "T01" and df["http_status"] == "503", df)
+# The error text exactly as execution 2969 (10/31) received it: the agent's body, quoted.
+body = {"row_id": "T01", "ok": False, "dead_letter": True,
+        "reason": "a lookup did not answer: get_asset_history 503, get_asset 503", "agent_version": "v1.8"}
+live = run("review_row.json", "Describe Failure",
+           {"error": {"message": "503 - " + json.dumps(json.dumps(body, separators=(",", ":")))}},
+           {"Start": [{"row_id": "T01"}]})[0]
+expect("the agent's own reason is read out of the quoted body",
+       live["reason"] == "503: a lookup did not answer: get_asset_history 503, get_asset 503", live)
+other = run("review_row.json", "Describe Failure", {"error": {"message": "The connection timed out"}},
+            {"Start": [{"row_id": "R01"}]})[0]
+expect("any other error is kept as it came, with no status", other["reason"] == "The connection timed out"
+       and other["http_status"] == "none", other)
 
 print("Bucket Run: which rows it picks")
 sheet = ([{"row_id": f"R{i:02}", "triage_status": ""} for i in range(1, 8)]
@@ -157,6 +169,23 @@ expect("each carries the rows' as of time", all(r["as_of"] == "2026-10-19T14:00:
 dl = run("bucket_run.json", "Pick Rows", input_all=[{"row_id": "T01", "triage_status": "Dead letter"},
                                                        {"row_id": "R01", "triage_status": "Fixed"}])
 expect("a dead letter row gets another try; a decided one does not", [r["row_id"] for r in dl] == ["T01"])
+
+print("Gate Test: only the rows named, and never a decided one")
+named_sheet = sheet + [{"row_id": "T01", "triage_status": ""}, {"row_id": "R10", "triage_status": "Fixed"}]
+trigger = {"Test Trigger": [{"body": {"rows": ["R14", "T01", "R10", "R02"]}}]}
+nm = run("gate_test.json", "Pick Rows", nodes=trigger, input_all=named_sheet)
+expect("picks the named rows that are still in the bucket", [r["row_id"] for r in nm] == ["R02", "T01"], nm)
+expect("each carries the rows' as of time", all(r["as_of"] == "2026-10-19T14:00:00Z" for r in nm))
+none = run("gate_test.json", "Pick Rows", nodes={"Test Trigger": [{"body": {}}]}, input_all=named_sheet)
+expect("a request naming no rows picks nothing", none == [], none)
+
+print("Sheet Setup: each new tab gets its header row before anything appends to it")
+setup = json.loads((ROOT / "n8n" / "sheet_setup.json").read_text(encoding="utf-8"))
+heads = {n["name"]: json.loads(n["parameters"]["jsonBody"])["values"][0]
+         for n in setup["nodes"] if n["name"].endswith("Headers")}
+expect("dead_letter headers", heads.get("Write dead_letter Headers") == ["row_id", "at", "http_status", "reason"], heads)
+expect("label_log headers", heads.get("Write label_log Headers")
+       == ["row_id", "agent_verdict", "person_verdict", "mark_fixed", "why", "by", "at"], heads)
 
 print("Daily Digest: the counts")
 empty = run("daily_digest.json", "Count", nodes={"Read Tracker": [{}], "Read Dead Letters": [{}]})[0]["text"]
@@ -170,6 +199,10 @@ text = run("daily_digest.json", "Count", nodes={
 })[0]["text"]
 expect("it names the oldest row waiting", "the oldest R01" in text, text)
 expect("it lists each dead letter with its reason", "T01: 503 a lookup did not answer" in text, text)
+urgent = run("daily_digest.json", "Count", nodes={
+    "Read Tracker": [{"row_id": "R14", "triage_status": "Relayed, urgent"}, {"row_id": "R04", "triage_status": "Relayed"}],
+    "Read Dead Letters": [{}]})[0]["text"]
+expect("a status with a comma in it still reads as one", "Relayed, urgent 1; Relayed 1" in urgent, urgent)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

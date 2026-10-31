@@ -1,0 +1,244 @@
+{
+  "name": "FTA - Gate Test (named rows)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fta-gate-test",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a1873c60-ca10-53e5-8ec1-3001123475f0",
+      "name": "Test Trigger",
+      "webhookId": "5a825fdd-608a-5059-b39f-14fac4375bd9",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "NzsYGLYCHprsp4bx",
+          "name": "FTA intake token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        220,
+        0
+      ],
+      "id": "edf501a7-a82a-5140-9359-c15a0b9b29fb",
+      "name": "Read Bucket",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Test only: the rows named in the request ({\"rows\": [\"R14\"]}), under the same rule as a real run\n// (no triage status yet, or Dead letter), so a test can never reopen a decided row.\nconst AS_OF = '2026-10-19T14:00:00Z';\nconst body = $('Test Trigger').first().json.body || {};\nconst named = Array.isArray(body.rows) ? body.rows.map(String) : [];\nconst picked = $input.all()\n  .map(i => i.json)\n  .filter(r => r.row_id && named.includes(r.row_id))\n  .filter(r => ['', 'Dead letter'].includes(String(r.triage_status || '').trim()))\n  .slice(0, 5);\nreturn picked.map(r => ({ json: { ...r, as_of: AS_OF } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "cb322a6d-4add-5448-bb6c-d1979cc70cf7",
+      "name": "Pick Rows"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "triage_status": "Queued",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "triage_status",
+              "displayName": "triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        0
+      ],
+      "id": "3567e774-07ee-513f-9c20-681269f89209",
+      "name": "Mark Queued",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mark Queued answers with what it wrote, not the whole row. Hand Review Row the rows as picked.\nreturn $('Pick Rows').all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "e6e7a25c-a02c-518c-8c36-06538b455de0",
+      "name": "Hand Off",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "__REVIEW_ROW_WORKFLOW_ID__",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "b1c40734-f46f-5704-9018-3a97d2cb6da4",
+      "name": "Review Each Row"
+    }
+  ],
+  "connections": {
+    "Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Bucket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bucket": {
+      "main": [
+        [
+          {
+            "node": "Pick Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Rows": {
+      "main": [
+        [
+          {
+            "node": "Mark Queued",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Queued": {
+      "main": [
+        [
+          {
+            "node": "Hand Off",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hand Off": {
+      "main": [
+        [
+          {
+            "node": "Review Each Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
