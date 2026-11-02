@@ -184,6 +184,9 @@
           }
         },
         "captureResponder": true,
+        "approvers": [
+          "__FTA_APPROVER_SLACK_ID__"
+        ],
         "options": {}
       },
       "type": "n8n-nodes-base.slack",

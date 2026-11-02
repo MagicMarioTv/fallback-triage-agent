@@ -15,10 +15,13 @@ The plan is Build_Flagship_Day3.md in the roadmap folder. Like the agent, these 
 scored workflow from outside rather than sitting after it, so an eval run posts nothing to
 Slack and leaves nothing waiting.
 
-Two values are placeholders in the repo copies and filled in only for a deploy:
-the tracker Sheet's ID (private, as w7's is) and Review Row's workflow ID (unknown until
-Review Row exists). Set FTA_SHEET_ID and FTA_REVIEW_ROW_ID to also write filled copies
-to <FTA_TOOLS_DIR>/fta_deploy/, outside the repo.
+Three values are placeholders in the repo copies and filled in only for a deploy:
+the tracker Sheet's ID (private, as w7's is), Review Row's workflow ID (unknown until
+Review Row exists) and the Slack user ID of the one person allowed to approve (kept out
+of the repo with the others). Set FTA_SHEET_ID, FTA_REVIEW_ROW_ID and FTA_APPROVER_ID to
+also write filled copies to <FTA_TOOLS_DIR>/fta_deploy/, outside the repo. A deploy copy
+is refused without FTA_APPROVER_ID: a placeholder left in the approver list would let
+nobody approve.
 """
 import json
 import os
@@ -32,6 +35,7 @@ from build_workflows import (  # noqa: E402
 
 SHEET_ID = "__FTA_TRACKER_SHEET_ID__"
 REVIEW_ROW_ID = "__REVIEW_ROW_WORKFLOW_ID__"
+APPROVER_ID = "__FTA_APPROVER_SLACK_ID__"
 SHEET_NAME = "fta-tracker"
 CHANNEL = "#fallback-triage"
 ROWS_PER_RUN = 5          # Mario, 10/26: one run cannot flood the channel
@@ -266,13 +270,16 @@ def build_review(rules):
         }, "update", match="row_id"),
         # Limit Wait Time stays off, as in w7: a row nobody has looked at is still waiting. The digest is
         # the reminder. Capture Who Responded needs the w7 app's interactivity URL, already set (9/14).
+        # Restrict Who Can Approve (Mario, 11/2): with no list, n8n 2.35.7 lets anyone in the channel
+        # answer. With one, a click from anyone else is refused in the node's own code and the row
+        # keeps waiting. It covers Correct too, since the correction form is reached only through it.
         node("Ask a Person", "n8n-nodes-base.slack", 2.7, [660, -100], {
             "operation": "sendAndWait", "select": "channel",
             "channelId": {"__rl": True, "value": CHANNEL, "mode": "name"},
             "message": APPROVAL_MESSAGE,
             "approvalOptions": {"values": {"approvalType": "double", "approveLabel": "Approve",
                                            "disapproveLabel": "Correct"}},
-            "captureResponder": True, "options": {},
+            "captureResponder": True, "approvers": [APPROVER_ID], "options": {},
         }, webhookId=node_id("webhook Ask a Person"), credentials=SLACK_CRED),
         is_true("Approved?", [880, -100], "={{ $json.data.approved }}"),
         code("Decide Approval", [1100, -200], DECIDE_APPROVAL_JS),
@@ -493,6 +500,9 @@ def main():
         sheet_id = os.environ.get("FTA_SHEET_ID", "")
         if sheet_id and sheet_id in text:
             problems.append("the real Sheet ID appears in a repo copy")
+        approver = os.environ.get("FTA_APPROVER_ID", "")
+        if approver and approver in text:
+            problems.append("the real approver ID appears in a repo copy")
         if problems:
             failed = True
             print(f"{fname}: build FAILED")
@@ -506,11 +516,15 @@ def main():
         print(f"Wrote n8n/{fname}: {len(wf['nodes'])} nodes")
 
     sheet_id, review_id = os.environ.get("FTA_SHEET_ID", ""), os.environ.get("FTA_REVIEW_ROW_ID", "")
+    approver_id = os.environ.get("FTA_APPROVER_ID", "")
     if sheet_id:
+        if not approver_id.startswith("U"):
+            sys.exit("FTA_APPROVER_ID must be a Slack user ID (U...): without it no deploy copy is written")
         deploy = TOOLS_DIR / "fta_deploy"
         deploy.mkdir(exist_ok=True)
         for fname, wf in workflows.items():
             text = json.dumps(wf, indent=2, ensure_ascii=False).replace(SHEET_ID, sheet_id)
+            text = text.replace(APPROVER_ID, approver_id)
             if review_id:
                 text = text.replace(REVIEW_ROW_ID, review_id)
             (deploy / fname).write_text(text + "\n", encoding="utf-8", newline="\n")
