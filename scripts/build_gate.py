@@ -434,7 +434,7 @@ BUCKET_INTAKE_PATH = "fta-bucket-intake"
 BUCKET_HEADER = "X-Bucket-Token"
 # Its own token, not the agent's intake token: whoever holds this one can add rows to the
 # bucket and can never call the agent. The id is filled in once the credential exists.
-BUCKET_CRED = {"id": "", "name": "FTA bucket intake token"}
+BUCKET_CRED = {"id": "kXejdZYpjGq3p4ZH", "name": "FTA bucket intake token"}
 MAX_INTAKE_ROWS = 500
 
 CHECK_BODY_JS = r"""// The second line of defence. The Lambda already checked these rows, but this webhook does
