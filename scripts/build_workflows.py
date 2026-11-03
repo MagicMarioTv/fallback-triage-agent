@@ -758,7 +758,8 @@ def check(wf):
         if "{" in sm or "}" in sm:
             problems.append(f"{n['name']}: a curly brace in the system prompt would be read as a template variable")
     # The intake and MCP tokens live outside the repo; neither may ever be written into it.
-    for label, fname in (("intake", ".flagship_intake_token"), ("MCP", ".flagship_mcp_token")):
+    for label, fname in (("intake", ".flagship_intake_token"), ("MCP", ".flagship_mcp_token"),
+                         ("bucket intake", ".flagship_bucket_token")):
         token_file = TOOLS_DIR / fname
         if not token_file.exists():
             problems.append(f"cannot check for the {label} token: {token_file} not found (set FTA_TOOLS_DIR)")

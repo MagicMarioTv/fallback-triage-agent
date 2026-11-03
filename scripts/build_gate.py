@@ -10,6 +10,8 @@ Writes, beside the three workflows build_workflows.py makes:
   n8n/gate_test.json     test only: Bucket Run behind a webhook, for the rows named in the request,
                          so one row, a correction and test row T01 can each go through alone
                          (T01 is the last row of the tracker, so a real run reaches it last)
+  n8n/bucket_intake.json the AWS piece's landing point: the S3 Lambda posts a file's good rows
+                         here, and it appends or updates them in the tracker tab (added 11/2)
 
 The plan is Build_Flagship_Day3.md in the roadmap folder. Like the agent, these call the
 scored workflow from outside rather than sitting after it, so an eval run posts nothing to
@@ -68,7 +70,7 @@ def schema(columns):
              "type": "string", "canBeUsedToMatch": True, "removed": False} for c in columns]
 
 
-def sheet_write(name, position, sheet, values, operation, match=None):
+def sheet_write(name, position, sheet, values, operation, match=None, options=None):
     """A Sheets append or update, in the column mapping shape w7 runs live."""
     return node(name, "n8n-nodes-base.googleSheets", 4.7, position, {
         "operation": operation,
@@ -77,7 +79,7 @@ def sheet_write(name, position, sheet, values, operation, match=None):
         "columns": {"mappingMode": "defineBelow", "value": values,
                     "matchingColumns": [match] if match else [],
                     "schema": schema(values), "attemptToConvertTypes": False, "convertFieldsToString": False},
-        "options": {},
+        "options": options or {},
     }, credentials=SHEETS_CRED)
 
 
@@ -425,6 +427,119 @@ def build_bucket(as_of, test=False):
 
 
 # ---------------------------------------------------------------------------
+# Bucket Intake (AWS, 11/2): the S3 Lambda posts a file's good rows here. It writes the
+# tracker tab and nothing else, so a row from S3 still waits for Bucket Run and the gate.
+# ---------------------------------------------------------------------------
+BUCKET_INTAKE_PATH = "fta-bucket-intake"
+BUCKET_HEADER = "X-Bucket-Token"
+# Its own token, not the agent's intake token: whoever holds this one can add rows to the
+# bucket and can never call the agent. The id is filled in once the credential exists.
+BUCKET_CRED = {"id": "", "name": "FTA bucket intake token"}
+MAX_INTAKE_ROWS = 500
+
+CHECK_BODY_JS = r"""// The second line of defence. The Lambda already checked these rows, but this webhook does
+// not trust its caller: only the row's own fields are kept, so a request can never set a
+// triage status, a verdict, a decision or Fixed. One bad row refuses the whole request,
+// because the Lambda never sends one; if one arrives, something is wrong upstream.
+const FIELDS = __ROW_FIELDS__;
+const REQUIRED = ['row_id', 'asset_id', 'status_code', 'start_date'];
+const MAX_ROWS = __MAX_ROWS__;
+const body = $json.body || {};
+const problems = [];
+const rows = [];
+const seen = new Set();
+let duplicates = 0;
+if (!Array.isArray(body.rows)) problems.push('rows must be a list');
+else if (body.rows.length > MAX_ROWS) problems.push(`at most ${MAX_ROWS} rows a request`);
+else body.rows.forEach((r, i) => {
+  const row = {};
+  for (const f of FIELDS) row[f] = String((r && r[f]) ?? '').trim();
+  const blank = REQUIRED.find(f => !row[f]);
+  if (blank) return problems.push(`row ${i + 1}: ${blank} is blank`);
+  if (!/^[A-Za-z0-9_-]{1,32}$/.test(row.row_id)) return problems.push(`row ${i + 1}: row_id ${row.row_id} is not allowed`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(row.start_date)) return problems.push(`row ${i + 1}: start_date is not YYYY-MM-DD`);
+  const formula = FIELDS.find(f => /^[=+@]/.test(row[f]));
+  if (formula) return problems.push(`row ${i + 1}: ${formula} starts like a formula`);
+  if (seen.has(row.row_id)) { duplicates++; return; }
+  seen.add(row.row_id);
+  rows.push(row);
+});
+return [{ json: { ok: problems.length === 0, problems, rows, duplicates } }];
+"""
+
+SORT_ROWS_JS = r"""// Each incoming row is new (appended), already in the tracker with no triage status (updated,
+// only if a field changed), or already in someone's hands (left alone). So a decided row
+// keeps its decision, and the same file posted twice writes nothing the second time.
+const FIELDS = __ROW_FIELDS__;
+const body = $('Check Body').first().json;
+const tracker = {};
+for (const item of $('Read Tracker').all()) {
+  const r = item.json;
+  if (r.row_id) tracker[String(r.row_id).trim()] = r;
+}
+const now = new Date().toISOString();
+const writes = [];
+const counts = { appended: 0, updated: 0, unchanged: 0, left_alone: [], duplicates: body.duplicates };
+for (const row of body.rows) {
+  const have = tracker[row.row_id];
+  if (!have) { writes.push({ ...row, updated_at: now }); counts.appended++; continue; }
+  const status = String(have.triage_status ?? '').trim();
+  if (status) { counts.left_alone.push(`${row.row_id} (${status})`); continue; }
+  const same = FIELDS.every(f => String(have[f] ?? '').trim() === row[f]);
+  if (same) { counts.unchanged++; continue; }
+  writes.push({ ...row, updated_at: now });
+  counts.updated++;
+}
+return [{ json: { writes, counts } }];
+"""
+
+
+def build_intake():
+    js = {k: v.replace("__ROW_FIELDS__", json.dumps(ROW_FIELDS)).replace("__MAX_ROWS__", str(MAX_INTAKE_ROWS))
+          for k, v in (("check", CHECK_BODY_JS), ("sort", SORT_ROWS_JS))}
+    nodes = [
+        node("Bucket Webhook", "n8n-nodes-base.webhook", 2, [0, 0], {
+            "httpMethod": "POST", "path": BUCKET_INTAKE_PATH, "authentication": "headerAuth",
+            "responseMode": "responseNode", "options": {},
+        }, webhookId=node_id("webhook " + BUCKET_INTAKE_PATH), credentials={"httpHeaderAuth": BUCKET_CRED}),
+        code("Check Body", [220, 0], js["check"]),
+        is_true("Body OK?", [440, 0], "={{ $json.ok }}"),
+        node("Refuse", "n8n-nodes-base.respondToWebhook", 1.1, [660, 160], {
+            "respondWith": "json", "responseBody": "={{ JSON.stringify({ ok: false, problems: $json.problems }) }}",
+            "options": {"responseCode": 400},
+        }),
+        sheet_read("Read Tracker", [660, -80], "tracker", alwaysOutputData=True, executeOnce=True),
+        code("Sort Rows", [880, -80], js["sort"], executeOnce=True),
+        is_true("Anything to Write?", [1100, -80], "={{ $json.writes.length > 0 }}"),
+        node("One Item per Row", "n8n-nodes-base.splitOut", 1, [1320, -160],
+             {"fieldToSplitOut": "writes", "options": {}}),
+        # Append if the row_id is new, update if not; Sort Rows has already removed every row
+        # that must not change. RAW, because n8n's default (USER_ENTERED) would read "=..." as a
+        # formula and turn 2026-11-02 into a date (commonDescription.ts, 2.35.7).
+        sheet_write("Write Rows", [1540, -160], "tracker",
+                    {**{f: "={{ $json." + f + " }}" for f in ROW_FIELDS}, "updated_at": "={{ $json.updated_at }}"},
+                    "appendOrUpdate", match="row_id", options={"cellFormat": "RAW"}),
+        node("Answer", "n8n-nodes-base.respondToWebhook", 1.1, [1760, -80], {
+            "respondWith": "json",
+            "responseBody": "={{ JSON.stringify({ ok: true, ...$('Sort Rows').first().json.counts }) }}",
+            "options": {},
+        }, executeOnce=True),
+    ]
+    c = {}
+    link(c, "Bucket Webhook", "Check Body")
+    link(c, "Check Body", "Body OK?")
+    link(c, "Body OK?", "Read Tracker", out_index=0)
+    link(c, "Body OK?", "Refuse", out_index=1)
+    link(c, "Read Tracker", "Sort Rows")
+    link(c, "Sort Rows", "Anything to Write?")
+    link(c, "Anything to Write?", "One Item per Row", out_index=0)
+    link(c, "Anything to Write?", "Answer", out_index=1)
+    link(c, "One Item per Row", "Write Rows")
+    link(c, "Write Rows", "Answer")
+    return {"name": "FTA - Bucket Intake", "nodes": nodes, "connections": c, "settings": {"executionOrder": "v1"}}
+
+
+# ---------------------------------------------------------------------------
 # Daily Digest: the reminder w7 never had. No model: counting is a rule.
 # ---------------------------------------------------------------------------
 COUNT_JS = r"""// Each line answers one question: is something stuck? It posts even when every count is
@@ -491,6 +606,7 @@ def main():
         "bucket_run.json": build_bucket(as_of),
         "daily_digest.json": build_digest(),
         "gate_test.json": build_bucket(as_of, test=True),
+        "bucket_intake.json": build_intake(),
     }
     failed = False
     for fname, wf in workflows.items():

@@ -204,5 +204,37 @@ urgent = run("daily_digest.json", "Count", nodes={
     "Read Dead Letters": [{}]})[0]["text"]
 expect("a status with a comma in it still reads as one", "Relayed, urgent 1; Relayed 1" in urgent, urgent)
 
+print("Bucket Intake: only the row's own fields, and a decided row keeps its decision")
+s03 = dict(ROW, row_id="S03")
+body = run("bucket_intake.json", "Check Body", {"body": {"rows": [
+    dict(s03, triage_status="Fixed", verdict="IN-FIX"), s03]}})[0]
+expect("a request cannot carry a triage status or a verdict", body["ok"] and set(body["rows"][0]) == set(ROW), body)
+expect("a second copy of a row_id is counted, not kept", len(body["rows"]) == 1 and body["duplicates"] == 1, body)
+for label, bad in [("a blank status_code", dict(s03, status_code="")),
+                   ("a start date that is not YYYY-MM-DD", dict(s03, start_date="11/02/2026")),
+                   ("a value that starts like a formula", dict(s03, title="=IMPORTXML(1)")),
+                   ("a row_id with a space", dict(s03, row_id="S 03"))]:
+    refused = run("bucket_intake.json", "Check Body", {"body": {"rows": [s03, bad]}})[0]
+    expect(f"{label} refuses the whole request", not refused["ok"] and refused["problems"], refused)
+expect("a body with no rows list is refused",
+       not run("bucket_intake.json", "Check Body", {"body": {}})[0]["ok"])
+
+incoming = {"Check Body": [{"rows": [dict(ROW, row_id="S01"), dict(ROW, row_id="S02"),
+                                     dict(ROW, row_id="S03", notes="[ops] changed"), dict(ROW, row_id="R14")],
+                            "duplicates": 1}]}
+tracker = [{}, dict(ROW, row_id="S02", triage_status=""), dict(ROW, row_id="S03", triage_status=""),
+           dict(ROW, row_id="R14", triage_status="Pending review")]
+sort = run("bucket_intake.json", "Sort Rows", nodes={**incoming, "Read Tracker": tracker})[0]
+c = sort["counts"]
+expect("new is appended, a changed waiting row updated, an unchanged one left",
+       (c["appended"], c["updated"], c["unchanged"]) == (1, 1, 1), c)
+expect("a row in someone's hands is left alone, with its status named", c["left_alone"] == ["R14 (Pending review)"], c)
+expect("only S01 and S03 are written, each with updated_at",
+       [w["row_id"] for w in sort["writes"]] == ["S01", "S03"] and all(w["updated_at"] for w in sort["writes"]), sort)
+again = run("bucket_intake.json", "Sort Rows", nodes={
+    "Check Body": [{"rows": [dict(ROW, row_id="S02")], "duplicates": 0}],
+    "Read Tracker": [dict(ROW, row_id="S02", triage_status="", start_date=" 2026-10-20 ")]})[0]
+expect("the same row posted again writes nothing", again["writes"] == [] and again["counts"]["unchanged"] == 1, again)
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

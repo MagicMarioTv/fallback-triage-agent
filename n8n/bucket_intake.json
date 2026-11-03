@@ -1,0 +1,477 @@
+{
+  "name": "FTA - Bucket Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fta-bucket-intake",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "99477931-ad72-5b46-a006-d358c836f82b",
+      "name": "Bucket Webhook",
+      "webhookId": "9ec1ec50-4fdb-5b5a-84c1-fe1b7a3b8d55",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "FTA bucket intake token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// The second line of defence. The Lambda already checked these rows, but this webhook does\n// not trust its caller: only the row's own fields are kept, so a request can never set a\n// triage status, a verdict, a decision or Fixed. One bad row refuses the whole request,\n// because the Lambda never sends one; if one arrives, something is wrong upstream.\nconst FIELDS = [\"row_id\", \"asset_id\", \"title\", \"series_id\", \"partner\", \"status\", \"status_code\", \"start_date\", \"notes\", \"region\"];\nconst REQUIRED = ['row_id', 'asset_id', 'status_code', 'start_date'];\nconst MAX_ROWS = 500;\nconst body = $json.body || {};\nconst problems = [];\nconst rows = [];\nconst seen = new Set();\nlet duplicates = 0;\nif (!Array.isArray(body.rows)) problems.push('rows must be a list');\nelse if (body.rows.length > MAX_ROWS) problems.push(`at most ${MAX_ROWS} rows a request`);\nelse body.rows.forEach((r, i) => {\n  const row = {};\n  for (const f of FIELDS) row[f] = String((r && r[f]) ?? '').trim();\n  const blank = REQUIRED.find(f => !row[f]);\n  if (blank) return problems.push(`row ${i + 1}: ${blank} is blank`);\n  if (!/^[A-Za-z0-9_-]{1,32}$/.test(row.row_id)) return problems.push(`row ${i + 1}: row_id ${row.row_id} is not allowed`);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(row.start_date)) return problems.push(`row ${i + 1}: start_date is not YYYY-MM-DD`);\n  const formula = FIELDS.find(f => /^[=+@]/.test(row[f]));\n  if (formula) return problems.push(`row ${i + 1}: ${formula} starts like a formula`);\n  if (seen.has(row.row_id)) { duplicates++; return; }\n  seen.add(row.row_id);\n  rows.push(row);\n});\nreturn [{ json: { ok: problems.length === 0, problems, rows, duplicates } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "ac32b947-31d2-54b1-a610-a3c3cb51b86a",
+      "name": "Check Body"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e6738864-2607-5d3e-b002-f254593efc79",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        440,
+        0
+      ],
+      "id": "1471ffb2-001b-5ece-b94b-8846608325f9",
+      "name": "Body OK?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, problems: $json.problems }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        160
+      ],
+      "id": "90cd178a-8c96-5fb6-b2b1-6aa9b2e8fbcd",
+      "name": "Refuse"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        -80
+      ],
+      "id": "0a1fff54-dbf3-55b9-86c7-0f6da1b3a1ce",
+      "name": "Read Tracker",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Each incoming row is new (appended), already in the tracker with no triage status (updated,\n// only if a field changed), or already in someone's hands (left alone). So a decided row\n// keeps its decision, and the same file posted twice writes nothing the second time.\nconst FIELDS = [\"row_id\", \"asset_id\", \"title\", \"series_id\", \"partner\", \"status\", \"status_code\", \"start_date\", \"notes\", \"region\"];\nconst body = $('Check Body').first().json;\nconst tracker = {};\nfor (const item of $('Read Tracker').all()) {\n  const r = item.json;\n  if (r.row_id) tracker[String(r.row_id).trim()] = r;\n}\nconst now = new Date().toISOString();\nconst writes = [];\nconst counts = { appended: 0, updated: 0, unchanged: 0, left_alone: [], duplicates: body.duplicates };\nfor (const row of body.rows) {\n  const have = tracker[row.row_id];\n  if (!have) { writes.push({ ...row, updated_at: now }); counts.appended++; continue; }\n  const status = String(have.triage_status ?? '').trim();\n  if (status) { counts.left_alone.push(`${row.row_id} (${status})`); continue; }\n  const same = FIELDS.every(f => String(have[f] ?? '').trim() === row[f]);\n  if (same) { counts.unchanged++; continue; }\n  writes.push({ ...row, updated_at: now });\n  counts.updated++;\n}\nreturn [{ json: { writes, counts } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -80
+      ],
+      "id": "ef756d0a-542a-5cf3-9735-dd0fce545b1d",
+      "name": "Sort Rows",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "47e1875b-3a1b-5354-81b6-9f8a5c754f60",
+              "leftValue": "={{ $json.writes.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1100,
+        -80
+      ],
+      "id": "7a7d73c6-2149-5cda-b61a-fe100b437f9f",
+      "name": "Anything to Write?"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "writes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        -160
+      ],
+      "id": "9f421ffb-c8fe-54d9-9a76-0b74d223f605",
+      "name": "One Item per Row"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "__FTA_TRACKER_SHEET_ID__",
+          "mode": "id",
+          "cachedResultName": "fta-tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "tracker",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "asset_id": "={{ $json.asset_id }}",
+            "title": "={{ $json.title }}",
+            "series_id": "={{ $json.series_id }}",
+            "partner": "={{ $json.partner }}",
+            "status": "={{ $json.status }}",
+            "status_code": "={{ $json.status_code }}",
+            "start_date": "={{ $json.start_date }}",
+            "notes": "={{ $json.notes }}",
+            "region": "={{ $json.region }}",
+            "updated_at": "={{ $json.updated_at }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "asset_id",
+              "displayName": "asset_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "series_id",
+              "displayName": "series_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "partner",
+              "displayName": "partner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_code",
+              "displayName": "status_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "region",
+              "displayName": "region",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        -160
+      ],
+      "id": "de0e44ec-f769-543b-a227-09758d21eed6",
+      "name": "Write Rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SP4GKtMhnAhcTKeV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, ...$('Sort Rows').first().json.counts }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -80
+      ],
+      "id": "05e1027e-99d7-5d56-99b9-09278c001d5c",
+      "name": "Answer",
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Bucket Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Body": {
+      "main": [
+        [
+          {
+            "node": "Body OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Body OK?": {
+      "main": [
+        [
+          {
+            "node": "Read Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tracker": {
+      "main": [
+        [
+          {
+            "node": "Sort Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort Rows": {
+      "main": [
+        [
+          {
+            "node": "Anything to Write?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to Write?": {
+      "main": [
+        [
+          {
+            "node": "One Item per Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Item per Row": {
+      "main": [
+        [
+          {
+            "node": "Write Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Rows": {
+      "main": [
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
