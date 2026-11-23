@@ -1,6 +1,6 @@
 # Fallback triage agent
 
-**Work in progress. Ships Sat 11/7/2026.** An agent that investigates the status rows a rule engine gives up on and proposes where each one should go, with its evidence. A person approves or corrects every proposal in Slack before anything is written back, and every correction becomes a new eval label.
+**Work in progress. Planned for Sat 11/7/2026, and not yet shipped.** An agent that investigates the status rows a rule engine gives up on and proposes where each one should go, with its evidence. A person approves or corrects every proposal in Slack before anything is written back, and every correction becomes a new eval label.
 
 ## What it does
 
@@ -212,7 +212,7 @@ The full stories, with the real error text, are in the build log below; these ar
 - **Invented data.** Every row is invented, so hours saved cannot be measured, and this README claims none.
 - **Small held out sets.** 39 rows across four sets (route 6 of 9, 10 of 10, 6 of 10, 9 of 10), each written on a different rule table version, one of them only tying the best fixed answer. A direction, not a rate.
 - **The rules are still moving.** Two disagreements from set 4 (E05, E06) wait for one rule review after 11/7; until then the table is frozen at v2.4.
-- **n8n 2.35.7 is behind:** 73 of the 76 n8n advisories published since 8/29 list it, four of them on the approval step. The patch is set for Tue 11/10 (Security).
+- **n8n 2.35.7 is behind:** 77 of the 81 n8n advisories published since 8/29 list it (checked 11/23), four of them on the approval step. The patch comes right after the ship (Security); the 11/10 date set earlier passed without it.
 - **The lookups API has no auth.** Fine for invented data; the first thing to close before real data.
 - **The Sheets credential reaches every spreadsheet in its Drive,** and may send to any domain. Narrowing it is a change to a shared credential, left for after 11/7.
 - **The correction form is a link,** so who submits it is not captured; the person on record is the one who clicked Correct. The one approver restriction is n8n's code, read in the source; a click from a second Slack user has not been tested.
@@ -222,9 +222,9 @@ The full stories, with the real error text, are in the build log below; these ar
 
 ## Next
 
-After the ship on Sat 11/7, in this order:
+After the ship, in this order:
 
-1. **Patch n8n** to the current 2.x stable, Tue 11/10, with a droplet snapshot first, then the w7 eval, the w9 golden set, the MCP checks and this repo's 30 fitted rows (answers moved 0) as the regression gate.
+1. **Patch n8n** to the current 2.x stable (2.48.8 on 11/23), right after the ship, with a droplet snapshot first, then the w7 eval, the w9 golden set, the MCP checks and this repo's 30 fitted rows (answers moved 0) as the regression gate.
 2. **Answer a model error as a `5xx`,** as v1.8 does for a lookup, so the existing retries and dead letter path cover it.
 3. **One rule review,** in one batch: E05 and E06 from set 4, and nothing else opened before it.
 4. **Before any real data:** auth on the lookups API, a Sheets credential scoped to one spreadsheet, and a dead letter queue on the Lambda.
@@ -234,12 +234,12 @@ After the ship on Sat 11/7, in this order:
 Drafted Fri 10/30/2026 before Day 3, checked against the live system and n8n's source on Mon 11/2, read by Mario the same night. Every claim below was checked against a source on 11/2:
 
 - The workflows: the committed `n8n/*.json` files (Check Row's ten fields and date check, the lookups' 400s, the MCP client's five tools, the Slack message, no Slack or Form Trigger anywhere), and the live Review Row read back through the n8n API.
-- The VPS: `docker ps` and the listening ports, read only. Three containers (n8n 2.35.7, Caddy, Qdrant) and ports 22, 80 and 443; one account on the instance (n8n API).
+- The VPS: `docker ps` and the listening ports, read only. Three containers (n8n 2.35.7, Caddy, Qdrant) and ports 22, 80 and 443; one account on the instance (n8n API). **Re-read 11/23: a fourth container now runs there** (an unrelated app, listening on the loopback port 8000 only; whether Caddy proxies it was not checked); the public ports and the n8n version are unchanged, and the n8n container is using about half the droplet's memory.
 - The published MCP schemas: the six tools as `/mcp/fta-tools` served them on 10/21 (`eval/mcp/vps-checks-2026-10-21.json`; that workflow unchanged since 10/22).
 - The Sheets scope: the `GoogleSheetsOAuth2Api` credential file at tag `n8n@2.35.7`, the gate's five workflows that touch the Sheet, which all use that credential type, and the credential's own page in n8n.
-- The advisories: GitHub's published n8n advisories, all 237 read at `per_page=100` and de-duplicated by GHSA ID, every `vulnerabilities[]` range parsed against 2.35.7. The first two passes miscounted, once on ranges written without a comma (`>=1.0.0 <2.0.0`, five old criticals that do not apply) and once by ignoring that each 2.x line has its own patched version; the numbers below are from the corrected pass.
+- The advisories: GitHub's published n8n advisories, all 237 read at `per_page=100` (242 on the 11/23 recount, paginated the same way) and de-duplicated by GHSA ID, every `vulnerabilities[]` range parsed against 2.35.7. The first two passes miscounted, once on ranges written without a comma (`>=1.0.0 <2.0.0`, five old criticals that do not apply) and once by ignoring that each 2.x line has its own patched version; the numbers below are from the corrected pass.
 - The Send and Wait path: Review Row's two Slack nodes, and `SlackHitlWebhook.ts`, `MessageDescription.ts` and `GenericFunctions.ts` at `n8n@2.35.7`.
-- The current stable: GitHub's releases, 11/2.
+- The current stable: GitHub's releases, 11/2 (2.45.7) and again 11/23 (2.48.8, released that morning).
 
 The AWS lines were added Mon 11/2, when the ingest shipped, and checked against AWS itself that night: the role's one inline policy and no attached ones (IAM), the bucket's four public access blocks and its 30 day expiry (S3), the parameter's type (SSM), the log group's retention, and the function's resource policy, which lets only S3 invoke it, only for this bucket in this account.
 
@@ -247,7 +247,7 @@ The guidance this follows is NSA's *Model Context Protocol (MCP): Security Desig
 
 | NSA recommendation | What this build does | What it doesn't |
 |---|---|---|
-| **Choose supported MCP projects** | The server is n8n's own MCP Server Trigger, and the only client in use is n8n's own MCP Client Tool, inside the triage workflow. No third party MCP server runs on the VPS (its only containers are n8n, Caddy and Qdrant, checked 11/2). | The n8n version is behind; see the last row. |
+| **Choose supported MCP projects** | The server is n8n's own MCP Server Trigger, and the only client in use is n8n's own MCP Client Tool, inside the triage workflow. No third party MCP server runs on the VPS (its containers were n8n, Caddy and Qdrant on 11/2; an unrelated fourth had appeared by 11/23, see above). | The n8n version is behind; see the last row. |
 | **Design for boundaries** | Five doors, each with its own key: the intake (a header token), Bucket Intake (another header token, so the key that adds rows cannot call the agent), the MCP endpoint (a Bearer token), Slack (its signed callbacks) and the Sheet (an OAuth credential). Every row and record is invented, so the data is public grade. | The lookups API behind the MCP endpoint has **no auth**: anyone who finds `/webhook/fta-lookups` can read the invented catalog. Acceptable for invented data; the first thing to close before real data. |
 | **Validate parameters** | Check Row refuses a row missing any of its ten fields, or with a start date not in `YYYY-MM-DD`, with a 400 before any model runs. The lookups refuse a malformed asset ID with a 400. | The MCP tools take one string each with no length limit of their own, and the published schemas allow extra properties: `"additionalProperties": true` on all six (checked 11/2 against the 10/21 record), as Project 2's did. |
 | **Constrain and sandbox tool execution** | Every tool is read only. The agent has no tool that writes, sends or contacts anyone. The gate writes the row's progress on its own (Queued, then Pending review with the proposal), but a decision is written only after a person clicks in Slack. The agent can never set Fixed: no verdict maps to it, and the status is set in code from the verdict, never by the model. | The Google Sheets credential is w7's, and its OAuth scope reaches every spreadsheet in that Drive, not just `fta-tracker`. Checked 11/2: n8n 2.35.7's default scopes for this credential type are `drive.file`, `spreadsheets` and `drive.metadata`, and `spreadsheets` is read and write on every spreadsheet the account can open. **Read on its page in n8n, 11/2: Custom Scopes is off,** so those defaults are what it asks Google for. The same page shows **Allowed HTTP Request Domains: All**, so an HTTP Request node in any workflow could send this credential to any domain; nothing in this build does, and narrowing it is a change to w7's credential, left for after 11/7. |
@@ -256,11 +256,11 @@ The guidance this follows is NSA's *Model Context Protocol (MCP): Security Desig
 | **Instrument for logging and detection** | Every row is an n8n execution with its lookups, the agent's steps and the checker's output, readable through the API. Every decision is written to the Sheet with who and when; every correction to `label_log`; every row the agent could not answer after three tries to `dead_letter` (a model error is the exception, below). The daily digest names anything waiting, stuck or dead lettered, and posts even when every count is zero. | No caller identity on MCP beyond the shared token, and nothing feeds an alerting system; the digest is a daily reminder, not an alert. **The logs hold a secret:** a webhook execution keeps its request headers, the intake token among them (and since 11/2 the bucket intake token, in Bucket Intake's executions), so anyone who can read executions can read the token, and a saved copy of one carried it out of n8n on 10/31 (What broke, 7, and the build log's Day 3). |
 | **Track and patch MCP related vulnerabilities** | The version is pinned and recorded, and the patch is planned with its rollback. | **This is the one the build misses.** See below. |
 
-**The version, plainly.** The VPS runs n8n **2.35.7**, frozen through the flagship's ship (11/7) so every score was measured on one version. NSA's last recommendation says to patch MCP related vulnerabilities, and staying pinned is in tension with that. On 10/1, 46 of n8n's 49 advisories since 8/29 listed 2.35.7 in their stated range. **On 11/2 it is 73 of 76,** 31 high and 42 medium, none critical; 27 of them arrived after 10/1. In range is not the same as affected, and a fix on one 2.x line counts for every later line (each line has its own patched version). Three entries from before 8/29 have open ranges that match every version, this one and the patch target alike (one is the Execute Command node, by design, which this build does not use); they fall outside both counts.
+**The version, plainly.** The VPS runs n8n **2.35.7**, frozen through the flagship's ship so every score was measured on one version. NSA's last recommendation says to patch MCP related vulnerabilities, and staying pinned is in tension with that. On 10/1, 46 of n8n's 49 advisories since 8/29 listed 2.35.7 in their stated range. **On 11/2 it was 73 of 76,** 31 high and 42 medium, none critical; 27 of them arrived after 10/1. **On the 11/23 recount it is 77 of 81,** 32 high and 45 medium, none critical; 31 arrived after 10/1. The five new ones, all published 11/13, are about credentials, SSRF, roles and invitations; going by their titles, none concerns Send and Wait or the approval step (the bodies were not read), and one of them (GHSA-m7qq-gm3x-v79g) does not list 2.35.7. In range is not the same as affected, and a fix on one 2.x line counts for every later line (each line has its own patched version). Three entries from before 8/29 have open ranges that match every version, this one and the patch target alike (one is the Execute Command node, by design, which this build does not use); they fall outside both counts.
 
 Not every advisory in range depends on what this build uses. **GHSA-3qcw-p65v-c7vq** (high, fixed in 2.41.4 and 2.42.1) lets a caller with no account grow a database table through an unauthenticated authorization endpoint until the disk fills, whatever the workflows do. Nothing here mitigates it before the patch; the advisory's own interim advice is to restrict who can reach the instance and watch the database's size.
 
-Four of the 73 touch the approval gate, the part a person relies on:
+Four of the 77 touch the approval gate, the part a person relies on:
 
 | Advisory | Severity, fixed in | What it needs, and this build |
 |---|---|---|
@@ -273,7 +273,7 @@ Said plainly: on 2.35.7 the Slack signature proves who made the click that was r
 
 **Restricted to one approver (Mario's call, 11/2).** Ask a Person now lists one Slack user in Restrict Who Can Approve, so a click from anyone else is refused in the 2.35.7 code itself: the clicker is told privately and the row keeps waiting. It covers Correct too, because the correction form is reached only through that click; the form node has no approver list of its own in 2.35.7 (the option shows only for approval buttons). The user ID is a placeholder in the repo, filled in only in the deploy copy, like the Sheet ID. It touches neither the version nor any scored workflow, and it does not close GHSA-342v, which bypasses the list too. **Live since 11/2, 8:09pm** (rollback export saved first; the deploy copy differed from the live workflow only on `approvers`), read back through the API: one approver, the published version the active one. **Mario's own clicks still go through:** on X01, executions 3274 and 3279, both clicks were accepted from that user. The refusal of anyone else is the 2.35.7 code's, read in the source, not tested: it needs a click from a second Slack user.
 
-The patch is set for Tue 11/10, 7 to 9pm: snapshot the droplet first (minor upgrades run migrations, so changing the tag back is not a safe rollback), pin the current 2.x stable exactly (**2.45.7**, released 10/30 and still the stable on 11/2; no advisory published since 8/29 lists it), then rerun the w7 eval, the w9 golden set, the MCP checks, both phone checks and this flagship's run on its 30 fitted rows (answers moved 0 is the bar).
+The patch was set for Tue 11/10, 7 to 9pm, and did not happen: the ship slipped, and the version stayed frozen through it. It now comes right after the ship: snapshot the droplet first (minor upgrades run migrations, so changing the tag back is not a safe rollback), pin the current 2.x stable exactly (**2.48.8**, released 11/23; the 11/2 target, 2.45.7, now lists four of the five advisories published 11/13, and by the recount 2.48.8 lists none), then rerun the w7 eval, the w9 golden set, the MCP checks, both phone checks and this flagship's run on its 30 fitted rows (answers moved 0 is the bar).
 
 **OWASP ASI04, Agentic Supply Chain Vulnerabilities** (OWASP Top 10 for Agentic Applications, 2026) is the risk an agent takes on from components it loads at runtime. Here the agent loads its tools from its own MCP server: their descriptions become its instructions, so they are fixed, readable in [`n8n/mcp_tools.json`](n8n/mcp_tools.json), and the client is set to include only the five it needs. n8n renames each tool it hands the agent to `FTA_<tool>`, and the prompt uses those names.
 
@@ -290,7 +290,7 @@ The patch is set for Tue 11/10, 7 to 9pm: snapshot the droplet first (minor upgr
 | The tracker, decisions, corrections and dead letters | Google Sheets (`fta-tracker`, Mario's Drive) |
 | A tracker export uploaded to the ingest (since 11/2) | AWS S3 and Lambda, us-east-1; the Lambda's role reads only `exports/` and one parameter and writes only its own logs (checked 11/2 in IAM); exports expire after 30 days, logs after 14 |
 
-Security was last checked against its sources on 11/2; anything that changes before the ship is checked again.
+Security was last checked against its sources on 11/2, and its version, advisory, VPS and stable-release lines again on 11/23; anything that changes before the ship is checked again.
 
 ## Build log
 
