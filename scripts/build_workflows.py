@@ -31,9 +31,14 @@ OUT = Path(os.environ.get("FTA_OUT_DIR", ROOT / "n8n"))
 TOOLS_DIR = Path(os.environ.get("FTA_TOOLS_DIR", ROOT.parent / "tools"))
 
 BASE_URL = os.environ.get("FTA_BASE_URL", "https://n8n.mariomoreno.dev")
-LOOKUPS_PATH = "fta-lookups"
-INTAKE_PATH = "fta-triage"
-MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
+# FTA_STRESS=1 builds a copy for the stress test: it also knows the stress set's assets, and refuses the
+# lookups that set marks as down. FTA_PATH_SUFFIX gives the copy its own addresses, so it can sit beside
+# the live workflows. Neither is set for a normal build.
+STRESS = os.environ.get("FTA_STRESS") == "1"
+SUFFIX = os.environ.get("FTA_PATH_SUFFIX", "")
+LOOKUPS_PATH = "fta-lookups" + SUFFIX
+INTAKE_PATH = "fta-triage" + SUFFIX
+MCP_PATH = "fta-tools" + SUFFIX  # served at /mcp/fta-tools
 AGENT_VERSION = "v1.9"  # v1.9: a model that does not answer (a dropped connection, a rate limit, an
 # error status) answers 503 like a failed lookup, so the gate retries it instead of asking a person
 # about a proposal that was never made; and the intake refuses a blank key, an impossible date, a field
@@ -202,7 +207,18 @@ def build_lookups(rules, sop, catalog, contacts, as_of):
         "codes": {c["code"]: {k: c[k] for k in ("failure", "meaning", "action")} for c in sop["codes"]},
         "rules": rules,
     }
-    js = LOOKUP_JS.replace("__DATA__", json.dumps(data, ensure_ascii=False))
+    js = LOOKUP_JS
+    if STRESS:
+        stress = load("data/stress_catalog.json")
+        data["catalog"] = {**catalog, **stress["assets"]}
+        data["down"] = DOWN_ASSETS + [d for d in stress["down"] if ":" not in d]
+        data["down_calls"] = [d for d in stress["down"] if ":" in d]
+        js = js.replace("switch (tool) {", """if (DATA.down_calls.includes(`${tool}:${String(q.asset_id || q.code || '').trim().toUpperCase()}`)) {
+  return reply(503, { error: `${tool} is not answering` });
+}
+
+switch (tool) {""", 1)
+    js = js.replace("__DATA__", json.dumps(data, ensure_ascii=False))
     nodes = [
         node("Lookup Request", "n8n-nodes-base.webhook", 2, [0, 0],
              {"path": LOOKUPS_PATH, "responseMode": "responseNode", "options": {}},
@@ -421,16 +437,16 @@ let guard = null;
 // Since v1.9: an error here means the agent run stopped without an answer (a dropped connection, a
 // rate limit, an error status from the model). That is a fault, not a proposal, so it goes back as a
 // 503 to be tried again. A reply that did arrive but cannot be used still goes to a person.
-const modelFailed = Boolean($json.error);
-const modelError = modelFailed
+const runFailed = Boolean($json.error);
+const runError = runFailed
   ? (typeof $json.error === 'string' ? $json.error : ($json.error.message || JSON.stringify($json.error))) : '';
-if (modelFailed) problems.push(`the model did not answer: ${modelError}`);
+if (runFailed) problems.push(`the agent run failed: ${runError}`);
 
 const text = typeof reply === 'string' ? reply : '';
 const start = text.indexOf('{');
 const end = text.lastIndexOf('}');
 let p = null;
-if (!modelFailed) {
+if (!runFailed) {
   if (/^Agent stopped due to/.test(text)) problems.push(`the agent ran out of steps: ${text.slice(0, 80)}`);
   else if (start === -1 || end <= start) problems.push('no JSON object in the reply');
   else {
@@ -534,7 +550,7 @@ const lookupFailed = toolFailures.length > 0;
 if (lookupFailed) problems.push(`a lookup did not answer: ${toolFailures.join(', ')}`);
 
 const reason = [
-  modelFailed ? `the model did not answer: ${modelError}` : '',
+  runFailed ? `the agent run failed: ${runError}` : '',
   lookupFailed ? `a lookup did not answer: ${toolFailures.join(', ')}` : '',
 ].filter(Boolean).join('; ') || null;
 
@@ -546,8 +562,8 @@ return [{ json: {
   corrections,
   failures,
   lookup_failed: lookupFailed,
-  model_failed: modelFailed,
-  dead_letter: lookupFailed || modelFailed,
+  agent_failed: runFailed,
+  dead_letter: lookupFailed || runFailed,
   reason,  // the one line the gate writes to the dead letter tab
   proposal,
   tools_called: toolsCalled,
@@ -799,6 +815,8 @@ def check(wf):
 
 def main():
     rules, sop = load("rules/triage_rules.json"), load("rules/error_codes.json")
+    if SUFFIX and OUT == ROOT / "n8n":
+        sys.exit("a suffixed copy needs its own FTA_OUT_DIR, so it never overwrites the committed workflows")
     rows_doc, catalog = load("data/rows.json"), load("data/catalog.json")["assets"]
     contacts = load("data/contacts.json")["regions"]
 
@@ -807,6 +825,9 @@ def main():
         "triage_agent.json": build_agent(rules, sop),
         "mcp_tools.json": build_mcp(),
     }
+    if SUFFIX:
+        for wf in workflows.values():
+            wf["name"] += f" (copy{SUFFIX})"
     failed = False
     for fname, wf in workflows.items():
         problems = check(wf)

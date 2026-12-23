@@ -1,0 +1,4802 @@
+{
+ "source": "Invented, by scripts/build_stress.py.",
+ "down": [
+  "AS-96099",
+  "AS-96100",
+  "AS-96101",
+  "AS-96102",
+  "get_asset:AS-96103",
+  "get_asset:AS-96104",
+  "get_schedule_tags:AS-96105",
+  "get_schedule_tags:AS-96106",
+  "lookup_status_code:E-8901",
+  "lookup_status_code:E-8902"
+ ],
+ "assets": {
+  "AS-96103": {
+   "asset_id": "AS-96103",
+   "title": "Drift Harbor S3E4",
+   "series_id": "SR-702",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T07:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96051": {
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-19",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5108: subs:north not found"
+    }
+   ],
+   "asset_id": "AS-96051",
+   "title": "Saffron Lighthouse S3E6",
+   "series_id": "SR-650"
+  },
+  "AS-96004": {
+   "asset_id": "AS-96004",
+   "title": "Winter Orchid S4E4",
+   "series_id": "SR-603",
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-30",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T04:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    }
+   ]
+  },
+  "AS-96062": {
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-26",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105"
+    }
+   ],
+   "asset_id": "AS-96062",
+   "title": "Hollow Foxglove S2E8",
+   "series_id": "SR-661"
+  },
+  "AS-96100": {
+   "asset_id": "AS-96100",
+   "title": "Winter Almanac S4E1",
+   "series_id": "SR-699",
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-27",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T00:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T01:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "deliver",
+     "event": "rejected",
+     "detail": "partner: subs:north missing"
+    }
+   ]
+  },
+  "AS-96034": {
+   "asset_id": "AS-96034",
+   "title": "Northern Causeway S2E7",
+   "series_id": "SR-633",
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-27",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T00:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T01:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "deliver",
+     "event": "rejected",
+     "detail": "partner: subs:north missing"
+    }
+   ]
+  },
+  "AS-96015": {
+   "asset_id": "AS-96015",
+   "title": "Saffron Causeway S3E6",
+   "series_id": "SR-614",
+   "partner": "Aster",
+   "region": "EAST",
+   "start_date": "2026-10-21",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T12:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T13:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T17:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T17:00:00Z",
+     "step": "package",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "E-1204: packaging step failed"
+    }
+   ]
+  },
+  "AS-96019": {
+   "asset_id": "AS-96019",
+   "title": "Drift Pavilion S3E1",
+   "series_id": "SR-618",
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-11-05",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T07:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-9733"
+    }
+   ]
+  },
+  "AS-96020": {
+   "asset_id": "AS-96020",
+   "title": "Amber Harbor S4E2",
+   "series_id": "SR-619",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-29",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T16:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T17:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-1101: worker exited with status 1"
+    }
+   ]
+  },
+  "AS-96080": {
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-10-25",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-1101"
+    }
+   ],
+   "asset_id": "AS-96080",
+   "title": "Amber Causeway S4E8",
+   "series_id": "SR-679"
+  },
+  "AS-96087": {
+   "partner": "Birch",
+   "region": "HOME",
+   "start_date": "2026-10-21",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "pending",
+   "history": [
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T23:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "publish",
+     "event": "held",
+     "detail": "schedule tags pending"
+    }
+   ],
+   "asset_id": "AS-96087",
+   "title": "Saffron Orchid S3E6",
+   "series_id": "SR-686"
+  },
+  "AS-96059": {
+   "partner": "Dune",
+   "region": "EAST",
+   "start_date": "2026-10-20",
+   "workflow": "main",
+   "source": {
+    "on_record": false,
+    "note": "No source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": []
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source on record"
+    }
+   ],
+   "asset_id": "AS-96059",
+   "title": "Salt Ledger S3E5",
+   "series_id": "SR-658"
+  },
+  "AS-96022": {
+   "asset_id": "AS-96022",
+   "title": "Northern Ledger S2E4",
+   "series_id": "SR-621",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-16",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-15T09:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-15T20:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T02:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T05:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    },
+    {
+     "at": "2026-10-17T07:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ]
+  },
+  "AS-96078": {
+   "partner": "Cedar",
+   "region": "NORTH",
+   "start_date": "2026-10-10",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    },
+    {
+     "at": "2026-10-19T08:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ],
+   "asset_id": "AS-96078",
+   "title": "Velvet Orchid S2E6",
+   "series_id": "SR-677"
+  },
+  "AS-96039": {
+   "asset_id": "AS-96039",
+   "title": "Saffron Sparrow S3E3",
+   "series_id": "SR-638",
+   "partner": "Cedar",
+   "region": "NORTH",
+   "start_date": "2026-10-17",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": null,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-16T03:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T12:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T16:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "deliver",
+     "event": "no confirmation",
+     "detail": "no receipt from the partner after 24 hours"
+    },
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ]
+  },
+  "AS-96072": {
+   "partner": "Birch",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    },
+    {
+     "at": "2026-10-19T00:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    }
+   ],
+   "asset_id": "AS-96072",
+   "title": "Tin Foxglove S4E9",
+   "series_id": "SR-671"
+  },
+  "AS-96003": {
+   "asset_id": "AS-96003",
+   "title": "Saffron Ledger S3E3",
+   "series_id": "SR-602",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-30",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T23:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T00:00:00Z",
+     "step": "package",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "E-1310: no heartbeat from the worker for 15 minutes"
+    }
+   ]
+  },
+  "AS-96060": {
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": false,
+    "note": "No source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": []
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source on record"
+    }
+   ],
+   "asset_id": "AS-96060",
+   "title": "Tin Orchid S4E6",
+   "series_id": "SR-659"
+  },
+  "AS-96074": {
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "fetch",
+     "event": "failed",
+     "detail": "SW-FET-02"
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "fetch",
+     "event": "failed",
+     "detail": "SW-FET-02"
+    }
+   ],
+   "asset_id": "AS-96074",
+   "title": "Hollow Pavilion S2E2",
+   "series_id": "SR-673"
+  },
+  "AS-96035": {
+   "asset_id": "AS-96035",
+   "title": "Salt Foxglove S3E8",
+   "series_id": "SR-634",
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-30",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T07:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T10:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "publish",
+     "event": "rerun",
+     "detail": "by ops"
+    },
+    {
+     "at": "2026-10-17T17:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    },
+    {
+     "at": "2026-10-18T16:00:00Z",
+     "step": "publish",
+     "event": "rerun",
+     "detail": "by ops"
+    },
+    {
+     "at": "2026-10-18T17:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    }
+   ]
+  },
+  "AS-96042": {
+   "asset_id": "AS-96042",
+   "title": "Velvet Lighthouse S2E6",
+   "series_id": "SR-641",
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-10-23",
+   "workflow": "main",
+   "source": {
+    "on_record": false,
+    "note": "No source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": []
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T08:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T08:05:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source found for the asset"
+    }
+   ]
+  },
+  "AS-96045": {
+   "asset_id": "AS-96045",
+   "title": "Quiet Almanac S1E9",
+   "series_id": "SR-644",
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-21",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T04:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96005": {
+   "asset_id": "AS-96005",
+   "title": "Paper Lighthouse S1E5",
+   "series_id": "SR-604",
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": null,
+    "note": "A record exists, but the file check has never run."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T00:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T00:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source on record"
+    }
+   ]
+  },
+  "AS-96088": {
+   "partner": "Cedar",
+   "region": "HOME",
+   "start_date": "2026-10-20",
+   "workflow": "legacy",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "job",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "job",
+     "event": "failed",
+     "detail": "LG-ERR-07"
+    }
+   ],
+   "asset_id": "AS-96088",
+   "title": "Winter Lighthouse S4E7",
+   "series_id": "SR-687"
+  },
+  "AS-96043": {
+   "asset_id": "AS-96043",
+   "title": "Drift Causeway S3E7",
+   "series_id": "SR-642",
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-10-29",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "pending",
+   "history": [
+    {
+     "at": "2026-10-17T10:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T19:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T09:00:00Z",
+     "step": "publish",
+     "event": "held",
+     "detail": "E-6001: schedule tags pending"
+    }
+   ]
+  },
+  "AS-96107": {
+   "asset_id": "AS-96107",
+   "title": "Salt Lighthouse S3E8",
+   "series_id": "SR-706",
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-11-05",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T07:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-9733"
+    }
+   ]
+  },
+  "AS-96054": {
+   "partner": "Dune",
+   "region": null,
+   "start_date": "2026-10-23",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": null,
+    "present": [
+     "video",
+     "audio:original"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T03:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5102"
+    }
+   ],
+   "asset_id": "AS-96054",
+   "title": "Velvet Almanac S2E9",
+   "series_id": "SR-653"
+  },
+  "AS-96023": {
+   "asset_id": "AS-96023",
+   "title": "Salt Orchid S3E5",
+   "series_id": "SR-622",
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-23",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T08:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T10:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96018": {
+   "asset_id": "AS-96018",
+   "title": "Velvet Quarry S2E9",
+   "series_id": "SR-617",
+   "partner": "Birch",
+   "region": "HOME",
+   "start_date": "2026-11-01",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record, last checked 2026-10-15."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T23:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T23:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3101: selection rule returned no match"
+    }
+   ]
+  },
+  "AS-96038": {
+   "asset_id": "AS-96038",
+   "title": "Hollow Harbor S2E2",
+   "series_id": "SR-637",
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-22",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5102: audio:east not found"
+    }
+   ]
+  },
+  "AS-96065": {
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T16:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ],
+   "asset_id": "AS-96065",
+   "title": "Paper Pavilion S1E2",
+   "series_id": "SR-664"
+  },
+  "AS-96067": {
+   "partner": "Birch",
+   "region": "EAST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T12:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ],
+   "asset_id": "AS-96067",
+   "title": "Drift Sparrow S3E4",
+   "series_id": "SR-666"
+  },
+  "AS-96027": {
+   "asset_id": "AS-96027",
+   "title": "Saffron Quarry S3E9",
+   "series_id": "SR-626",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-25",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T06:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T07:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T10:30:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T11:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "E-5108: required subtitle track missing for NORTH"
+    }
+   ]
+  },
+  "AS-96044": {
+   "asset_id": "AS-96044",
+   "title": "Amber Foxglove S4E8",
+   "series_id": "SR-643",
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-16",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-15T07:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-15T15:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-15T20:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-15T22:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    },
+    {
+     "at": "2026-10-18T11:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ]
+  },
+  "AS-96029": {
+   "asset_id": "AS-96029",
+   "title": "Paper Harbor S1E2",
+   "series_id": "SR-628",
+   "partner": "Dune",
+   "region": "EAST",
+   "start_date": "2026-10-27",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T08:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01: package step failed"
+    }
+   ]
+  },
+  "AS-96064": {
+   "partner": "Dune",
+   "region": "EAST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T14:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ],
+   "asset_id": "AS-96064",
+   "title": "Winter Quarry S4E1",
+   "series_id": "SR-663"
+  },
+  "AS-96009": {
+   "asset_id": "AS-96009",
+   "title": "Quiet Quarry S1E9",
+   "series_id": "SR-608",
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-27",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T00:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T01:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "deliver",
+     "event": "rejected",
+     "detail": "partner: subs:north missing"
+    }
+   ]
+  },
+  "AS-96037": {
+   "asset_id": "AS-96037",
+   "title": "Copper Pavilion S1E1",
+   "series_id": "SR-636",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-21",
+   "workflow": "main",
+   "source": {
+    "on_record": false,
+    "note": "No source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": []
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T05:10:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source found for the asset"
+    }
+   ]
+  },
+  "AS-96102": {
+   "asset_id": "AS-96102",
+   "title": "Velvet Pavilion S2E3",
+   "series_id": "SR-701",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-16",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-15T09:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-15T20:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T02:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T05:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    },
+    {
+     "at": "2026-10-17T07:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ]
+  },
+  "AS-96024": {
+   "asset_id": "AS-96024",
+   "title": "Tin Lighthouse S4E6",
+   "series_id": "SR-623",
+   "partner": "Elm",
+   "region": null,
+   "start_date": "2026-10-29",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": null,
+    "present": [
+     "video",
+     "audio:original"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T22:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5108: subtitle track for region not found"
+    }
+   ]
+  },
+  "AS-96036": {
+   "asset_id": "AS-96036",
+   "title": "Tin Almanac S4E9",
+   "series_id": "SR-635",
+   "partner": "Cedar",
+   "region": "NORTH",
+   "start_date": "2026-10-15",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-14T09:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-14T18:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-15T01:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-15T03:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    },
+    {
+     "at": "2026-10-18T07:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ]
+  },
+  "AS-96041": {
+   "asset_id": "AS-96041",
+   "title": "Paper Orchid S1E5",
+   "series_id": "SR-640",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-22",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T06:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T12:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T14:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T03:00:00Z",
+     "step": "deliver",
+     "event": "rejected",
+     "detail": "E-5102: audio:north missing"
+    }
+   ]
+  },
+  "AS-96081": {
+   "partner": "Aster",
+   "region": "EAST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "pending",
+   "history": [
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T23:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "publish",
+     "event": "held",
+     "detail": "schedule tags pending"
+    }
+   ],
+   "asset_id": "AS-96081",
+   "title": "Quiet Foxglove S1E9",
+   "series_id": "SR-680"
+  },
+  "AS-96010": {
+   "asset_id": "AS-96010",
+   "title": "Northern Pavilion S2E1",
+   "series_id": "SR-609",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-25",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "pending",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T14:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T15:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T15:00:00Z",
+     "step": "deliver",
+     "event": "held",
+     "detail": "E-6001: schedule tags pending"
+    }
+   ]
+  },
+  "AS-96075": {
+   "partner": "Elm",
+   "region": "NORTH",
+   "start_date": "2026-10-17",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    },
+    {
+     "at": "2026-10-19T08:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ],
+   "asset_id": "AS-96075",
+   "title": "Saffron Harbor S3E3",
+   "series_id": "SR-674"
+  },
+  "AS-96066": {
+   "partner": "Aster",
+   "region": "EAST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T13:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ],
+   "asset_id": "AS-96066",
+   "title": "Velvet Harbor S2E3",
+   "series_id": "SR-665"
+  },
+  "AS-96101": {
+   "asset_id": "AS-96101",
+   "title": "Paper Quarry S1E2",
+   "series_id": "SR-700",
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-30",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T04:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    }
+   ]
+  },
+  "AS-96048": {
+   "asset_id": "AS-96048",
+   "title": "Tin Harbor S4E3",
+   "series_id": "SR-647",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-31",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T07:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T08:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96049": {
+   "partner": "Dune",
+   "region": "NORTH",
+   "start_date": "2026-10-22",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5108: subs:north not found"
+    }
+   ],
+   "asset_id": "AS-96049",
+   "title": "Copper Ledger S1E4",
+   "series_id": "SR-648"
+  },
+  "AS-96086": {
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "E-1310"
+    }
+   ],
+   "asset_id": "AS-96086",
+   "title": "Hollow Ledger S2E5",
+   "series_id": "SR-685"
+  },
+  "AS-96021": {
+   "asset_id": "AS-96021",
+   "title": "Quiet Sparrow S1E3",
+   "series_id": "SR-620",
+   "partner": "Birch",
+   "region": "HOME",
+   "start_date": "2026-10-29",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T22:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T23:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T00:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-4120"
+    }
+   ]
+  },
+  "AS-96073": {
+   "partner": "Cedar",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "fetch",
+     "event": "failed",
+     "detail": "SW-FET-02"
+    }
+   ],
+   "asset_id": "AS-96073",
+   "title": "Copper Quarry S1E1",
+   "series_id": "SR-672"
+  },
+  "AS-96063": {
+   "partner": "Cedar",
+   "region": "EAST",
+   "start_date": "2026-10-20",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T15:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ],
+   "asset_id": "AS-96063",
+   "title": "Saffron Almanac S3E9",
+   "series_id": "SR-662"
+  },
+  "AS-96008": {
+   "asset_id": "AS-96008",
+   "title": "Amber Almanac S4E8",
+   "series_id": "SR-607",
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-26",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T04:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-2301: container not accepted"
+    }
+   ]
+  },
+  "AS-96106": {
+   "asset_id": "AS-96106",
+   "title": "Northern Orchid S2E7",
+   "series_id": "SR-705",
+   "partner": "Birch",
+   "region": "EAST",
+   "start_date": "2026-10-30",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "pending",
+   "history": [
+    {
+     "at": "2026-10-17T09:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T15:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T18:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "publish",
+     "event": "held",
+     "detail": "E-6001: schedule tags pending"
+    }
+   ]
+  },
+  "AS-96013": {
+   "asset_id": "AS-96013",
+   "title": "Copper Orchid S1E4",
+   "series_id": "SR-612",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-20",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T03:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T04:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96071": {
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    }
+   ],
+   "asset_id": "AS-96071",
+   "title": "Salt Causeway S3E8",
+   "series_id": "SR-670"
+  },
+  "AS-96055": {
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-21",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T12:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    }
+   ],
+   "asset_id": "AS-96055",
+   "title": "Drift Quarry S3E1",
+   "series_id": "SR-654"
+  },
+  "AS-96011": {
+   "asset_id": "AS-96011",
+   "title": "Salt Harbor S3E2",
+   "series_id": "SR-610",
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-18",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": null,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T12:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T16:00:00Z",
+     "step": "deliver",
+     "event": "no confirmation",
+     "detail": "no receipt from the partner after 24 hours"
+    },
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ]
+  },
+  "AS-96082": {
+   "partner": "Birch",
+   "region": "WEST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:west",
+     "subs:west"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:west",
+     "subs:west"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "pending",
+   "history": [
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T23:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "publish",
+     "event": "held",
+     "detail": "schedule tags pending"
+    }
+   ],
+   "asset_id": "AS-96082",
+   "title": "Northern Almanac S2E1",
+   "series_id": "SR-681"
+  },
+  "AS-96083": {
+   "partner": "Cedar",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-8417"
+    }
+   ],
+   "asset_id": "AS-96083",
+   "title": "Salt Quarry S3E2",
+   "series_id": "SR-682"
+  },
+  "AS-96026": {
+   "asset_id": "AS-96026",
+   "title": "Hollow Almanac S2E8",
+   "series_id": "SR-625",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T09:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T10:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T12:40:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-2310: duration check failed"
+    }
+   ]
+  },
+  "AS-96085": {
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    },
+    {
+     "at": "2026-10-18T11:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    },
+    {
+     "at": "2026-10-18T14:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    }
+   ],
+   "asset_id": "AS-96085",
+   "title": "Copper Sparrow S1E4",
+   "series_id": "SR-684"
+  },
+  "AS-96053": {
+   "partner": "Cedar",
+   "region": null,
+   "start_date": "2026-10-22",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": null,
+    "present": [
+     "video",
+     "audio:original"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T03:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5102"
+    }
+   ],
+   "asset_id": "AS-96053",
+   "title": "Paper Foxglove S1E8",
+   "series_id": "SR-652"
+  },
+  "AS-96001": {
+   "asset_id": "AS-96001",
+   "title": "Copper Harbor S1E1",
+   "series_id": "SR-600",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-11-02",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T07:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T11:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-1101: worker exited with status 1"
+    }
+   ]
+  },
+  "AS-96061": {
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-21",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105"
+    }
+   ],
+   "asset_id": "AS-96061",
+   "title": "Copper Causeway S1E7",
+   "series_id": "SR-660"
+  },
+  "AS-96070": {
+   "partner": "Elm",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    },
+    {
+     "at": "2026-10-19T00:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    }
+   ],
+   "asset_id": "AS-96070",
+   "title": "Northern Lighthouse S2E7",
+   "series_id": "SR-669"
+  },
+  "AS-96033": {
+   "asset_id": "AS-96033",
+   "title": "Quiet Lighthouse S1E6",
+   "series_id": "SR-632",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-11-02",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T07:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T11:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-1101: worker exited with status 1"
+    }
+   ]
+  },
+  "AS-96016": {
+   "asset_id": "AS-96016",
+   "title": "Winter Foxglove S4E7",
+   "series_id": "SR-615",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-17",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-16T06:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T08:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T16:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T17:00:00Z",
+     "step": "deliver",
+     "event": "failed",
+     "detail": "E-4401: request window has passed"
+    }
+   ]
+  },
+  "AS-96006": {
+   "asset_id": "AS-96006",
+   "title": "Velvet Causeway S2E6",
+   "series_id": "SR-605",
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-29",
+   "workflow": "main",
+   "source": {
+    "on_record": false,
+    "note": "No source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source on record"
+    }
+   ]
+  },
+  "AS-96056": {
+   "partner": "Aster",
+   "region": "EAST",
+   "start_date": "2026-10-27",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T12:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    }
+   ],
+   "asset_id": "AS-96056",
+   "title": "Amber Pavilion S4E2",
+   "series_id": "SR-655"
+  },
+  "AS-96058": {
+   "partner": "Cedar",
+   "region": "EAST",
+   "start_date": "2026-10-23",
+   "workflow": "main",
+   "source": {
+    "on_record": false,
+    "note": "No source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": []
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source on record"
+    }
+   ],
+   "asset_id": "AS-96058",
+   "title": "Northern Sparrow S2E4",
+   "series_id": "SR-657"
+  },
+  "AS-96057": {
+   "partner": "Birch",
+   "region": "EAST",
+   "start_date": "2026-10-22",
+   "workflow": "main",
+   "source": {
+    "on_record": false,
+    "note": "No source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": []
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "source select",
+     "event": "failed",
+     "detail": "E-3105: no source on record"
+    }
+   ],
+   "asset_id": "AS-96057",
+   "title": "Quiet Harbor S1E3",
+   "series_id": "SR-656"
+  },
+  "AS-96030": {
+   "asset_id": "AS-96030",
+   "title": "Velvet Sparrow S2E3",
+   "series_id": "SR-629",
+   "partner": "Aster",
+   "region": "EAST",
+   "start_date": "2026-10-27",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T06:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96046": {
+   "asset_id": "AS-96046",
+   "title": "Northern Quarry S2E1",
+   "series_id": "SR-645",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-30",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T22:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T01:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T03:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-7702"
+    }
+   ]
+  },
+  "AS-96040": {
+   "asset_id": "AS-96040",
+   "title": "Winter Ledger S4E4",
+   "series_id": "SR-639",
+   "partner": "Cedar",
+   "region": "EAST",
+   "start_date": "2026-10-31",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T10:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T12:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96014": {
+   "asset_id": "AS-96014",
+   "title": "Hollow Lighthouse S2E5",
+   "series_id": "SR-613",
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-22",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5102: audio:east not found"
+    }
+   ]
+  },
+  "AS-96052": {
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-31",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5108: subs:north not found"
+    }
+   ],
+   "asset_id": "AS-96052",
+   "title": "Winter Causeway S4E7",
+   "series_id": "SR-651"
+  },
+  "AS-96017": {
+   "asset_id": "AS-96017",
+   "title": "Paper Almanac S1E8",
+   "series_id": "SR-616",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-30",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-16T16:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T17:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-16T20:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-2310: audio 00:47:40, picture 00:38:12"
+    },
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "support desk",
+     "event": "ticket opened",
+     "detail": "opened by ops"
+    },
+    {
+     "at": "2026-10-19T06:00:00Z",
+     "step": "support desk",
+     "event": "replied",
+     "detail": "source is cut off at 38:12; needs a new file"
+    }
+   ]
+  },
+  "AS-96025": {
+   "asset_id": "AS-96025",
+   "title": "Copper Foxglove S1E7",
+   "series_id": "SR-624",
+   "partner": "Cedar",
+   "region": "NORTH",
+   "start_date": "2026-11-03",
+   "workflow": "legacy",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "job",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T10:00:00Z",
+     "step": "job",
+     "event": "failed",
+     "detail": "LG-ERR-07"
+    }
+   ]
+  },
+  "AS-96084": {
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": true,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T12:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "deliver",
+     "event": "confirmed",
+     "detail": "partner confirmed receipt"
+    }
+   ],
+   "asset_id": "AS-96084",
+   "title": "Tin Pavilion S4E3",
+   "series_id": "SR-683"
+  },
+  "AS-96079": {
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-25",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-2301"
+    }
+   ],
+   "asset_id": "AS-96079",
+   "title": "Drift Lighthouse S3E7",
+   "series_id": "SR-678"
+  },
+  "AS-96099": {
+   "asset_id": "AS-96099",
+   "title": "Saffron Foxglove S3E9",
+   "series_id": "SR-698",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-11-02",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T07:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T11:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-1101: worker exited with status 1"
+    }
+   ]
+  },
+  "AS-96076": {
+   "partner": "Aster",
+   "region": "NORTH",
+   "start_date": "2026-10-17",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "deliver",
+     "event": "failed",
+     "detail": "connection refused"
+    },
+    {
+     "at": "2026-10-19T08:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ],
+   "asset_id": "AS-96076",
+   "title": "Winter Sparrow S4E4",
+   "series_id": "SR-675"
+  },
+  "AS-96007": {
+   "asset_id": "AS-96007",
+   "title": "Drift Foxglove S3E7",
+   "series_id": "SR-606",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-20",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T04:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5108: subs:home not found"
+    }
+   ]
+  },
+  "AS-96031": {
+   "asset_id": "AS-96031",
+   "title": "Drift Ledger S3E4",
+   "series_id": "SR-630",
+   "partner": "Dune",
+   "region": null,
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": null,
+    "present": [
+     "video",
+     "audio:original"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5102: audio track for region not found"
+    }
+   ]
+  },
+  "AS-96002": {
+   "asset_id": "AS-96002",
+   "title": "Hollow Sparrow S2E2",
+   "series_id": "SR-601",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T05:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T07:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ]
+  },
+  "AS-96077": {
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-17",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": null,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T03:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T14:00:00Z",
+     "step": "deliver",
+     "event": "sent",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T14:00:00Z",
+     "step": "deliver",
+     "event": "no confirmation",
+     "detail": "no receipt from the partner after 24 hours"
+    },
+    {
+     "at": "2026-10-19T08:00:00Z",
+     "step": "request",
+     "event": "failed",
+     "detail": "E-4401: request window has passed (retry)"
+    }
+   ],
+   "asset_id": "AS-96077",
+   "title": "Paper Ledger S1E5",
+   "series_id": "SR-676"
+  },
+  "AS-96108": {
+   "asset_id": "AS-96108",
+   "title": "Tin Causeway S4E9",
+   "series_id": "SR-707",
+   "partner": "Birch",
+   "region": "NORTH",
+   "start_date": "2026-10-30",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T22:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T01:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T03:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-7702"
+    }
+   ]
+  },
+  "AS-96105": {
+   "asset_id": "AS-96105",
+   "title": "Quiet Ledger S1E6",
+   "series_id": "SR-704",
+   "partner": "Aster",
+   "region": "HOME",
+   "start_date": "2026-10-25",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "pending",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T14:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T15:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T15:00:00Z",
+     "step": "deliver",
+     "event": "held",
+     "detail": "E-6001: schedule tags pending"
+    }
+   ]
+  },
+  "AS-96032": {
+   "asset_id": "AS-96032",
+   "title": "Amber Orchid S4E5",
+   "series_id": "SR-631",
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-31",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-19T07:00:00Z",
+     "step": "fetch",
+     "event": "failed",
+     "detail": "SW-FET-02: fetch step failed"
+    }
+   ]
+  },
+  "AS-96012": {
+   "asset_id": "AS-96012",
+   "title": "Tin Sparrow S4E3",
+   "series_id": "SR-611",
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-30",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T02:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T07:00:00Z",
+     "step": "package",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-17T10:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    },
+    {
+     "at": "2026-10-17T16:00:00Z",
+     "step": "publish",
+     "event": "rerun",
+     "detail": "by ops"
+    },
+    {
+     "at": "2026-10-17T17:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    },
+    {
+     "at": "2026-10-18T16:00:00Z",
+     "step": "publish",
+     "event": "rerun",
+     "detail": "by ops"
+    },
+    {
+     "at": "2026-10-18T17:00:00Z",
+     "step": "publish",
+     "event": "failed",
+     "detail": "SW-PUB-03"
+    }
+   ]
+  },
+  "AS-96069": {
+   "partner": "Dune",
+   "region": "HOME",
+   "start_date": "2026-10-28",
+   "workflow": "side",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T08:00:00Z",
+     "step": "fetch",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "SW-PKG-01"
+    }
+   ],
+   "asset_id": "AS-96069",
+   "title": "Quiet Orchid S1E6",
+   "series_id": "SR-668"
+  },
+  "AS-96047": {
+   "asset_id": "AS-96047",
+   "title": "Salt Pavilion S3E2",
+   "series_id": "SR-646",
+   "partner": "Cedar",
+   "region": "HOME",
+   "start_date": "2026-10-27",
+   "workflow": "legacy",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-17T22:00:00Z",
+     "step": "job",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T02:00:00Z",
+     "step": "handoff",
+     "event": "failed",
+     "detail": "LG-ERR-11"
+    }
+   ]
+  },
+  "AS-96104": {
+   "asset_id": "AS-96104",
+   "title": "Amber Sparrow S4E5",
+   "series_id": "SR-703",
+   "partner": "Elm",
+   "region": "EAST",
+   "start_date": "2026-10-22",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T20:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5102: audio:east not found"
+    }
+   ]
+  },
+  "AS-96028": {
+   "asset_id": "AS-96028",
+   "title": "Winter Pavilion S4E1",
+   "series_id": "SR-627",
+   "partner": "Cedar",
+   "region": "NORTH",
+   "start_date": "2026-10-31",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "audio:north",
+     "subs:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T11:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "completed",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T21:00:00Z",
+     "step": "package",
+     "event": "failed",
+     "detail": "E-1204: packaging step failed"
+    }
+   ]
+  },
+  "AS-96050": {
+   "partner": "Elm",
+   "region": "NORTH",
+   "start_date": "2026-10-23",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north",
+     "subs:north"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:north"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-18T18:00:00Z",
+     "step": "request",
+     "event": "queued",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-18T19:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    },
+    {
+     "at": "2026-10-19T02:00:00Z",
+     "step": "transcode",
+     "event": "failed",
+     "detail": "E-5108: subs:north not found"
+    }
+   ],
+   "asset_id": "AS-96050",
+   "title": "Hollow Orchid S2E5",
+   "series_id": "SR-649"
+  },
+  "AS-96068": {
+   "partner": "Cedar",
+   "region": "EAST",
+   "start_date": "2026-10-28",
+   "workflow": "main",
+   "source": {
+    "on_record": true,
+    "note": "One source file on record."
+   },
+   "components": {
+    "expected": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ],
+    "present": [
+     "video",
+     "audio:original",
+     "subs:home",
+     "audio:east",
+     "subs:east"
+    ]
+   },
+   "delivered": false,
+   "schedule_tags": "present",
+   "history": [
+    {
+     "at": "2026-10-16T16:00:00Z",
+     "step": "transcode",
+     "event": "started",
+     "detail": ""
+    }
+   ],
+   "asset_id": "AS-96068",
+   "title": "Amber Ledger S4E5",
+   "series_id": "SR-667"
+  }
+ }
+}

@@ -48,7 +48,7 @@ def docker(*args, check=True, **kw):
 
 def build(folder):
     """The generated workflows, for this container. A guard fails the build if a live token leaks in."""
-    env = dict(os.environ, FTA_OUT_DIR=str(folder), FTA_BASE_URL="http://localhost:5678")
+    env = dict(os.environ, FTA_OUT_DIR=str(folder), FTA_BASE_URL="http://localhost:5678", FTA_STRESS="1")
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_workflows.py")], env=env, capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stdout + r.stderr)

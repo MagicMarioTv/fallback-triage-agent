@@ -82,9 +82,9 @@ print("Agent v1.9: a model that does not answer is a fault, a model that answers
 # the same words execution 3275 failed with on 11/2.
 me = run("triage_agent.json", "Check Proposal", {"error": "Connection error."}, nodes)[0]
 expect("a model error is marked for a retry, then the dead letter path",
-       me["model_failed"] and me["dead_letter"] and not me["ok"] and me["proposal"] is None, me)
-expect("its reason is one plain line", me["reason"] == "the model did not answer: Connection error.", me)
-expect("a normal answer is not", cp["model_failed"] is False and cp["dead_letter"] is False and cp["reason"] is None, cp)
+       me["agent_failed"] and me["dead_letter"] and not me["ok"] and me["proposal"] is None, me)
+expect("its reason is one plain line", me["reason"] == "the agent run failed: Connection error.", me)
+expect("a normal answer is not", cp["agent_failed"] is False and cp["dead_letter"] is False and cp["reason"] is None, cp)
 expect("a lookup failure has a reason too", cp5["reason"] == "a lookup did not answer: get_asset", cp5)
 for label, out in [("prose", "Probably the support desk."), ("an empty reply", ""),
                    ("running out of steps", "Agent stopped due to max iterations.")]:
