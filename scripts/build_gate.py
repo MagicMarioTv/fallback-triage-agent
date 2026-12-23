@@ -262,7 +262,9 @@ def build_review(rules):
             "method": "POST", "url": f"{BASE_URL}/webhook/{INTAKE_PATH}",
             "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
             "sendBody": True, "specifyBody": "json", "jsonBody": ROW_BODY,
-            "options": {"timeout": 120000},
+            # n8n 2.48.8 retries a model that is not answering up to 6 times by itself, 63 to 126 seconds in
+            # all, with no setting for it. Waiting past that brings back the reason, not a bare timeout.
+            "options": {"timeout": 240000},
         }, credentials={"httpHeaderAuth": INTAKE_CRED},
             retryOnFail=True, maxTries=3, waitBetweenTries=5000, onError="continueErrorOutput"),
         sheet_write("Mark Pending", [440, -100], "tracker", {

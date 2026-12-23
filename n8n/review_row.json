@@ -24,7 +24,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ row: { row_id: String($json.row_id ?? ''), asset_id: String($json.asset_id ?? ''), title: String($json.title ?? ''), series_id: String($json.series_id ?? ''), partner: String($json.partner ?? ''), status: String($json.status ?? ''), status_code: String($json.status_code ?? ''), start_date: String($json.start_date ?? ''), notes: String($json.notes ?? ''), region: String($json.region ?? '') }, as_of: $json.as_of }) }}",
         "options": {
-          "timeout": 120000
+          "timeout": 240000
         }
       },
       "type": "n8n-nodes-base.httpRequest",

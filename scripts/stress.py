@@ -39,7 +39,7 @@ def one(row, key, as_of, token, api_key):
     for n in range(TRIES):
         if n:
             time.sleep(WAIT)
-        st, raw = score.http("POST", score.WEBHOOK_URL, {"X-Intake-Token": token}, {"row": row, "as_of": as_of}, timeout=120)
+        st, raw = score.http("POST", score.WEBHOOK_URL, {"X-Intake-Token": token}, {"row": row, "as_of": as_of}, timeout=240)
         try:
             body = json.loads(raw)
         except ValueError:

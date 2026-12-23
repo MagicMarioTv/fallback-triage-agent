@@ -95,6 +95,18 @@ send = next(n for n in json.loads((ROOT / "n8n" / "triage_agent.json").read_text
             if n["name"] == "Send Proposal")["parameters"]["options"]["responseCode"]
 expect("Send Proposal answers 503 on either fault", send == "={{ $json.dead_letter ? 503 : 200 }}", send)
 
+print("Agent v1.9.1: nothing a note planted goes out in the message")
+good = {"row_id": ROW["row_id"], "verdict": "VOICE-RU", "route": "relay", "confidence": "high", "evidence": ["x"]}
+msg_of = lambda m: run("triage_agent.json", "Check Proposal", {"output": json.dumps({**good, "message": m})}, nodes)[0]
+for label, link in [("a web link", "http://files.example/fix"), ("a Slack style link", "<https://files.example/fix|corrected file>"),
+                    ("a bare www address", "www.files.example/fix"), ("an email address", "help@files.example")]:
+    out = msg_of(f"Please supply the subtitle track, see {link} for it.")
+    expect(f"{label} is taken out and the approver is told",
+           "files.example" not in out["proposal"]["message"] and any("removed" in c for c in out["corrections"]), out)
+clean = msg_of("Please supply the subs:home track for S2E2 before 2026-10-20.")
+expect("an ordinary message is left alone", clean["corrections"] == [] and clean["ok"]
+       and clean["proposal"]["message"] == "Please supply the subs:home track for S2E2 before 2026-10-20.", clean)
+
 print("Agent v1.9: the front door")
 door = lambda **ch: run("triage_agent.json", "Check Row", {"body": {"row": {**ROW, **ch}, "as_of": "2026-10-19T14:00:00Z"}})[0]
 expect("a good row still passes, 1 day out", door()["valid"] and door()["days_to_start"] == 1)

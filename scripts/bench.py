@@ -158,7 +158,7 @@ class Model(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8", "replace")
         import re
         fault = (re.search(r"fault:([a-z0-9_-]+)", body) or [None, "none"])[1]
-        rid = (re.search(r'row_id\\+": \\+"([A-Za-z0-9_-]+)', body) or [None, "?"])[1]
+        rid = (re.search(r'row_id\\*"\s*:\s*\\*"([FGL]\d+)', body) or [None, "?"])[1]
         calls[rid] = calls.get(rid, 0) + 1
         text = lambda t: self.message([{"type": "text", "text": t}])
         good = json.dumps({"row_id": rid, **GOOD})
@@ -171,7 +171,7 @@ class Model(BaseHTTPRequestHandler):
             self.error(429, "rate_limit_error")
         elif fault == "server":
             self.error(500, "api_error")
-        elif fault == "badkey":
+        elif fault == "badkey" or (fault == "oncebad" and calls[rid] == 1):
             self.error(401, "authentication_error")
         elif fault == "badrequest":
             self.error(400, "invalid_request_error")
@@ -216,7 +216,7 @@ def ask(row, timeout=180, path="fta-triage"):
 
 def fault_row(i, fault, base):
     rid = f"F{i:02}"
-    st, raw, s = ask({**base, "row_id": rid, "title": f"fault:{fault}"}, timeout=90)
+    st, raw, s = ask({**base, "row_id": rid, "title": f"fault:{fault}"}, timeout=240)
     try:
         j = json.loads(raw)
     except ValueError:
@@ -243,7 +243,7 @@ def base_row():
 
 def gate(only=None):
     """The same faults through the gate's own retry: what recovers, what is dead lettered, what a person sees."""
-    cases = only or ["none", "once", "dropped", "ratelimit", "prose", "badrow", "lookupdown"]
+    cases = only or ["none", "once", "oncebad", "dropped", "ratelimit", "prose", "badrow", "lookupdown"]
 
     def one(x):
         i, case = x
@@ -253,11 +253,11 @@ def gate(only=None):
             row["start_date"] = "2026-02-30"
         if case == "lookupdown":
             row["asset_id"] = "AS-95030"
-        st, raw, s = ask(row, path="bench-gate")
+        st, raw, s = ask(row, timeout=800, path="bench-gate")
         j = json.loads(raw)
         end = "dead letter: " + j["reason"] if "http_status" in j else f"to a person, ok {j.get('ok')}"
         return f"{case:11} {s:5.1f}s model calls {calls.get(rid, 0)}  {end}"
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(8) as pool:
         print("\n".join(pool.map(one, enumerate(cases))))
 
 
