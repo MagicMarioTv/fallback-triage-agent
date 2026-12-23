@@ -190,8 +190,13 @@ class Model(BaseHTTPRequestHandler):
             text(good)
 
 
+class OneServer(ThreadingHTTPServer):
+    # Windows lets two programs share a port when this is on, and an old fake model then answers with stale counts.
+    allow_reuse_address = False
+
+
 def serve():
-    ThreadingHTTPServer(("0.0.0.0", MODEL_PORT), Model).serve_forever()
+    OneServer(("0.0.0.0", MODEL_PORT), Model).serve_forever()
 
 
 FAULTS = ["none", "dropped", "once", "overloaded", "ratelimit", "server", "badkey", "badrequest",
@@ -279,6 +284,10 @@ def burst(n, workers):
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd in ("faults", "gate", "both", "burst"):
+        import socket
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", MODEL_PORT)) == 0:
+                sys.exit(f"port {MODEL_PORT} is taken: a fake model is already running. Stop it first.")
         threading.Thread(target=serve, daemon=True).start()
     if cmd == "up":
         up(sys.argv[sys.argv.index("--image") + 1] if "--image" in sys.argv else IMAGE)

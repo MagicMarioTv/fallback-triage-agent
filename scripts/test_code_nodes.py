@@ -165,6 +165,11 @@ other = run("review_row.json", "Describe Failure", {"error": {"message": "The co
 expect("any other error is kept as it came, with no status", other["reason"] == "The connection timed out"
        and other["http_status"] == "none", other)
 
+two = {"reason": "the agent run failed: 429 busy\n\nTroubleshooting URL: https://docs.example"}
+one_line = run("review_row.json", "Describe Failure",
+               {"error": {"message": "503 - " + json.dumps(json.dumps(two))}}, {"Start": [{"row_id": "R02"}]})[0]
+expect("a reason with a help link under it is cut to its first line",
+       one_line["reason"] == "503: the agent run failed: 429 busy", one_line)
 bad_row = {"error": "invalid row", "problems": ["row.start_date is not a real date"]}
 rej = run("review_row.json", "Describe Failure",
           {"error": {"message": "400 - " + json.dumps(json.dumps(bad_row))}}, {"Start": [{"row_id": "R02"}]})[0]

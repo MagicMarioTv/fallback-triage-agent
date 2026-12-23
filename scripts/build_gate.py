@@ -200,7 +200,7 @@ return [{ json: {
   row_id: $('Start').item.json.row_id,
   at: new Date().toISOString(),
   http_status: status,
-  reason: reason.slice(0, 500),
+  reason: reason.split('\n')[0].slice(0, 500),  // n8n adds a troubleshooting link under some errors
 } }];
 """
 
