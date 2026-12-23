@@ -45,6 +45,30 @@ class CheckRows(unittest.TestCase):
         with self.assertRaises(handler.FileRejected):
             handler.check_rows("row_id,asset_id\nR1,AS-1\n")
 
+    def test_an_unclosed_quote_rejects_the_file_instead_of_swallowing_rows(self):
+        broken = GOOD.replace("[partner] Job failed.", '"[partner] Job failed.')
+        for text in (csv_of(broken, GOOD.replace("R99", "R98")),
+                     csv_of(broken, GOOD.replace("R99", "R98").replace("[partner] Job failed.", '"a, b"'))):
+            with self.assertRaisesRegex(handler.FileRejected, "not a readable CSV"):
+                handler.check_rows(text)
+
+    def test_an_oversized_cell_rejects_the_file_instead_of_crashing(self):
+        with self.assertRaisesRegex(handler.FileRejected, "not a readable CSV"):
+            handler.check_rows(csv_of(GOOD.replace("[partner] Job failed.", "x" * 200_000)))
+
+    def test_a_repeated_column_rejects_the_file(self):
+        with self.assertRaisesRegex(handler.FileRejected, "repeats notes"):
+            handler.check_rows(HEADER + ",notes\n" + GOOD + ",another note\n")
+
+    def test_windows_and_old_mac_line_endings_read_the_same(self):
+        for end in ("\r\n", "\r"):
+            result = handler.check_rows(csv_of(GOOD).replace("\n", end))
+            self.assertEqual([r["row_id"] for r in result["good"]], ["R99"])
+
+    def test_a_control_character_is_a_bad_row(self):
+        result = handler.check_rows(csv_of(GOOD.replace("Job failed", "Job\x00failed")))
+        self.assertIn("control character", result["bad"][0]["reason"])
+
     def test_each_rule_names_its_reason(self):
         cases = {
             ",AS-1,A Title,SR-1,Aster,Failed,E-1101,2026-11-02,n,HOME": "row_id is blank",

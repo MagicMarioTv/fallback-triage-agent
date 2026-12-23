@@ -32,6 +32,8 @@ ROW_ID = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # A cell starting with one of these can be read as a formula by a spreadsheet.
 FORMULA_START = ("=", "+", "@")
+# Tabs and line breaks are fine in a note; anything else below a space is not text.
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 MAX_FIELD = 2000
 MAX_BYTES = 1_000_000
 MAX_ROWS = 500
@@ -61,6 +63,8 @@ def problem(row):
             return f"{field} starts with {value[0]!r}, which a spreadsheet can read as a formula"
         if len(value) > MAX_FIELD:
             return f"{field} is longer than {MAX_FIELD} characters"
+        if CONTROL.search(value):
+            return f"{field} holds a control character"
     return None
 
 
@@ -71,12 +75,27 @@ def row_hash(row):
 
 
 def check_rows(text):
-    """Split one CSV into good rows, bad rows (with the reason) and a count of duplicates."""
-    reader = csv.DictReader(io.StringIO(text))
+    """Split one CSV into good rows, bad rows (with the reason) and a count of duplicates.
+
+    strict makes a broken quote an error. Without it, an unclosed quote swallows the rows after
+    it into one note, and they vanish with nothing in the log.
+    """
+    try:
+        return split_rows(text)
+    except csv.Error as e:
+        raise FileRejected(f"not a readable CSV: {e}")
+
+
+def split_rows(text):
+    # newline=None reads Windows and old Mac line endings as plain ones.
+    reader = csv.DictReader(io.StringIO(text, newline=None), strict=True)
     header = reader.fieldnames or []
     missing = [field for field in ROW_FIELDS if field not in header]
     if missing:
         raise FileRejected(f"the header is missing {', '.join(missing)}")
+    repeated = [field for field in ROW_FIELDS if header.count(field) > 1]
+    if repeated:
+        raise FileRejected(f"the header repeats {', '.join(repeated)}")
 
     good, bad, duplicates = [], [], 0
     seen_hashes, seen_ids = set(), {}

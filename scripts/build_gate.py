@@ -153,17 +153,19 @@ ROW_BODY = ("={{ JSON.stringify({ row: { " + ", ".join(f"{f}: String($json.{f} ?
             + " }, as_of: $json.as_of }) }}")
 
 ASK = "$('Ask the Agent').item.json"
+# Slack refuses a section over 3,000 characters, and a refused post would leave the row Pending
+# review with nobody asked. The three free text parts are cut; notes and evidence are whole in the Sheet.
 APPROVAL_MESSAGE = (
-    "=*Fallback row {{ " + ASK + ".row_id }}*  " + "{{ $('Start').item.json.title }}\n"
+    "=*Fallback row {{ " + ASK + ".row_id }}*  " + "{{ $('Start').item.json.title.slice(0, 120) }}\n"
     "*Status code:* {{ $('Start').item.json.status_code }}    *Start date:* {{ $('Start').item.json.start_date }}"
     "    *Region:* {{ $('Start').item.json.region || 'blank' }}\n"
-    "*Notes:* {{ $('Start').item.json.notes || 'none' }}\n"
+    "*Notes:* {{ ($('Start').item.json.notes || 'none').slice(0, 600) }}\n"
     "\n"
     "*The agent proposes:* {{ " + ASK + ".proposal ? " + ASK + ".proposal.verdict + ' (' + "
     + ASK + ".proposal.route + ', ' + " + ASK + ".proposal.status + '), confidence ' + "
     + ASK + ".proposal.confidence : 'nothing usable' }}\n"
-    "*Evidence:*\n{{ (" + ASK + ".proposal ? " + ASK + ".proposal.evidence : []).map(e => '- ' + e).join('\\n') }}\n"
-    "*Message it drafted:* {{ " + ASK + ".proposal ? " + ASK + ".proposal.message : '' }}\n"
+    "*Evidence:*\n{{ (" + ASK + ".proposal ? " + ASK + ".proposal.evidence : []).map(e => '- ' + e).join('\\n').slice(0, 900) }}\n"
+    "*Message it drafted:* {{ " + ASK + ".proposal ? " + ASK + ".proposal.message.slice(0, 700) : '' }}\n"
     "{{ " + ASK + ".corrections.length ? '*Corrected in code:* ' + " + ASK + ".corrections.join('; ') + '\\n' : '' }}"
     "{{ " + ASK + ".problems.length ? '*The checker flagged:* ' + " + ASK + ".problems.join('; ') + '\\n' : '' }}"
     "\n"
@@ -181,7 +183,7 @@ DESCRIBE_FAILURE_JS = r"""// The agent workflow gave no proposal after 3 tries: 
 const e = $json.error || {};
 const message = typeof e === 'string' ? e : (e.message || JSON.stringify($json));
 const status = (message.match(/\b([45]\d\d)\b/) || [])[1] || (e.httpCode ? String(e.httpCode) : 'none');
-// The agent's 503 names the lookups that failed, but n8n hands its body back as a quoted JSON
+// The agent's 503 names what failed, but n8n hands its body back as a quoted JSON
 // string inside the error text (503 - "{\"reason\": ...}"). Read the reason out of it, so the
 // Sheet and the digest show one plain line (10/31, the first live dead letter, T01).
 let reason = e.description ? `${message}: ${e.description}` : message;
@@ -190,6 +192,8 @@ if (quoted) {
   try {
     const body = JSON.parse(JSON.parse(quoted[1]));
     if (body && typeof body.reason === 'string') reason = `${status}: ${body.reason}`;
+    // A 400 from the agent's front door: the row itself is bad, and problems says how.
+    else if (body && Array.isArray(body.problems)) reason = `${status}: ${body.error}: ${body.problems.join('; ')}`;
   } catch (_) { /* not the agent's JSON: keep the error text as it came */ }
 }
 return [{ json: {
@@ -458,6 +462,10 @@ else body.rows.forEach((r, i) => {
   if (blank) return problems.push(`row ${i + 1}: ${blank} is blank`);
   if (!/^[A-Za-z0-9_-]{1,32}$/.test(row.row_id)) return problems.push(`row ${i + 1}: row_id ${row.row_id} is not allowed`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(row.start_date)) return problems.push(`row ${i + 1}: start_date is not YYYY-MM-DD`);
+  const day = new Date(row.start_date + 'T00:00:00Z');  // 2026-02-30 would roll over to March 2
+  if (isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== row.start_date) return problems.push(`row ${i + 1}: start_date is not a real date`);
+  const long = FIELDS.find(f => row[f].length > 2000);
+  if (long) return problems.push(`row ${i + 1}: ${long} is longer than 2000 characters`);
   const formula = FIELDS.find(f => /^[=+@]/.test(row[f]));
   if (formula) return problems.push(`row ${i + 1}: ${formula} starts like a formula`);
   if (seen.has(row.row_id)) { duplicates++; return; }

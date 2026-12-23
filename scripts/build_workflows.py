@@ -24,15 +24,21 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "n8n"
+# FTA_OUT_DIR and FTA_BASE_URL point a build at the local bench (scripts/bench.py) without
+# touching the committed workflows, which always name the live instance.
+OUT = Path(os.environ.get("FTA_OUT_DIR", ROOT / "n8n"))
 # Secrets live outside the repo, in the roadmap folder's tools/ by default.
 TOOLS_DIR = Path(os.environ.get("FTA_TOOLS_DIR", ROOT.parent / "tools"))
 
-BASE_URL = "https://n8n.mariomoreno.dev"
+BASE_URL = os.environ.get("FTA_BASE_URL", "https://n8n.mariomoreno.dev")
 LOOKUPS_PATH = "fta-lookups"
 INTAKE_PATH = "fta-triage"
 MCP_PATH = "fta-tools"  # served at /mcp/fta-tools
-AGENT_VERSION = "v1.8"  # v1.8: a lookup that does not answer (500 or above, or nothing) is reported,
+AGENT_VERSION = "v1.9"  # v1.9: a model that does not answer (a dropped connection, a rate limit, an
+# error status) answers 503 like a failed lookup, so the gate retries it instead of asking a person
+# about a proposal that was never made; and the intake refuses a blank key, an impossible date, a field
+# over 2,000 characters and control characters (12/22/2026). Prompt, model and rules are v1.8's.
+# v1.8: a lookup that does not answer (500 or above, or nothing) is reported,
 # the agent is skipped, and the intake answers 503 so the gate dead letters the row (Day 3, 10/30/2026).
 # The rule table and the prompt are unchanged from v1.7.
 # v1.7: v1.6 on rule table v2.4, the kind check skipping rows whose status code
@@ -294,6 +300,8 @@ CHECK_ROW_JS = r"""// Intake. The body is { row, as_of }; as_of is optional and 
 // Checks the row carries every field the tracker sends, and works out the one date
 // number the rules hinge on, days until the start date, so the model never does date arithmetic.
 const FIELDS = __FIELDS__;
+const REQUIRED = ['row_id', 'asset_id', 'status_code', 'start_date'];
+const MAX_FIELD = 2000;  // the same limit as the S3 Lambda's
 const body = $json.body || {};
 const row = body.row;
 const problems = [];
@@ -304,9 +312,16 @@ if (!row || typeof row !== 'object' || Array.isArray(row)) {
   for (const f of FIELDS) {
     if (!(f in row)) problems.push(`row.${f} is missing`);
     else if (typeof row[f] !== 'string') problems.push(`row.${f} must be a string`);
+    else if (REQUIRED.includes(f) && !row[f].trim()) problems.push(`row.${f} is blank`);
+    else if (row[f].length > MAX_FIELD) problems.push(`row.${f} is longer than ${MAX_FIELD} characters`);
+    // Tabs and line breaks are fine; anything else below a space is not text.
+    else if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(row[f])) problems.push(`row.${f} holds a control character`);
   }
-  if (typeof row.start_date === 'string' && !/^\d{4}-\d{2}-\d{2}$/.test(row.start_date)) {
-    problems.push('row.start_date must be YYYY-MM-DD');
+  if (typeof row.start_date === 'string' && row.start_date.trim()) {
+    // JavaScript rolls 2026-02-30 over to March 2, so read the date back and compare.
+    const d = new Date(row.start_date + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(row.start_date)) problems.push('row.start_date must be YYYY-MM-DD');
+    else if (isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== row.start_date) problems.push('row.start_date is not a real date');
   }
 }
 const asOf = body.as_of ? new Date(body.as_of) : new Date();
@@ -403,14 +418,21 @@ const corrections = [];
 let proposal = null;
 let guard = null;
 
-if ($json.error) problems.push(`agent error: ${typeof $json.error === 'string' ? $json.error : JSON.stringify($json.error)}`);
+// Since v1.9: an error here means the agent run stopped without an answer (a dropped connection, a
+// rate limit, an error status from the model). That is a fault, not a proposal, so it goes back as a
+// 503 to be tried again. A reply that did arrive but cannot be used still goes to a person.
+const modelFailed = Boolean($json.error);
+const modelError = modelFailed
+  ? (typeof $json.error === 'string' ? $json.error : ($json.error.message || JSON.stringify($json.error))) : '';
+if (modelFailed) problems.push(`the model did not answer: ${modelError}`);
 
 const text = typeof reply === 'string' ? reply : '';
 const start = text.indexOf('{');
 const end = text.lastIndexOf('}');
 let p = null;
-if (!$json.error) {
-  if (start === -1 || end <= start) problems.push('no JSON object in the reply');
+if (!modelFailed) {
+  if (/^Agent stopped due to/.test(text)) problems.push(`the agent ran out of steps: ${text.slice(0, 80)}`);
+  else if (start === -1 || end <= start) problems.push('no JSON object in the reply');
   else {
     try { p = JSON.parse(text.slice(start, end + 1)); }
     catch (e) { problems.push(`the reply is not valid JSON: ${e.message}`); }
@@ -511,6 +533,11 @@ const toolFailures = ($json.intermediateSteps || [])
 const lookupFailed = toolFailures.length > 0;
 if (lookupFailed) problems.push(`a lookup did not answer: ${toolFailures.join(', ')}`);
 
+const reason = [
+  modelFailed ? `the model did not answer: ${modelError}` : '',
+  lookupFailed ? `a lookup did not answer: ${toolFailures.join(', ')}` : '',
+].filter(Boolean).join('; ') || null;
+
 return [{ json: {
   row_id: row.row_id,
   ok: problems.length === 0,
@@ -519,7 +546,9 @@ return [{ json: {
   corrections,
   failures,
   lookup_failed: lookupFailed,
-  dead_letter: lookupFailed,
+  model_failed: modelFailed,
+  dead_letter: lookupFailed || modelFailed,
+  reason,  // the one line the gate writes to the dead letter tab
   proposal,
   tools_called: toolsCalled,
   execution_id: $execution.id,
@@ -676,10 +705,10 @@ def build_agent(rules, sop):
               "options": {"maxTokensToSample": 8000}},
              credentials={"anthropicApi": ANTHROPIC_CRED}),
         node("Check Proposal", "n8n-nodes-base.code", 2, [1900, -20], {"jsCode": check_proposal}),
-        # A 503 when an agent lookup did not answer (since v1.8), so the gate retries, then dead letters.
+        # A 503 when an agent lookup (since v1.8) or the model (since v1.9) did not answer, so the gate retries, then dead letters.
         node("Send Proposal", "n8n-nodes-base.respondToWebhook", 1.1, [2120, -20],
              {"respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}",
-              "options": {"responseCode": "={{ $json.lookup_failed ? 503 : 200 }}"}}),
+              "options": {"responseCode": "={{ $json.dead_letter ? 503 : 200 }}"}}),
     ]
     # Every lookup goes through the MCP endpoint, the same path any outside MCP client takes.
     # Tools 2 to 6 only: the rule table is already in the system prompt, so get_triage_rules
@@ -791,7 +820,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     for fname, wf in workflows.items():
         (OUT / fname).write_text(json.dumps(wf, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-        print(f"Wrote n8n/{fname}: {len(wf['nodes'])} nodes")
+        print(f"Wrote {OUT.name}/{fname}: {len(wf['nodes'])} nodes")
     prompt = system_prompt(rules)
     print(f"  system prompt: {len(prompt)} characters, model {MODEL}, at most {MAX_ITERATIONS} iterations")
     print("  all guards passed")

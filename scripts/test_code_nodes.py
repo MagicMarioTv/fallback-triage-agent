@@ -7,50 +7,14 @@ Each check takes a node's jsCode from the generated workflow file, so it tests e
 would be deployed. A small shim stands in for n8n's $json, $('Node'), $input and $execution.
 """
 import json
-import subprocess
 import sys
 from pathlib import Path
+
+from code_node import run
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES = json.loads((ROOT / "rules" / "triage_rules.json").read_text(encoding="utf-8"))
 VERDICT = {v["verdict"]: v for v in RULES["verdicts"]}
-
-SHIM = """
-const INPUT = __INPUT__;
-const NODES = __NODES__;
-const $json = INPUT;
-const $input = { all: () => (__INPUT_ALL__).map(j => ({ json: j })), first: () => ({ json: INPUT }) };
-const $ = name => {
-  if (!(name in NODES)) throw new Error('no test data for node ' + name);
-  const list = NODES[name];
-  return { first: () => ({ json: list[0] }), item: { json: list[0] }, all: () => list.map(j => ({ json: j })) };
-};
-const $execution = { id: 'test' };
-(async () => {
-  const out = await (async () => { __CODE__ })();
-  console.log(JSON.stringify(out));
-})().catch(e => { console.log(JSON.stringify({ thrown: String(e) })); });
-"""
-
-
-def js(workflow, node_name):
-    wf = json.loads((ROOT / "n8n" / workflow).read_text(encoding="utf-8"))
-    return next(n for n in wf["nodes"] if n["name"] == node_name)["parameters"]["jsCode"]
-
-
-def run(workflow, node_name, input_json=None, nodes=None, input_all=None):
-    program = (SHIM.replace("__INPUT__", json.dumps(input_json or {}))
-               .replace("__NODES__", json.dumps(nodes or {}))
-               .replace("__INPUT_ALL__", json.dumps(input_all or []))
-               .replace("__CODE__", js(workflow, node_name)))
-    out = subprocess.run(["node", "-"], input=program, capture_output=True, text=True, encoding="utf-8")
-    if out.returncode != 0 or not out.stdout.strip():
-        raise SystemExit(f"{node_name}: node failed\n{out.stderr}")
-    result = json.loads(out.stdout.strip().splitlines()[-1])
-    if isinstance(result, dict) and "thrown" in result:
-        raise SystemExit(f"{node_name}: threw {result['thrown']}")
-    return [r["json"] for r in result]
-
 
 passed = failed = 0
 
@@ -113,6 +77,36 @@ expect("an agent lookup answering 503 marks the row for the dead letter path",
 cp4 = run("triage_agent.json", "Check Proposal", {"output": reply, "intermediateSteps": [step(404)]}, nodes)[0]
 expect("an agent lookup answering 404 does not", cp4["lookup_failed"] is False)
 
+print("Agent v1.9: a model that does not answer is a fault, a model that answers badly is not")
+# The error text is what the local bench gave for a dropped connection (scripts/bench.py), and
+# the same words execution 3275 failed with on 11/2.
+me = run("triage_agent.json", "Check Proposal", {"error": "Connection error."}, nodes)[0]
+expect("a model error is marked for a retry, then the dead letter path",
+       me["model_failed"] and me["dead_letter"] and not me["ok"] and me["proposal"] is None, me)
+expect("its reason is one plain line", me["reason"] == "the model did not answer: Connection error.", me)
+expect("a normal answer is not", cp["model_failed"] is False and cp["dead_letter"] is False and cp["reason"] is None, cp)
+expect("a lookup failure has a reason too", cp5["reason"] == "a lookup did not answer: get_asset", cp5)
+for label, out in [("prose", "Probably the support desk."), ("an empty reply", ""),
+                   ("running out of steps", "Agent stopped due to max iterations.")]:
+    bad = run("triage_agent.json", "Check Proposal", {"output": out}, nodes)[0]
+    expect(f"{label} goes to a person, not to a retry", not bad["ok"] and bad["dead_letter"] is False, bad)
+expect("and the person sees what came back", "max iterations" in bad["problems"][0], bad)
+send = next(n for n in json.loads((ROOT / "n8n" / "triage_agent.json").read_text(encoding="utf-8"))["nodes"]
+            if n["name"] == "Send Proposal")["parameters"]["options"]["responseCode"]
+expect("Send Proposal answers 503 on either fault", send == "={{ $json.dead_letter ? 503 : 200 }}", send)
+
+print("Agent v1.9: the front door")
+door = lambda **ch: run("triage_agent.json", "Check Row", {"body": {"row": {**ROW, **ch}, "as_of": "2026-10-19T14:00:00Z"}})[0]
+expect("a good row still passes, 1 day out", door()["valid"] and door()["days_to_start"] == 1)
+expect("a blank region and blank notes still pass", door(region="", notes="")["valid"])
+expect("a two line note still passes", door(notes="[partner] a\n[ops] b")["valid"])
+for label, ch in [("a date that does not exist (2026-02-30)", {"start_date": "2026-02-30"}),
+                  ("a month that does not exist (2026-13-40)", {"start_date": "2026-13-40"}),
+                  ("a blank row_id", {"row_id": " "}), ("a blank status_code", {"status_code": ""}),
+                  ("a blank asset_id", {"asset_id": ""}), ("a note over 2,000 characters", {"notes": "x" * 2001}),
+                  ("a control character", {"title": "a\x00b"})]:
+    expect(f"{label} is refused", door(**ch)["valid"] is False, door(**ch))
+
 print("Review Row: the gate's own checks")
 ask = {"row_id": "R14", "ok": True, "problems": [], "corrections": [],
        "proposal": {"verdict": "VOICE-RU", "route": "relay", "status": VERDICT["VOICE-RU"]["status"],
@@ -158,6 +152,15 @@ other = run("review_row.json", "Describe Failure", {"error": {"message": "The co
             {"Start": [{"row_id": "R01"}]})[0]
 expect("any other error is kept as it came, with no status", other["reason"] == "The connection timed out"
        and other["http_status"] == "none", other)
+
+bad_row = {"error": "invalid row", "problems": ["row.start_date is not a real date"]}
+rej = run("review_row.json", "Describe Failure",
+          {"error": {"message": "400 - " + json.dumps(json.dumps(bad_row))}}, {"Start": [{"row_id": "R02"}]})[0]
+expect("a refused row's problems are read out the same way",
+       rej["reason"] == "400: invalid row: row.start_date is not a real date", rej)
+ask_msg = next(n for n in json.loads((ROOT / "n8n" / "review_row.json").read_text(encoding="utf-8"))["nodes"]
+               if n["name"] == "Ask a Person")["parameters"]["message"]
+expect("the Slack message cuts a long title, notes, evidence and draft", ask_msg.count(".slice(0, ") == 4, ask_msg)
 
 print("Bucket Run: which rows it picks")
 sheet = ([{"row_id": f"R{i:02}", "triage_status": ""} for i in range(1, 8)]
@@ -212,6 +215,8 @@ expect("a request cannot carry a triage status or a verdict", body["ok"] and set
 expect("a second copy of a row_id is counted, not kept", len(body["rows"]) == 1 and body["duplicates"] == 1, body)
 for label, bad in [("a blank status_code", dict(s03, status_code="")),
                    ("a start date that is not YYYY-MM-DD", dict(s03, start_date="11/02/2026")),
+                   ("a start date that does not exist", dict(s03, start_date="2026-02-30")),
+                   ("a note over 2,000 characters", dict(s03, notes="x" * 2001)),
                    ("a value that starts like a formula", dict(s03, title="=IMPORTXML(1)")),
                    ("a row_id with a space", dict(s03, row_id="S 03"))]:
     refused = run("bucket_intake.json", "Check Body", {"body": {"rows": [s03, bad]}})[0]
