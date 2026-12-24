@@ -1,5 +1,7 @@
 # Fallback triage agent
 
+**▶ [Walkthrough video](https://www.loom.com/share/b1785b21e0cb4baf925a319a48563529)** (4:21), recorded 12/24.
+
 An agent that investigates the status rows a rule engine gives up on and proposes where each one should go, with its evidence. A person approves or corrects every proposal in Slack before anything is written back, and every correction becomes a new eval label.
 
 ## What it does
@@ -708,4 +710,4 @@ v1.9.1 on the 30 fitted rows: route 30, verdict 30, answers moved 0 against v1.8
 
 #### Deployed (Tue 12/22, late)
 
-Agent v1.9.1, Review Row, Bucket Intake and the Lambda went live at Mario's word, after a saved copy of each workflow. Compared node by node first: only the intended nodes differed. Checked live: a row whose lookups are down answers `503` with the reason; an impossible date answers `400` at the agent and at Bucket Intake; no token answers `403`; R16 still gets its label's answer; an S3 file holding one already decided row changed nothing; a file with an unclosed quote was rejected in the log as "not a readable CSV: unexpected end of data". The full check file (S01 to S05, one bad row, one duplicate) also went through again. **Not yet run live:** a row through the new Review Row to Slack and the Sheet. Its changed code passed the Code node checks and its retry path passed on the local bench.
+Agent v1.9.1, Review Row, Bucket Intake and the Lambda went live at Mario's word, after a saved copy of each workflow. Compared node by node first: only the intended nodes differed. Checked live: a row whose lookups are down answers `503` with the reason; an impossible date answers `400` at the agent and at Bucket Intake; no token answers `403`; R16 still gets its label's answer; an S3 file holding one already decided row changed nothing; a file with an unclosed quote was rejected in the log as "not a readable CSV: unexpected end of data". The full check file (S01 to S05, one bad row, one duplicate) also went through again. **Through the updated gate, 12/24:** S02 (Review Row execution 19119) and S03 (19132, the row in the video) each reached Slack with the right verdict, were approved, and were written back with who and when.
