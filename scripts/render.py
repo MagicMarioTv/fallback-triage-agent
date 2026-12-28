@@ -9,6 +9,7 @@ is generated once and then belongs to the labeler, which is why rewriting it
 needs --force.
 """
 import json
+import math
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -170,7 +171,8 @@ def render_sheet(rules, sop, rows, catalog, contacts, as_of):
                     f"- **Schedule tags:** {rec['schedule_tags']}",
                     "- **History** (UTC, hours before as of):"]
             for e in rec["history"]:
-                hours = round((as_of - parse_ts(e["at"])).total_seconds() / 3600)
+                # Whole hours that have passed, as the history tool counts them (since 12/28/2026).
+                hours = math.floor((as_of - parse_ts(e["at"])).total_seconds() / 3600)
                 detail = f": {e['detail']}" if e["detail"] else ""
                 out.append(f"  - {e['at'][:16].replace('T', ' ')} ({hours}h) {e['step']} {e['event']}{detail}")
         if r["region"]:
