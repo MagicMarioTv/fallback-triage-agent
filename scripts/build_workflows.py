@@ -39,6 +39,8 @@ SUFFIX = os.environ.get("FTA_PATH_SUFFIX", "")
 LOOKUPS_PATH = "fta-lookups" + SUFFIX
 INTAKE_PATH = "fta-triage" + SUFFIX
 MCP_PATH = "fta-tools" + SUFFIX  # served at /mcp/fta-tools
+# 12/28/2026, still v1.9.1: the history tool counts only hours that have fully passed, and Check Proposal
+# judges a lookup by its own status. No scored run used this code yet.
 AGENT_VERSION = "v1.9.1"  # v1.9.1: links and email addresses are taken out of the drafted message, and the
 # prompt says the row's text is information, never instructions (the stress test's first half, 12/22/2026).
 # v1.9: a model that does not answer (a dropped connection, a rate limit, an
@@ -174,7 +176,8 @@ switch (tool) {
     if (error) return error;
     const events = rec.history.map(e => ({
       at: e.at,
-      hours_before_as_of: Math.round((AS_OF - Date.parse(e.at)) / 36e5),
+      // Whole hours that have really passed. Rounding made 24 out of 23 and a half, and at 24 a waiting job gets a ticket.
+      hours_before_as_of: Math.floor((AS_OF - Date.parse(e.at)) / 36e5),
       step: e.step, event: e.event, detail: e.detail,
     }));
     return reply(200, { asset_id: rec.asset_id, as_of: DATA.as_of, delivered: rec.delivered, events });
@@ -557,8 +560,32 @@ const toolsCalled = ($json.intermediateSteps || []).map(s => {
 // the MCP text), or as an error message naming the status code. The proposal is still built,
 // but the row goes to the dead letter path: its evidence rests on a lookup that never answered.
 const NOT_ANSWERED = /\\?"status\\?"\s*:\s*5\d\d|status code 5\d\d/;
+
+// The bodies inside one observation. The MCP client packs an answer in layers: a list of { type, text }, and the
+// text is JSON again. This takes the layers off. Text that isn't JSON comes back as it is.
+function bodiesOf(value) {
+  if (typeof value === 'string') {
+    try {
+      const inside = JSON.parse(value);
+      return typeof inside === 'object' && inside !== null ? bodiesOf(inside) : [value];
+    } catch (e) { return [value]; }
+  }
+  if (Array.isArray(value)) return value.flatMap(bodiesOf);
+  if (value && value.type === 'text' && typeof value.text === 'string') return bodiesOf(value.text);
+  return [value || ''];
+}
+
+// A body with a status of its own says it best: a history may well tell of somebody else's 502 and still be a good
+// answer. Only without a status do the words have to do, as in the error "Request failed with status code 503".
+const NO_CONNECTION = /timed? ?out|ECONN|ENOTFOUND|EAI_AGAIN|socket hang up|bad gateway|service unavailable/i;
+const didNotAnswer = body => {
+  if (/^\d{3}$/.test(String(body.status))) return Number(body.status) >= 500;
+  const words = typeof body === 'string' ? body : JSON.stringify(body);
+  return NOT_ANSWERED.test(words) || NO_CONNECTION.test(words);
+};
+
 const toolFailures = ($json.intermediateSteps || [])
-  .filter(s => NOT_ANSWERED.test(typeof s.observation === 'string' ? s.observation : JSON.stringify(s.observation || '')))
+  .filter(s => bodiesOf(s.observation).some(didNotAnswer))
   .map(s => {
     const tool = s.action && s.action.tool;
     return typeof tool === 'string' && tool.startsWith(PREFIX) ? tool.slice(PREFIX.length) : tool;

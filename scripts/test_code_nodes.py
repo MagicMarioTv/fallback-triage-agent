@@ -41,6 +41,9 @@ expect("AS-95030 get_asset_history answers 503",
        look({"tool": "get_asset_history", "asset_id": "AS-95030"})["status"] == 503)
 expect("AS-30610 still answers 200", look({"tool": "get_asset", "asset_id": "AS-30610"})["status"] == 200)
 expect("AS-00001 still answers 404", look({"tool": "get_asset", "asset_id": "AS-00001"})["status"] == 404)
+# Its third event is 13 and a half hours back. A waiting row gets a ticket at 24 hours, so 23 and a half must not read as 24.
+hours = [e["hours_before_as_of"] for e in look({"tool": "get_asset_history", "asset_id": "AS-32837"})["body"]["events"]]
+expect("an hour counts once it has passed", hours == [16, 15, 13], hours)
 
 print("Agent v1.8: a lookup that does not answer")
 cf = lambda j: run("triage_agent.json", "Count Failures", j, {"Check Row": [INTAKE]})[0]
@@ -76,6 +79,13 @@ expect("an agent lookup answering 503 marks the row for the dead letter path",
        cp5["lookup_failed"] and cp5["dead_letter"] and not cp5["ok"], cp5["problems"])
 cp4 = run("triage_agent.json", "Check Proposal", {"output": reply, "intermediateSteps": [step(404)]}, nodes)[0]
 expect("an agent lookup answering 404 does not", cp4["lookup_failed"] is False)
+pack = lambda body: json.dumps([{"type": "text", "text": json.dumps([body])}])  # the layers the MCP client adds
+failed_on = lambda seen: run("triage_agent.json", "Check Proposal", {"output": reply, "intermediateSteps": [
+    {"action": {"tool": "FTA_get_asset_history"}, "observation": seen}]}, nodes)[0]["lookup_failed"]
+old_error = {"status": 200, "events": [{"detail": "Request failed with status code 502, then it worked"}]}
+expect("a history that tells about an old 502 is an answer", failed_on(pack(old_error)) is False)
+expect("a lookup that timed out is not", failed_on("MCP error -32001: Request timed out") is True)
+expect("nor is an error message naming a 503", failed_on("Request failed with status code 503") is True)
 
 print("Agent v1.9: a model that does not answer is a fault, a model that answers badly is not")
 # The error text is what the local bench gave for a dropped connection (scripts/bench.py), and
