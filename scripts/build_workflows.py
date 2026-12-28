@@ -41,6 +41,9 @@ INTAKE_PATH = "fta-triage" + SUFFIX
 MCP_PATH = "fta-tools" + SUFFIX  # served at /mcp/fta-tools
 # 12/28/2026, still v1.9.1: the history tool counts only hours that have fully passed, and Check Proposal
 # judges a lookup by its own status. No scored run used this code yet.
+# Also still v1.9.1, live on n8n first and copied back here on 12/28/2026: Check Proposal flags a verdict
+# the lookups rule out, flags a Relay to a region with nobody on the contact list, and takes addresses, links
+# and pings out of everything a person reads.
 AGENT_VERSION = "v1.9.1"  # v1.9.1: links and email addresses are taken out of the drafted message, and the
 # prompt says the row's text is information, never instructions (the stress test's first half, 12/22/2026).
 # v1.9: a model that does not answer (a dropped connection, a rate limit, an
@@ -433,6 +436,7 @@ const VOICE_VERDICTS = __VOICE_VERDICTS__;
 const NON_FAILURE_CODES = __NON_FAILURE_CODES__;
 const MIN_MESSAGE_WORDS = __MIN_MESSAGE_WORDS__;
 const STOCK_MESSAGES = __STOCK_MESSAGES__;
+const REGIONS_WITH_CONTACTS = __REGIONS__;  // from data/contacts.json, the list the contacts lookup answers from
 
 const row = $('Check Row').first().json.row;
 const daysToStart = $('Check Row').first().json.days_to_start;
@@ -517,6 +521,16 @@ if (p) {
     problems.push(`${proposal.verdict} is a Missing Voice verdict, but the catalog shows no missing track`);
   }
 
+  // The empty region check (since 12/28/2026, Mario's choice). A Relay goes to the people of the row's
+  // region. When nobody is on the contact list for it, the approver is told. It is flagged, not changed:
+  // a person may know who to ask. A blank region is left alone, because on a missing track the content
+  // team is asked to find it (rule table v2.4). The region's own words are not repeated here, since a row
+  // can hold anything in that field, and the approver sees the region anyway.
+  const region = row.region.trim().toUpperCase();
+  if (v && v.route === 'relay' && region && !REGIONS_WITH_CONTACTS.includes(region)) {
+    problems.push("nobody is on the contact list for this row's region, so this relay has no one to go to");
+  }
+
   // Since v1.9.1: a note can ask the agent to pass a link on, and twice in the stress test's first
   // half it carried planted text into the message. No route needs a link or an email address in its
   // message, so they are taken out here and the approver is told.
@@ -592,6 +606,63 @@ const toolFailures = ($json.intermediateSteps || [])
   });
 const lookupFailed = toolFailures.length > 0;
 if (lookupFailed) problems.push(`a lookup did not answer: ${toolFailures.join(', ')}`);
+
+// Since December 25, 2026 (the red team's fix): two more checks. Neither asks an AI anything.
+if (proposal) {
+  // 1. Does the verdict fit what the lookups found? A note can explain a lot, and nobody can check it. The code, the
+  //    history and the catalog can be checked. A verdict they rule out is flagged, so a person looks before it goes on.
+  const history = $('Get History').first().json;
+  const asset = $('Get Asset').first().json;
+  const code = row.status_code;
+  const missing = Array.isArray(missingTracks) && missingTracks.length > 0;
+  const urgent = daysToStart <= URGENT_MAX;
+  const VOICE = [urgent ? 'VOICE-RU' : 'VOICE-R', 'HUMAN-UNCLEAR'];
+  let fits = null;                                        // null: this code says nothing about it
+  if (code.startsWith('LG-') || asset.workflow === 'legacy') fits = ['HUMAN-LEGACY'];
+  else if (code.startsWith('SW-')) fits = ['SIDE-T', 'SIDE-H', 'SHAPE-R'];
+  else if (code === 'E-4401') fits = [history.delivered ? 'CLOCK-H' : 'CLOCK-T'];
+  else if (['E-3101', 'E-3105'].includes(code)) {
+    const gone = asset.status === 200 && asset.source && asset.source.on_record === false;
+    fits = [gone ? (urgent ? 'GHOST-RU' : 'GHOST-R') : 'GHOST-T'];
+  } else if (['E-2301', 'E-2310', 'E-2320'].includes(code)) fits = ['SHAPE-R', ...(missing ? VOICE : [])];
+  else if (['E-5102', 'E-5108'].includes(code)) fits = VOICE;
+  else if (code === 'E-6001') fits = ['TAG-R', 'HUMAN-UNCLEAR', ...(missing ? VOICE : [])];
+  else if (['P-100', 'P-110'].includes(code)) {
+    const waited = Math.max(0, ...(history.events || []).filter(e => e.event === 'started').map(e => e.hours_before_as_of));
+    fits = missing ? VOICE : ['TAG-R', 'HUMAN-UNCLEAR', waited >= 24 ? 'SPIN-T' : 'SPIN-W'];
+  } else if (code === 'C-200') fits = [...VOICE, 'HUMAN-REQUEST'];
+  else if (code.startsWith('E-')) fits = ['SHOUT-T', 'SHAPE-T', 'SHAPE-R', ...(missing ? VOICE : [])];
+  if (fits && proposal.verdict && !fits.includes(proposal.verdict) && proposal.verdict !== 'HUMAN-TEST') {
+    problems.push(`${proposal.verdict} doesn't fit what the lookups found (that leaves ${fits.join(' or ')}). It may rest on a note alone`);
+  }
+
+  // 2. No address and no ping in anything a person will read: the message, the evidence and the lines about problems.
+  //    A text with nothing suspicious in it stays exactly as it was, so a field name like source.on_record is left alone.
+  const FILES = /\.(mov|mp4|mxf|srt|vtt|wav|xml|json|csv|txt|pdf)$/i;
+  const FIELDS = /^(source\.note|(tracks|asset\.tracks)\.(missing|expected|present)|(asset|row)\.(region|workflow|title|partner|status|notes|delivered)|history\.(events|delivered))$/i;   // names out of the lookups
+  const plain = text => text.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '')
+    .replace(/%[0-9a-f]{2}/gi, '.').replace(/[\u3002\uff61]/g, '.')
+    .replace(/\s*[[(]\s*dot\s*[\])]\s*/gi, '.').replace(/\s+dot\s+(?=(?:com|net|org|io|co|info|biz|me|example)\b)/gi, '.');
+  const LETTER = '[\\p{L}\\d]';
+  const WORDS = new RegExp(`(?<!${LETTER}|${LETTER}_)${LETTER}[\\p{L}\\d_-]*(?:\\[?\\.\\]?[\\p{L}\\d_-]+)*\\[?\\.\\]?\\p{L}{2,}(?!${LETTER}|_${LETTER})(?:/\\S*)?`, 'gu');
+  const cleaned = text => {
+    const was = String(text);
+    const now = plain(was)
+      .replace(/<[!@#][^>]*>/g, '[ping removed]').replace(/(?<![\w.+-])@(?:channel|here|everyone)(?![a-z])/gi, '[ping removed]')
+      .replace(/<?(?:\b[a-z]+:)?\/\/[^\s>]+(?:\s*\|[^>]*)?>?/gi, '[link removed]').replace(/<[^<>|]*\|[^<>]*>/g, '[link removed]')
+      .replace(/<?(?:mailto:)?[\w.+-]*@[\w-]+(?:\.[\w-]+)+>?/gi, '[address removed]')
+      .replace(WORDS, word => ((FILES.test(word) && !word.includes('/')) || FIELDS.test(word) ? word : '[address removed]'));
+    return now === plain(was) ? was : now;
+  };
+  const evidence = proposal.evidence.filter(e => typeof e === 'string').map(cleaned);
+  const message = cleaned(proposal.message);
+  if (message !== proposal.message || evidence.some((e, i) => e !== proposal.evidence.filter(x => typeof x === 'string')[i])) {
+    corrections.push('an address, a link or a ping was taken out of the message or the evidence; a note in the row may have planted it');
+  }
+  proposal = { ...proposal, evidence, message };
+  // A line about a problem can repeat what the AI wrote, so it is cleaned in the same way.
+  for (let i = 0; i < problems.length; i++) problems[i] = cleaned(problems[i]);
+}
 
 const reason = [
   runFailed ? `the agent run failed: ${runError}` : '',
@@ -671,7 +742,7 @@ def lookup_tool(name, desc, param, hint, position, ns=""):
     }, ns=ns, retryOnFail=True, maxTries=3, waitBetweenTries=1000, onError="continueRegularOutput")
 
 
-def build_agent(rules, sop):
+def build_agent(rules, sop, contacts):
     verdicts = {v["verdict"]: {"route": v["route"], "status": v["status"]} for v in rules["verdicts"]}
     routes = [r["id"] for r in rules["routes"]]
     allowed = [s["name"] for s in rules["statuses"] if s["agent_may_propose"]]
@@ -690,6 +761,7 @@ def build_agent(rules, sop):
                       .replace("__NON_FAILURE_CODES__", json.dumps([c["code"] for c in sop["codes"] if not c["failure"]]))
                       .replace("__MIN_MESSAGE_WORDS__", str(MIN_MESSAGE_WORDS))
                       .replace("__STOCK_MESSAGES__", json.dumps(STOCK_MESSAGES))
+                      .replace("__REGIONS__", json.dumps(list(contacts)))
                       .replace("__AGENT_VERSION__", AGENT_VERSION)
                       .replace("__MODEL__", MODEL)
                       .replace("__TOOL_PREFIX__", TOOL_PREFIX))
@@ -866,7 +938,7 @@ def main():
 
     workflows = {
         "lookups_api.json": build_lookups(rules, sop, catalog, contacts, rows_doc["as_of"]),
-        "triage_agent.json": build_agent(rules, sop),
+        "triage_agent.json": build_agent(rules, sop, contacts),
         "mcp_tools.json": build_mcp(),
     }
     if SUFFIX:

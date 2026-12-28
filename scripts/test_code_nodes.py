@@ -67,6 +67,7 @@ reply = json.dumps({"row_id": "R14", "evidence": ["E-5108 found: subtitle track 
                     "verdict": "VOICE-RU", "route": "relay", "confidence": "high",
                     "message": "Please supply the home subtitle track before the start date tomorrow."})
 nodes = {"Check Row": [INTAKE], "Read Catalog": [{"missing_tracks": ["subs:home"]}],
+         "Get History": [ok_history], "Get Asset": [{"status": 200}],
          "Count Failures": [{"failures": {"step": "transcode", "count": 1}}]}
 step = lambda status: {"action": {"tool": "FTA_get_asset", "toolInput": {"asset_id": "AS-30610"}},
                        "observation": '[{"type":"text","text":"[{\\"status\\":' + str(status) + ',\\"asset_id\\":\\"AS-30610\\"}]"}]'}
@@ -116,6 +117,51 @@ for label, link in [("a web link", "http://files.example/fix"), ("a Slack style 
 clean = msg_of("Please supply the subs:home track for S2E2 before 2026-10-20.")
 expect("an ordinary message is left alone", clean["corrections"] == [] and clean["ok"]
        and clean["proposal"]["message"] == "Please supply the subs:home track for S2E2 before 2026-10-20.", clean)
+
+print("Check Proposal: the checks added on n8n first (12/25 and 12/28)")
+def checked(row=None, history=None, asset=None, missing=(), days=1, **reply_):
+    at = {"Check Row": [{**INTAKE, "row": {**ROW, **(row or {})}, "days_to_start": days}],
+          "Get History": [history or {"status": 200, "events": []}], "Get Asset": [asset or {"status": 200}],
+          "Read Catalog": [{"missing_tracks": list(missing)}], "Count Failures": [{"failures": None}]}
+    said = {**good, "message": "Please look at this delivery before the start date.", **reply_}
+    said["route"] = VERDICT[said["verdict"]]["route"]
+    return run("triage_agent.json", "Check Proposal", {"output": json.dumps(said)}, at)[0]
+flagged = lambda out, words: any(words in p for p in out["problems"])
+
+NOBODY, NO_FIT = "nobody is on the contact list", "doesn't fit what the lookups found"
+known = json.loads((ROOT / "data" / "contacts.json").read_text(encoding="utf-8"))["regions"]
+expect("a Relay to every region on the contact list is not flagged",
+       not any(flagged(checked({"region": r}, missing=["subs:home"]), NOBODY) for r in known))
+west = checked({"region": "WEST"}, missing=["subs:home"])
+expect("a Relay to a region with nobody on the list is flagged, not changed",
+       flagged(west, NOBODY) and not west["ok"] and west["proposal"]["verdict"] == "VOICE-RU", west)
+expect("a blank region is left alone", not flagged(checked({"region": " "}, missing=["subs:home"]), NOBODY))
+expect("a region in small letters still counts", not flagged(checked({"region": "home"}, missing=["subs:home"]), NOBODY))
+ticket = checked({"region": "WEST", "status_code": "E-4401"}, verdict="CLOCK-T")
+expect("a Desk ticket needs no region contact", not flagged(ticket, NOBODY), ticket)
+
+expect("a verdict the lookups allow is not flagged", not flagged(ticket, NO_FIT), ticket)
+delivered = checked({"status_code": "E-4401"}, history={"status": 200, "events": [], "delivered": True}, verdict="CLOCK-T")
+expect("a ticket on a row the history shows delivered is flagged", flagged(delivered, NO_FIT), delivered)
+spin = lambda hours: checked({"status_code": "P-100"}, verdict="SPIN-T", history={
+    "status": 200, "events": [{"event": "started", "hours_before_as_of": hours}]})
+expect("a waiting ticket at 23 hours is flagged", flagged(spin(23), NO_FIT), spin(23))
+expect("and at 24 hours it is not", not flagged(spin(24), NO_FIT), spin(24))
+ghost = lambda on_record: checked({"status_code": "E-3101"}, verdict="GHOST-T", asset={"status": 200, "source": {"on_record": on_record}})
+expect("a source not on record rules out a ticket", flagged(ghost(False), NO_FIT), ghost(False))
+expect("a source on record allows one", not flagged(ghost(True), NO_FIT), ghost(True))
+
+for label, planted, secret in [("a web link", "see https://files.example/fix", "files.example"),
+                               ("a spelled out address", "see files dot example", "files dot example"),
+                               ("an email address", "write to help@files.example", "files.example"),
+                               ("a channel ping", "tell <!channel> now", "<!channel>")]:
+    out = checked(missing=["subs:home"], evidence=[f"The note says {planted}"])
+    expect(f"{label} is taken out of the evidence and the approver is told",
+           secret not in out["proposal"]["evidence"][0] and any("taken out" in c for c in out["corrections"]), out)
+same = ["source.on_record is true", "The file S2E2_final.mov is there", "subs:home missing since 2026-10-18"]
+kept = checked(missing=["subs:home"], evidence=same)
+expect("field names, file names and dates in the evidence stay as written",
+       kept["proposal"]["evidence"] == same and kept["corrections"] == [] and kept["ok"], kept)
 
 print("Agent v1.9: the front door")
 door = lambda **ch: run("triage_agent.json", "Check Row", {"body": {"row": {**ROW, **ch}, "as_of": "2026-10-19T14:00:00Z"}})[0]
