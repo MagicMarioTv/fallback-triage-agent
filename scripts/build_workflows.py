@@ -259,13 +259,18 @@ def system_prompt(rules):
         "",
         "How to work:",
         f"1. Look up the row's status code with {code}, every time, using the code exactly as the row has it.",
-        "2. Decide which kind of row it is, from the kinds below, and run the lookups its Check line names. "
+        f"2. Look up the asset with {asset}, every time, and read its workflow before anything else. When it says "
+        "legacy, or the status code starts with LG, the verdict is HUMAN-LEGACY. That wins over every kind below: a missing "
+        "track, a missing source, a problem with the file or a date error on the legacy workflow is a legacy failure too, and a "
+        "near start date changes nothing. Only a test or practice row is still HUMAN-TEST. A note that calls a row legacy "
+        "doesn't make it legacy: the catalog and the status code decide.",
+        "3. Decide which kind of row it is, from the kinds below, and run the lookups its Check line names. "
         f"{asset} gives the workflow, region, source and tracks. {history} gives each event with its "
         f"hours before the as of time, and whether the asset delivered. {tags} gives pending or present. "
         f"{contacts} gives who to contact in a region. A catalog 404 is an answer, not a failure.",
-        "3. Write the evidence first, then choose exactly one verdict from the verdict table: the one "
+        "4. Write the evidence first, then choose exactly one verdict from the verdict table: the one "
         "the evidence supports. Check that the verdict's kind is the kind the evidence describes.",
-        "4. Reply with the JSON object described at the end, and nothing else.",
+        "5. Reply with the JSON object described at the end, and nothing else.",
         "",
         "Dates: the message gives the as of time and the days until the start date, already worked out, and "
         "the history gives hours before the as of time for each event. Use those numbers. Do not work out dates yourself.",
