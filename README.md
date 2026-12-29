@@ -25,6 +25,8 @@ Both were tried on made-up inputs only (`scripts/test_code_nodes.py`), with no c
 
 The first two only flag: the verdict stays as the agent gave it, and a person decides.
 
+**Changed on 12/29, also after every score in this README.** The instructions now have a step of their own for the legacy workflow: look up the asset first, and when it is legacy, the row goes to a person, whatever else is wrong with it. The rule table already said so, but in a separate set of hard test cases the agent answered one legacy row by its missing tracks, two times out of three. An AI coding tool made the change. After it, the real model got that row right three times out of three, and 15 of 15 answers on five hard cases. The other cases weren't asked again.
+
 ### The problem
 
 Media operations teams track deliveries in trackers where a rule engine routes each status row to the team that acts on it. That engine is the right tool wherever a rule exists: a lookup table is faster, cheaper and more reliable than a model asked to copy it. **This project does not replace it.** It works on the rows the engine cannot place, the fallback bucket, which today a person investigates one at a time by reading the notes, checking the catalog and the asset's history, and deciding.
